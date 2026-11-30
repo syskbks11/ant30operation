@@ -7,6 +7,7 @@
 #ifndef __TKB32CLFUNC_H__
 #define __TKB32CLFUNC_H__
 #include "tkb32Protocol.h"
+#include "../../../package/ant30/loadTemperatureProtocol.h"
 
 #ifdef __cplusplus
 extern "C"{
@@ -16,6 +17,8 @@ extern "C"{
   int tkb32clFuncEnd();
   int tkb32clFuncReqInit();
   int tkb32clFuncReqStatus();
+  const LoadTemperatureStatus* tkb32clFuncGetLoadTemperature();
+  int tkb32clFuncSetLoadTemperature(int mode, double kelvin);
   
   //!trk関連
   int tkb32clFuncReqPosoff(double* posoff);

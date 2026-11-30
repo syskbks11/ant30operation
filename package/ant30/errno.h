@@ -124,6 +124,7 @@
 #define BE_REJECT -70
 #define BE_STATE_ERR -71
 #define BE_NOT_INIT_ERR -72
+#define BE_LOAD_TEMPERATURE_ERR -73
 
 
 #ifdef __cplusplus

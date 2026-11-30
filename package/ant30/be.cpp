@@ -15,6 +15,7 @@
 #include "beProtocol.h"
 #include "errno.h"
 #include "be.h"
+#include "loadTemperature.h"
 #include "controlBoard.h"
 
 //! バックエンドへのリクエスト構造体
@@ -268,6 +269,18 @@ int beReqInit(){
   return e;
 }
 
+int beCheckLoadTemperature(double kelvin){
+  if(init && !loadTemperatureIsValid(kelvin)){
+    for(int i = 0; i < p.BeNum; i++){
+      if(p.BeUse[i] == 1){
+        uM("No load temperature. Register a load temperature before integration.");
+        return BE_LOAD_TEMPERATURE_ERR;
+      }
+    }
+  }
+  return 0;
+}
+
 /*! ¥fn int beReqStart(int OnOffRoad, int returnFlag, unsigned long startTime,
   double* RADEC, double* LB, double* AZEL,
   double* DRADEC, double* DLB, double* DAZEL,
@@ -329,6 +342,11 @@ int beReqStart(int OnOffRoad, int returnFlag, unsigned long startTime,
     return BE_NOT_INIT_ERR;
   }
 
+  ret = beCheckLoadTemperature(IPINT);
+  if(ret){
+    return ret;
+  }
+
   for(int i = 0; i < p.BeNum; i++){
     if(p.BeUse[i] != 1){
       continue;
@@ -383,10 +401,8 @@ int beReqStart(int OnOffRoad, int returnFlag, unsigned long startTime,
     p.req[i].VWIND = wind[1];                //!< 風速
     p.req[i].DWIND = wind[0];                //!< 風向
     p.req[i].TAU = TAU;                      //!< ant30_phaseC0.confから読み取る  //20240905
-   // p.req[i].BATM = BATM;
-    p.req[i].BATM = weath[0]; //20241126 気象装置から取得した気温をここへ
-   // p.req[i].IPINT = IPINT;
-    p.req[i].IPINT = 270.0; //20240918
+    p.req[i].BATM = weath[0];
+    p.req[i].IPINT = IPINT;
 //uM3("beReqStart(); TAU =%f,  BATM = %f, IPINT = %f",p.req[i].TAU,p.req[i].BATM, p.req[i].IPINT);
 
     ret = _myWrite(i, (const unsigned char*)&p.req[i], p.req[i].size);

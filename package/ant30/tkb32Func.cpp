@@ -29,6 +29,7 @@
 #include "trk.h"
 #include "acu.h"
 #include "chop.h"
+#include "loadTemperature.h"
 #include "fe.h"
 #include "if.h"
 #include "calcBoth.h"
@@ -691,6 +692,12 @@ int R(){
   int OnOffRoad; //ローカル変数　20240827
   int ret;
   time_t t;
+  ret = beCheckLoadTemperature(loadTemperatureGet().effectiveK);
+  if(ret){
+    p.stat.saacqState = ret;
+    return ret;
+  }
+
   double acuStatDazel[2]; //20240925
   acuGetRAZEL(acuStatDazel);//20240925
 
@@ -724,6 +731,12 @@ int R(){
     t += 1;
     ret = integStart(OnOffRoad, t); //20240813
     uM1("20241223 R() integStart() OnOffRoad = %d", OnOffRoad);
+    if(ret == BE_LOAD_TEMPERATURE_ERR && p.thrdObsRun){
+      const int openResult = rOpenWait();
+      if(openResult){
+        uM1("R(); Could not reopen chopper after missing load temperature: %d", openResult);
+      }
+    }
     if(ret){
       //uM4("R(); Backend answer exe=%d err=%d tsys=%lf totPow=%lf",
       //  p.stat.saacqExe, p.stat.saacqErr, p.stat.saacqTsys, p.stat.saacqTotPow);
@@ -1351,8 +1364,6 @@ int integStart(int OnOffRoad, const time_t startTime){
   double weath[3];
   double wind[3];
   double TAU;        //!< 大気の厚さ
-  double BATM;       //!< 大気の温度 [K] 20240918
-  double IPINT;
 /* test 20250914 Kuno
   int exe;
   int saerr;
@@ -1453,9 +1464,6 @@ if(confSetKey("lo2_4"))
 if(confSetKey("TAU"))
     TAU = atof(confGetVal());
 
-//20240918
- IPINT = 270.0;
-// BATM = 250.0; 気象装置から読みとるようにした. 20241126
   /*
     ifGetLo1PFreq(&FQIF1);
     ifGetVRAD(&VRAD);
@@ -1463,11 +1471,7 @@ if(confSetKey("TAU"))
   */
   weathGetWeath(weath);
   weathGetWind(wind);
-  //20240917 out この仮定は成立しない
- // IPINT = weath[0];//090930 in; We assume that the load temperature is equal to the air temperature for 30-cm telescope
-  /* 090930 out
-     IPINT = chopGetTemp2();
-  */
+  const LoadTemperatureStatus temperature = loadTemperatureGet();
 // 20240810 beProtocol.hに足した分だけ追加
 // 20240813 OnOffRをOnOffRoadに変更
   ret = beReqStart(OnOffRoad, 0, startTime,
@@ -1477,7 +1481,7 @@ if(confSetKey("TAU"))
 		   PA, FQTRK, FQTRK2, FQTRK3, FQTRK4, FQIF1, VRAD, IFATT, IFATT2, IFATT3, IFATT4,
                    LO2_1, LO2_2, LO2_3, LO2_4,
 		   weath, wind, TAU,
-		   BATM, IPINT);
+		   weath[0], temperature.effectiveK);
 
   p.stat.saacqState = ret;
   return ret;

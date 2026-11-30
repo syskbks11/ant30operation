@@ -73,7 +73,7 @@ typedef struct beReqInteg_s{
   double TAU;             //!< 光学的厚み（.device から読み取る）
   double TSYS;            //!< システム雑音温度 [K](不要)
   double BATM;            //!< 大気の温度 [K] (TEMPがあるので不要)　分光計calibrationに必要。ここにTEMPの値を詰める。
-  double IPINT;           //!< 強度較正体の温度 [K]--- 瞬間値　分光計calibrationに必要。現在はダミー値を送っている。
+  double IPINT;           //!< 分光計の強度較正に使うロード温度 [K]。
 } beReqInteg_t;
 
 

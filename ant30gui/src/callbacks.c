@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <stddef.h>
 #include <string.h>
+#include <math.h>
 
 #include "libtkb.h"
 #include "callbacks.h"
@@ -17,6 +18,7 @@
 #include "support.h"
 #include "callbacksSub.h"
 #include "tkb32clGUIParam.h"
+#include "import/tkb32clFunc.h"
 const char dir[] = "../etc";
 
 static int _setParameterCore(const char* grpName, const char* obsrName, const char* obsFile, char* msg);//090803 in
@@ -291,6 +293,99 @@ on_btnChopperOrigin_clicked (GtkButton * button, gpointer user_data)
   }
 }
 
+
+static void load_temperature_manual_toggled(GtkToggleButton* toggle, gpointer entry)
+{
+  gtk_widget_set_sensitive(GTK_WIDGET(entry), gtk_toggle_button_get_active(toggle));
+}
+
+void
+on_btnLoadTemperature_clicked(GtkButton* button, gpointer user_data)
+{
+  tParamGUI* p = (tParamGUI*)user_data;
+  const LoadTemperatureStatus* status;
+  GtkWidget* dialog;
+  GtkWidget* content;
+  GtkWidget* manual;
+  GtkWidget* entry;
+  GtkWidget* message;
+  gchar measured[32] = "Unavailable";
+  gchar effective[48] = "Unavailable";
+  gchar current[160];
+  gchar value[G_ASCII_DTOSTR_BUF_SIZE];
+
+  if(tkb32clFuncReqStatus()){
+    dialog_ok(_("Could not read the load temperature settings from ant30."));
+    return;
+  }
+  status = tkb32clFuncGetLoadTemperature();
+  if(!status){
+    dialog_ok(_("The connected ant30 does not support load temperature settings."));
+    return;
+  }
+
+  if(status->measuredK > 0.0){
+    g_snprintf(measured, sizeof(measured), "%.2f K", status->measuredK);
+  }
+  if(status->source != LOAD_TEMPERATURE_SOURCE_NONE){
+    g_snprintf(effective, sizeof(effective), "%.2f K (%s)", status->effectiveK,
+               status->source == LOAD_TEMPERATURE_SOURCE_MEASURED ? _("measured") : _("manual"));
+  }
+  g_snprintf(current, sizeof(current), _("In use: %s\nMeasured: %s"), effective, measured);
+
+  dialog = gtk_dialog_new_with_buttons(_("Load temperature"), GTK_WINDOW(p->winTkb32clGUI),
+                                       GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+                                       GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
+                                       _("Submit"), GTK_RESPONSE_ACCEPT, NULL);
+  gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_ACCEPT);
+  content = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
+  gtk_container_set_border_width(GTK_CONTAINER(content), 10);
+  gtk_box_set_spacing(GTK_BOX(content), 6);
+  gtk_box_pack_start(GTK_BOX(content), gtk_label_new(current), FALSE, FALSE, 0);
+
+  manual = gtk_check_button_new_with_label(_("Manual (override measurement)"));
+  gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(manual),
+                               status->mode == LOAD_TEMPERATURE_MANUAL);
+  gtk_box_pack_start(GTK_BOX(content), manual, FALSE, FALSE, 0);
+
+  gtk_box_pack_start(GTK_BOX(content), gtk_label_new(_("Manual temperature [K]")), FALSE, FALSE, 0);
+  entry = gtk_entry_new();
+  if(status->manualK > 0.0){
+    gtk_entry_set_text(GTK_ENTRY(entry), g_ascii_dtostr(value, sizeof(value), status->manualK));
+  }
+  gtk_entry_set_activates_default(GTK_ENTRY(entry), TRUE);
+  gtk_box_pack_start(GTK_BOX(content), entry, FALSE, FALSE, 0);
+  g_signal_connect(manual, "toggled", G_CALLBACK(load_temperature_manual_toggled), entry);
+  load_temperature_manual_toggled(GTK_TOGGLE_BUTTON(manual), entry);
+
+  message = gtk_label_new("");
+  gtk_box_pack_start(GTK_BOX(content), message, FALSE, FALSE, 0);
+  gtk_widget_show_all(dialog);
+  while(gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT){
+    int mode = LOAD_TEMPERATURE_AUTO;
+    double kelvin = 0.0;
+    if(gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(manual))){
+      const gchar* text = gtk_entry_get_text(GTK_ENTRY(entry));
+      gchar* end;
+      kelvin = g_ascii_strtod(text, &end);
+      if(end == text || *end || !isfinite(kelvin) || kelvin <= 0.0){
+        gtk_label_set_text(GTK_LABEL(message), _("Enter a temperature above 0 K."));
+        gtk_widget_grab_focus(entry);
+        continue;
+      }
+      mode = LOAD_TEMPERATURE_MANUAL;
+    }
+
+    const int result = tkb32clFuncSetLoadTemperature(mode, kelvin);
+    if(result == 0){
+      break;
+    }
+    gtk_label_set_text(GTK_LABEL(message),
+        result < 0 ? _("Could not confirm the setting with ant30.")
+                   : _("ant30 rejected the load temperature setting."));
+  }
+  gtk_widget_destroy(dialog);
+}
 
 void
 on_btn2ndIFGHz_clicked (GtkButton * button, gpointer user_data)

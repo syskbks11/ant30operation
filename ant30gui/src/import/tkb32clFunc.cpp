@@ -27,6 +27,8 @@ typedef struct sParamTkb32cl{
   tReqRemote* rem;
   tAns* ans;
   tAnsState stat;
+  bool hasLoadTemperature;
+  LoadTemperatureStatus loadTemperature;
 }tParamTkb32cl;
 
 static tParamTkb32cl p;
@@ -145,6 +147,8 @@ int tkb32clFuncReqStatus(){
   p.req->size = size;
   p.req->reqVer = TKB32_REQ_VER;
   p.req->reqFlg = 0;//Status
+  p.req->data = TKB32_STATUS_LOAD_TEMPERATURE;
+  p.hasLoadTemperature = false;
   ret = tkb32clPortReq(p.req);
   uM1("tkb32clFuncReqStatus(); tkb32clPortReq(); return %d", ret);
   if(ret){
@@ -154,10 +158,19 @@ int tkb32clFuncReqStatus(){
   //!Get status
   ret = tkb32clPortGetAns(&p.ans);
   uM1("tkb32clFuncReqStatus(); tkb32clPortGetAns(); return %d", ret);
-  if(ret < 0){
+  if(ret){
     return ret;
   }
+  const size_t statusSize = offsetof(tAns, data) + sizeof(tAnsState);
+  if(p.ans->ansFlg != 0 || (size_t)p.ans->size < statusSize){
+    return -1;
+  }
   memcpy(&p.stat, &p.ans->data, sizeof(tAnsState));
+  if((size_t)p.ans->size == statusSize + sizeof(p.loadTemperature)){
+    memcpy(&p.loadTemperature, (const unsigned char*)p.ans + statusSize,
+           sizeof(p.loadTemperature));
+    p.hasLoadTemperature = true;
+  }
   s = &p.stat;
   char tmp[10240];
   sprintf(tmp,"status(); Status\nweath=%d trk=%d chop=%d fe=%d if1=%d if2=%d saacq=%d\n", s->weathState, s->trkState, s->chopState, s->feState, s->if1State, s->if2State, s->saacqState);
@@ -552,6 +565,32 @@ int _tkb32clFuncReqObs(tReq* req, int reqFlg, tAns** ans, char* data){
     uM1("_tkb32clFuncReqObs(); ansFlg = %d accept", (*ans)->ansFlg);
   }
   return 0;
+}
+
+const LoadTemperatureStatus* tkb32clFuncGetLoadTemperature(){
+  return p.hasLoadTemperature ? &p.loadTemperature : NULL;
+}
+
+int tkb32clFuncSetLoadTemperature(int mode, double kelvin){
+  // Older servers do not support request 7. Check before sending it.
+  if(tkb32clFuncReqStatus() || !p.hasLoadTemperature){
+    return -1;
+  }
+
+  const size_t offset = offsetof(tReq, data);
+  LoadTemperatureRequest settings = {kelvin, mode, 0};
+  alignas(tReq) unsigned char packet[offset + sizeof(settings)] = {};
+  tReq* request = (tReq*)packet;
+  request->size = sizeof(packet);
+  request->reqFlg = TKB32_REQ_SET_LOAD_TEMPERATURE;
+  memcpy(packet + offset, &settings, sizeof(settings));
+
+  if(tkb32clPortReq(request) || tkb32clPortGetAns(&p.ans) ||
+     p.ans->ansFlg != TKB32_REQ_SET_LOAD_TEMPERATURE ||
+     p.ans->size != offsetof(tAns, data) + 1){
+    return -1;
+  }
+  return p.ans->data;
 }
 
 int _tkb32clFuncReqRemote(tReqRemote* rem, tAns** ans, char* data){

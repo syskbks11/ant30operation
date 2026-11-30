@@ -102,6 +102,7 @@ create_winTkb32clGUI (void* _p)
   GtkWidget *btnChopperClose;
   GtkWidget *hseparator17;
   GtkWidget *btnChopperOrigin;
+  GtkWidget *btnLoadTemperature;
   GtkWidget *labFrontendNone;
   GtkWidget *table2ndIF;
   GtkWidget *ent2ndIFGHz;
@@ -695,6 +696,12 @@ create_winTkb32clGUI (void* _p)
   btnChopperOrigin = gtk_button_new_with_mnemonic (_("Origin"));
   gtk_widget_show (btnChopperOrigin);
   gtk_box_pack_start (GTK_BOX (hboxChopper), btnChopperOrigin, TRUE, FALSE, 0);
+
+  btnLoadTemperature = gtk_button_new_with_label (_("Temp Load..."));
+  gtk_widget_show (btnLoadTemperature);
+  gtk_box_pack_start (GTK_BOX (hboxChopper), btnLoadTemperature, TRUE, FALSE, 0);
+  g_signal_connect (btnLoadTemperature, "clicked",
+                    G_CALLBACK (on_btnLoadTemperature_clicked), p);
 
   /*vboxChopper = gtk_vbox_new (FALSE, 0);
   gtk_widget_show (vboxChopper);

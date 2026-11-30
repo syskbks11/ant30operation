@@ -169,9 +169,17 @@ int idle_func_winTkb32clGUI(void* _p){
   gtk_text_buffer_set_text (gtk_text_view_get_buffer (GTK_TEXT_VIEW (p->txtACU)), _(tmp), -1);
 
   /* Chopper */
-  sprintf(tmp, "%s\n%s\n%s\n%.2lf (%.2lf)\n%.2lf (%.2lf)",
+  const LoadTemperatureStatus* temperature = tkb32clFuncGetLoadTemperature();
+  const double loadK = temperature ? temperature->effectiveK : s->chopTemp2;
+  if(temperature && temperature->source == LOAD_TEMPERATURE_SOURCE_NONE){
+    g_strlcpy(tmp2, _("Unavailable"), sizeof(tmp2));
+  }
+  else{
+    g_snprintf(tmp2, sizeof(tmp2), "%.2f (%.2f)", loadK - ABS_ZERO, loadK);
+  }
+  g_snprintf(tmp, sizeof(tmp), "%s\n%s\n%s\n%.2f (%.2f)\n%s",
     errnoStr(s->chopState), errnoChopChopStr(s->chopStat), errnoChopMoterStr(s->chopMoter),
-    s->chopTemp1 - ABS_ZERO, s->chopTemp1, s->chopTemp2 - ABS_ZERO, s->chopTemp2);
+    s->chopTemp1 - ABS_ZERO, s->chopTemp1, tmp2);
   gtk_text_buffer_set_text (gtk_text_view_get_buffer (GTK_TEXT_VIEW (p->txtChop)), _(tmp), -1);
 
   /* Frontend */

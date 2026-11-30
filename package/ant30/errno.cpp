@@ -89,6 +89,7 @@ const tErr errString[] = {
   {BE_REJECT, "BackendReject"},
   {BE_STATE_ERR, "BackendStateErr"},
   {BE_NOT_INIT_ERR, "BackendNotInitializeErr"},
+  {BE_LOAD_TEMPERATURE_ERR, "LoadTemperatureUnavailable"},
 
   {0, "***"} //! Tarmineter
 };

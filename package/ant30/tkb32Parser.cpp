@@ -26,6 +26,7 @@
 #include "calcBoth.h"
 #include "acu.h"
 #include "chop.h"
+#include "loadTemperature.h"
 #include "fe.h"
 #include "if.h"
 //#include "calc2.h"
@@ -51,6 +52,7 @@ static int _parseSaacqRequest(int saacqReq, tReqRemote* rem, tParamTkb32* p);
 void _obsEnd();
 
 static tParamTkb32Parser pParser;
+static unsigned char loadTemperatureResult;
 
 /*! ¥fn int setReqData(unsigned char* req, int reqSize)
   ¥brief 中央制御クライアント(tkb32cl,tkb32clGUI)から来たリクエストをセットして処理する。
@@ -74,6 +76,7 @@ int setReqData(unsigned char* req, int reqSize){
     return -1;
   }
   pParser.req = (tReq*)req;
+  loadTemperatureResult = 1;
 
   //! プロトコルバージョンチェック
   if(pParser.req->reqVer != TKB32_REQ_VER){
@@ -493,6 +496,20 @@ int setReqData(unsigned char* req, int reqSize){
     uM("setReqData(); Request Parameter list");//090610 in
     break;
     }
+  case TKB32_REQ_SET_LOAD_TEMPERATURE:
+    {
+      const size_t payloadOffset = offsetof(tReq, data);
+      LoadTemperatureRequest request;
+      if((size_t)reqSize == payloadOffset + sizeof(request)){
+        memcpy(&request, req + payloadOffset, sizeof(request));
+        if(loadTemperatureConfigure(request)){
+          loadTemperatureResult = 0;
+          uM2("Load temperature configuration: mode=%d manualK=%lf",
+              request.mode, request.manualK);
+        }
+      }
+      break;
+    }
   default:
     {
     uM1("setReqData(); Invalid request [%d]!! Ignore.", pParser.req->reqFlg);//090610 in
@@ -594,11 +611,29 @@ int getAnsData(unsigned char** ans, int *ansSize){
     uM("getAnsData(); get data");
     uM1("getAnsData(); pParser.req->reqFlg=%d", pParser.req->reqFlg)
     // uM1("20231030; ansflg = %d", pParser.ans->ansFlg);
+    const bool includeLoadTemperature =
+        pParser.req->size == offsetof(tReq, data) + 1 &&
+        pParser.req->data == TKB32_STATUS_LOAD_TEMPERATURE;
     size = headSize + sizeof((*p).stat);
+    if(includeLoadTemperature){
+      size += sizeof(LoadTemperatureStatus);
+    }
     pParser.ans = (tAns*)new unsigned char[size];
     pParser.ans->size = size;
     pParser.ans->ansFlg = 0;
     memcpy(&(pParser.ans->data), &(*p).stat, sizeof((*p).stat));
+    if(includeLoadTemperature){
+      const LoadTemperatureStatus temperature = loadTemperatureGet();
+      memcpy((unsigned char*)pParser.ans + headSize + sizeof((*p).stat),
+             &temperature, sizeof(temperature));
+    }
+  }
+  else if(pParser.req->reqFlg == TKB32_REQ_SET_LOAD_TEMPERATURE){
+    size = headSize + 1;
+    pParser.ans = (tAns*)new unsigned char[size];
+    pParser.ans->size = size;
+    pParser.ans->ansFlg = TKB32_REQ_SET_LOAD_TEMPERATURE;
+    pParser.ans->data = loadTemperatureResult;
   }
   else if(pParser.req->reqFlg > 0 && pParser.req->reqFlg < 6){//081208 in
     size = headSize + sizeof(pParser.ans->data);

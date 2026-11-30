@@ -24,7 +24,7 @@ INCLUDES = -I../cosmoslibs_ssl2+trk/inc \
            -I/usr/include
 
 # Object files and target
-OBJS = fitprot.o errno.o weath.o acu.o celestialObject.o scanTable.o instrument.o calcBoth.o trk.o chop.o fe.o if.o be.o tkb32Func.o controlBoard.o tkb32Parser.o tkb32.o
+OBJS = fitprot.o errno.o weath.o acu.o celestialObject.o scanTable.o instrument.o calcBoth.o trk.o chop.o loadTemperature.o fe.o if.o be.o tkb32Func.o controlBoard.o tkb32Parser.o tkb32.o
 TARGET = tkb32
 MAKESCH = makeSch
 
@@ -35,6 +35,8 @@ BUILD_TYPE = .build_type
 
 # Default target: compile in 32bit mode
 all: 32bit
+
+loadTemperature.o be.o tkb32Func.o tkb32Parser.o: loadTemperature.h loadTemperatureProtocol.h
 
 # Compile in 32bit mode
 32bit: CFLAGS = $(CFLAGS_32)

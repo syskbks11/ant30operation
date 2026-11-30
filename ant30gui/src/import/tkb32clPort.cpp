@@ -7,6 +7,7 @@
 */
 #include <stdio.h>
 #include <stdlib.h>
+#include <stddef.h>
 #include <memory.h>
 #include <string.h>
 #include "libtkb.h"
@@ -70,10 +71,10 @@ int tkb32clPortGetAns(tAns** ans){
 
   //!Get Answer
   ret = netclRead(p.net, (unsigned char*)&ansSize, sizeof(long));
-  size = sizeof(long);
-  if(ansSize <= 0){
+  if(ret != sizeof(ansSize) || ansSize < (long)offsetof(tAns, data) + 1){
     return -1;
   }
+  size = sizeof(long);
   buf = new unsigned char[ansSize];
   memset(buf, 0, ansSize);
   *((long*)buf) = ansSize;
