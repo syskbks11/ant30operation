@@ -32,12 +32,12 @@ int MAIN__(void){
   int ret;
   int ONE[1]={1};
 
-  //!‰Šú‰»ˆ—
+  //!åˆæœŸåŒ–å‡¦ç†
   try{
-    //!ƒƒOƒtƒ@ƒCƒ‹‚Ìİ’è
+    //!ãƒ­ã‚°ãƒ•ã‚¡ã‚¤ãƒ«ã®è¨­å®š
     uInit("./log/ifTest");
     uM("ifTest intialization");
-    //!ƒpƒ‰ƒ[ƒ^[‚Ì“Ç‚İ
+    //!ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ãƒ¼ã®èª­è¾¼ã¿
     confInit();
     confAddFile("./etc/tkb32.conf");
     confAddFile("./etc/test.device");
@@ -46,22 +46,22 @@ int MAIN__(void){
     confPrint();
     memset(&p, 0, sizeof(p));
     setParam(&p);
-    //!ƒ^ƒCƒ}[‰Šú‰»
+    //!ã‚¿ã‚¤ãƒãƒ¼åˆæœŸåŒ–
     ptm=tmInit();
-    //!ŠÂ‹«•Ï”İ’è
+    //!ç’°å¢ƒå¤‰æ•°è¨­å®š
     for (int i=0; i < 3; i++) {
       if (putenv(cenvdt[i]) != 0) {
 	uE1("Cannot add value to environment (%s)\n", cenvdt[i]);
       }
     }
-    //!Šeí§Œäƒ‚ƒWƒ…[ƒ‹‰Šú‰»
+    //!å„ç¨®åˆ¶å¾¡ãƒ¢ã‚¸ãƒ¥ãƒ¼ãƒ«åˆæœŸåŒ–
     ifInit(ONE);
   }
   catch(...){
     uE("Error in intialization");
   }
 
-  //!ƒƒCƒ“ˆ—
+  //!ãƒ¡ã‚¤ãƒ³å‡¦ç†
   try{
     uM("ifTest starting");
     while(1){
@@ -73,7 +73,7 @@ int MAIN__(void){
     uE("Error in repeat!!");
   }
 
-  //!I—¹ˆ—
+  //!çµ‚äº†å‡¦ç†
   try{
     uM("ifTest end");
     ifEnd();

@@ -4,7 +4,7 @@
 \file tkb32Protocol.h
 \date 2007.01.03
 \author Y.Koide
-\brief ’ÊM—p\‘¢‘Ì
+\brief é€šä¿¡ç”¨æ§‹é€ ä½“
 */
 #ifndef __TKB32PROTOCOL_H__
 #define __TKB32PROTOCOL_H__
@@ -13,19 +13,19 @@
 #define TKB32_ANS_VER 001
 
 typedef struct sReq{
-  long size;            //!< ƒf[ƒ^ƒTƒCƒY byte
-  int reqVer;           //!< ƒvƒƒgƒRƒ‹ƒo[ƒWƒ‡ƒ“
-  int reqFlg;           //!< ƒŠƒNƒGƒXƒg‚Ìí—Ş 0:Status 1:Initialize(SetParam) 2:RemoteControle 3:StartObs 4:StopObs 5:EndObs 6:GetParam
-  char data;            //!< Šeƒf[ƒ^‚Ìæ“ªƒoƒCƒg reqFlg=0,3,4‚Ìê‡‚Í0‚ğƒZƒbƒg
+  long size;            //!< ãƒ‡ãƒ¼ã‚¿ã‚µã‚¤ã‚º byte
+  int reqVer;           //!< ãƒ—ãƒ­ãƒˆã‚³ãƒ«ãƒãƒ¼ã‚¸ãƒ§ãƒ³
+  int reqFlg;           //!< ãƒªã‚¯ã‚¨ã‚¹ãƒˆã®ç¨®é¡ 0:Status 1:Initialize(SetParam) 2:RemoteControle 3:StartObs 4:StopObs 5:EndObs 6:GetParam
+  char data;            //!< å„ãƒ‡ãƒ¼ã‚¿ã®å…ˆé ­ãƒã‚¤ãƒˆ reqFlg=0,3,4ã®å ´åˆã¯0ã‚’ã‚»ãƒƒãƒˆ
 }tReq;
 
 typedef struct sReqInit{
-  long paramSize;       //!< ƒpƒ‰ƒ[ƒ^[‚Ì•¶š”
-  char param;           //!< ƒpƒ‰ƒ[ƒ^[
+  long paramSize;       //!< ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ãƒ¼ã®æ–‡å­—æ•°
+  char param;           //!< ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ãƒ¼
 }tReqInit;
 
 typedef struct sReqRemote{
-  unsigned int trkReq;   //!< Bit Flag 0:none 1:AzEl 2:ƒ|ƒCƒ“ƒeƒBƒ“ƒOƒIƒtƒZƒbƒg 4:Stop 8:unStow 16:Stow 32:Program Tracking 64:ACU Standby 128:Drive unlock 256:Drive lock
+  unsigned int trkReq;   //!< Bit Flag 0:none 1:AzEl 2:ãƒã‚¤ãƒ³ãƒ†ã‚£ãƒ³ã‚°ã‚ªãƒ•ã‚»ãƒƒãƒˆ 4:Stop 8:unStow 16:Stow 32:Program Tracking 64:ACU Standby 128:Drive unlock 256:Drive lock
   unsigned int chopReq;  //!<          0:none 1:Close 2:Open 3:Origine
   unsigned int if1Req;   //!< Bit Flag 0:none 1:Set Frequency 2:Set Amplitude 4:Set Step Attenuter
   unsigned int if2Req;   //!< Bit Flag 0:none 1:Set Frequency 2:Set Amplitude
@@ -33,71 +33,71 @@ typedef struct sReqRemote{
   unsigned int sasoftReq;//!<          0:none
   double trkAzEl[2];    //!< trkReq&=1 AzEl [deg]
   double trkPof[2];     //!< trkReq&=2 Poff [deg]
-  int trkPofCoord;      //!< trkReq&=2 (–¢g—p)Poff Coordinate 1:RADEC 2:LB 3:AZEL
-  int feCompSw;         //!< (–¢g—p)ƒRƒ“ƒvƒŒƒbƒT[“dŒ¹ƒXƒCƒbƒ` 0:None 1:On‚É‚·‚é 2:Off‚É‚·‚é
+  int trkPofCoord;      //!< trkReq&=2 (æœªä½¿ç”¨)Poff Coordinate 1:RADEC 2:LB 3:AZEL
+  int feCompSw;         //!< (æœªä½¿ç”¨)ã‚³ãƒ³ãƒ—ãƒ¬ãƒƒã‚µãƒ¼é›»æºã‚¹ã‚¤ãƒƒãƒ 0:None 1:Onã«ã™ã‚‹ 2:Offã«ã™ã‚‹
   double if1Freq;       //!< if1Req&=1 [GHz]
   double if1Amp;        //!< if1Req&=2 [dBm]
   double if1Att;        //!< if1Req&=4 [dB]
   double if2Freq;       //!< if2Req&=1 [GHz]
   double if2Amp;        //!< if2Req&=2 [dBm]
-  int saacqIntegTime;   //!< saacqReq&&1‚Ì‚ÌÏ•ªŠÔ‚Ìw’è [sec]
-  int saacqOnOffR;      //!< saacqReq&&2‚Ì‚ÌŠÏ‘ª‘ÎÛ 1:On“_ 2:Off“_ 3:R-Sky
+  int saacqIntegTime;   //!< saacqReq&&1ã®æ™‚ã®ç©åˆ†æ™‚é–“ã®æŒ‡å®š [sec]
+  int saacqOnOffR;      //!< saacqReq&&2ã®æ™‚ã®è¦³æ¸¬å¯¾è±¡ 1:Onç‚¹ 2:Offç‚¹ 3:R-Sky
 }tReqRemote;
 
 typedef struct sAns{
-  long size;            //!< ƒf[ƒ^ƒTƒCƒY byte
-  int ansVer;           //!< ƒvƒƒgƒRƒ‹ƒo[ƒWƒ‡ƒ“
-  int ansFlg;           //!< ƒAƒ“ƒT[‚Ìí—Ş 0:state 1:Initialize 2:RemoteControle 3:StopObs 4:StartObs 5:End
-  char data;            //!< Šeƒf[ƒ^‚Ìæ“ªƒoƒCƒg ansFlg=1,2,3,4‚Ì‚Í0:¬Œ÷ other:¸”s
+  long size;            //!< ãƒ‡ãƒ¼ã‚¿ã‚µã‚¤ã‚º byte
+  int ansVer;           //!< ãƒ—ãƒ­ãƒˆã‚³ãƒ«ãƒãƒ¼ã‚¸ãƒ§ãƒ³
+  int ansFlg;           //!< ã‚¢ãƒ³ã‚µãƒ¼ã®ç¨®é¡ 0:state 1:Initialize 2:RemoteControle 3:StopObs 4:StartObs 5:End
+  char data;            //!< å„ãƒ‡ãƒ¼ã‚¿ã®å…ˆé ­ãƒã‚¤ãƒˆ ansFlg=1,2,3,4ã®æ™‚ã¯0:æˆåŠŸ other:å¤±æ•—
 }tAns;
 
 typedef struct sAnsState{
-  unsigned int UT;      //!< time(&UT)‚Å“¾‚ç‚ê‚é’l
-  unsigned int LST;     //!< trk20()‚Å“¾‚ç‚ê‚éLST’l
+  unsigned int UT;      //!< time(&UT)ã§å¾—ã‚‰ã‚Œã‚‹å€¤
+  unsigned int LST;     //!< trk20()ã§å¾—ã‚‰ã‚Œã‚‹LSTå€¤
   //! weath
   int weathState;       //!< 0:none other:error code
   int dummy1;
-  double weathData[6];  //!< ‹C‰· [K] ‹Cˆ³ [hPa] ¼“x [hPa] •—Œü(North=0) [deg] •—‘¬ [m/s] Å‘åuŠÔ•—‘¬[m/s]
+  double weathData[6];  //!< æ°—æ¸© [K] æ°—åœ§ [hPa] æ¹¿åº¦ [hPa] é¢¨å‘(North=0) [deg] é¢¨é€Ÿ [m/s] æœ€å¤§ç¬é–“é¢¨é€Ÿ[m/s]
   //! trk
   int trkState;         //!< 0:none other:error code
-  int trkScanNo;        //!< Œ»İ‚ÌƒXƒLƒƒƒ“ˆÊ’u”Ô† 0:R-Sky ~-1:off“_‚Ì”Ô† 1~:On“_‚Ì”Ô†
-  int trkScanCnt;       //!< ON“_‚ÌŠÏ‘ª‰ñ”
-  int trkXYCoord;       //!< trkXY‚ÌÀ•WŒn 0:Planet 1:RADEC 2:LB 3:AZEL
-  int trkSofCoord;      //!< ƒXƒLƒƒƒ“ƒIƒtƒZƒbƒg‚ÌÀ•WŒn 1:RADEC 2:LB 3:AZEL
-  int trkPofCoord;      //!< ƒ|ƒCƒ“ƒeƒBƒ“ƒOƒIƒtƒZƒbƒg‚ÌÀ•WŒn 1:RADEC 2:LB 3:AZEL
-  double trkXY[2];      //!< İ’è’l RADEC, LB, AZEL ‚Ì‚Ç‚ê‚©İ’è‚µ‚½‚à‚Ì
-  double trkSof[2];     //!< ƒXƒLƒƒƒ“ƒIƒtƒZƒbƒg X Y [sec]
-  double trkPof[2];     //!< ƒ|ƒWƒVƒ‡ƒ“ƒIƒtƒZƒbƒg X Y [sec]
-  int trkPZONE;         //!< ƒAƒ“ƒeƒi‚ÌZoneŒvZ’l 0:Auto 1:CW 2:CCW
-  int trkRZONE;         //!< ƒAƒ“ƒeƒi‚ÌZoneÀÛ’l 1:CW 2:CCW
-  double trkPAZEL[2];   //!< ƒAƒ“ƒeƒiŒü‚«ŒvZ’l(©“]EŒö“]EÎ·EÍ“®‚È‚ÇŠî–{‚Æ‚È‚éŒë·•â³)
-  double trkP2AZEL[2];  //!< ƒAƒ“ƒeƒiŒü‚«ŒvZ’l2(‹CÛ•â³‚İ)
-  double trkP3AZEL[2];  //!< ƒAƒ“ƒeƒiŒü‚«ŒvZ’l3(‹CÛ•â³AŠí·•â³‚İ)
-  double trkRAZEL[2];   //!< ƒAƒ“ƒeƒiŒü‚«ÀÛ’l
-  double trkEAZEL[2];   //!< ƒAƒ“ƒeƒiŒü‚«Œë·(= trkRAZEL - trkP3AZEL)
-  int trkTracking;      //!< ƒgƒ‰ƒbƒLƒ“ƒO‚µ‚Ä‚¢‚é‚© 1:Tracking 0:Swing or Stop
-  int trkACUStatus[5];  //!< ACU‚ÌƒXƒe[ƒ^ƒX
+  int trkScanNo;        //!< ç¾åœ¨ã®ã‚¹ã‚­ãƒ£ãƒ³ä½ç½®ç•ªå· 0:R-Sky ~-1:offç‚¹ã®ç•ªå· 1~:Onç‚¹ã®ç•ªå·
+  int trkScanCnt;       //!< ONç‚¹ã®è¦³æ¸¬å›æ•°
+  int trkXYCoord;       //!< trkXYã®åº§æ¨™ç³» 0:Planet 1:RADEC 2:LB 3:AZEL
+  int trkSofCoord;      //!< ã‚¹ã‚­ãƒ£ãƒ³ã‚ªãƒ•ã‚»ãƒƒãƒˆã®åº§æ¨™ç³» 1:RADEC 2:LB 3:AZEL
+  int trkPofCoord;      //!< ãƒã‚¤ãƒ³ãƒ†ã‚£ãƒ³ã‚°ã‚ªãƒ•ã‚»ãƒƒãƒˆã®åº§æ¨™ç³» 1:RADEC 2:LB 3:AZEL
+  double trkXY[2];      //!< è¨­å®šå€¤ RADEC, LB, AZEL ã®ã©ã‚Œã‹è¨­å®šã—ãŸã‚‚ã®
+  double trkSof[2];     //!< ã‚¹ã‚­ãƒ£ãƒ³ã‚ªãƒ•ã‚»ãƒƒãƒˆ X Y [sec]
+  double trkPof[2];     //!< ãƒã‚¸ã‚·ãƒ§ãƒ³ã‚ªãƒ•ã‚»ãƒƒãƒˆ X Y [sec]
+  int trkPZONE;         //!< ã‚¢ãƒ³ãƒ†ãƒŠã®Zoneè¨ˆç®—å€¤ 0:Auto 1:CW 2:CCW
+  int trkRZONE;         //!< ã‚¢ãƒ³ãƒ†ãƒŠã®Zoneå®Ÿéš›å€¤ 1:CW 2:CCW
+  double trkPAZEL[2];   //!< ã‚¢ãƒ³ãƒ†ãƒŠå‘ãè¨ˆç®—å€¤(è‡ªè»¢ãƒ»å…¬è»¢ãƒ»æ­³å·®ãƒ»ç« å‹•ãªã©åŸºæœ¬ã¨ãªã‚‹èª¤å·®è£œæ­£)
+  double trkP2AZEL[2];  //!< ã‚¢ãƒ³ãƒ†ãƒŠå‘ãè¨ˆç®—å€¤2(æ°—è±¡è£œæ­£è¾¼ã¿)
+  double trkP3AZEL[2];  //!< ã‚¢ãƒ³ãƒ†ãƒŠå‘ãè¨ˆç®—å€¤3(æ°—è±¡è£œæ­£ã€å™¨å·®è£œæ­£è¾¼ã¿)
+  double trkRAZEL[2];   //!< ã‚¢ãƒ³ãƒ†ãƒŠå‘ãå®Ÿéš›å€¤
+  double trkEAZEL[2];   //!< ã‚¢ãƒ³ãƒ†ãƒŠå‘ãèª¤å·®(= trkRAZEL - trkP3AZEL)
+  int trkTracking;      //!< ãƒˆãƒ©ãƒƒã‚­ãƒ³ã‚°ã—ã¦ã„ã‚‹ã‹ 1:Tracking 0:Swing or Stop
+  int trkACUStatus[5];  //!< ACUã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹
   //! chop
   int chopState;        //!< 0:none other:error code
-  int chopStat;         //!< chop‚Ìó‘Ô
-  int chopMoter;        //!< chop‚Ìƒ‚[ƒ^[‚Ìó‘Ô
+  int chopStat;         //!< chopã®çŠ¶æ…‹
+  int chopMoter;        //!< chopã®ãƒ¢ãƒ¼ã‚¿ãƒ¼ã®çŠ¶æ…‹
   int dummy2;
-  double chopTemp1;     //!< ‰·“xŒvch1
-  double chopTemp2;     //!< ‰·“xŒvch2 ‹­“xŠr³‘Ì‚Ì‰·“x K
+  double chopTemp1;     //!< æ¸©åº¦è¨ˆch1
+  double chopTemp2;     //!< æ¸©åº¦è¨ˆch2 å¼·åº¦è¼ƒæ­£ä½“ã®æ¸©åº¦ K
   //! fe
   int feState;          //!< 0:none other:error code
   int dummy3;
-  double feK;           //!< ƒtƒƒ“ƒgƒGƒ“ƒh‰·“x K
-  double fePa;          //!< ƒtƒƒ“ƒgƒGƒ“ƒh‹Cˆ³ Pa
-  int feCompStat1;      //!< ƒRƒ“ƒvƒŒƒbƒT[‰·“xŒx•ñM† 0:None 1:³í 2:ˆÙí
-  int feCompStat2;      //!< ƒRƒ“ƒvƒŒƒbƒT[‰^“]•\¦ 0:None 1:³í 2:ˆÙí
-  int feCompStat3;      //!< ƒRƒ“ƒvƒŒƒbƒT[§Œä“dŒ¹ 0:None 1:³í 2:ˆÙí
+  double feK;           //!< ãƒ•ãƒ­ãƒ³ãƒˆã‚¨ãƒ³ãƒ‰æ¸©åº¦ K
+  double fePa;          //!< ãƒ•ãƒ­ãƒ³ãƒˆã‚¨ãƒ³ãƒ‰æ°—åœ§ Pa
+  int feCompStat1;      //!< ã‚³ãƒ³ãƒ—ãƒ¬ãƒƒã‚µãƒ¼æ¸©åº¦è­¦å ±ä¿¡å· 0:None 1:æ­£å¸¸ 2:ç•°å¸¸
+  int feCompStat2;      //!< ã‚³ãƒ³ãƒ—ãƒ¬ãƒƒã‚µãƒ¼é‹è»¢è¡¨ç¤º 0:None 1:æ­£å¸¸ 2:ç•°å¸¸
+  int feCompStat3;      //!< ã‚³ãƒ³ãƒ—ãƒ¬ãƒƒã‚µãƒ¼åˆ¶å¾¡é›»æº 0:None 1:æ­£å¸¸ 2:ç•°å¸¸
   //! if1
   int if1State;         //!< 0:none other:error code
   double ifVrad;        //!< Vrad [km/s]
-  double if1PFreq;      //!< 1stIFü”g” Hz
+  double if1PFreq;      //!< 1stIFå‘¨æ³¢æ•° Hz
   double if1PAmp;
-  double if1PAtt;       //!< ƒAƒbƒeƒl[ƒ^[’l dB
+  double if1PAtt;       //!< ã‚¢ãƒƒãƒ†ãƒãƒ¼ã‚¿ãƒ¼å€¤ dB
   double if1RFreq;
   double if1RAmp;
   double if1RAtt;
@@ -105,18 +105,18 @@ typedef struct sAnsState{
   //! if2
   int if2State;         //!< 0:none other:error code
   int dummy6;
-  double if2PFreq;      //!< 2ndIFü”g” Hz
+  double if2PFreq;      //!< 2ndIFå‘¨æ³¢æ•° Hz
   double if2PAmp;
   double if2RFreq;
   double if2RAmp;
 
   //! be
   int saacqState;       //!< 0:none other:error code
-  int saacqExe;         //!< •ªŒõŒvƒXƒe[ƒ^ƒX 0:Ï•ª¸”s 1:Ï•ª¬Œ÷ 2:ƒXƒ^ƒ“ƒoƒC 3:Às’†
-  int saacqErr;         //!< •ªŒõŒv‚ÌƒGƒ‰[ƒXƒe[ƒ^ƒX 1:³í 2:ADCovfl 3:ACCovfl 4:ADACCovfl
+  int saacqExe;         //!< åˆ†å…‰è¨ˆã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ 0:ç©åˆ†å¤±æ•— 1:ç©åˆ†æˆåŠŸ 2:ã‚¹ã‚¿ãƒ³ãƒã‚¤ 3:å®Ÿè¡Œä¸­
+  int saacqErr;         //!< åˆ†å…‰è¨ˆã®ã‚¨ãƒ©ãƒ¼ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ 1:æ­£å¸¸ 2:ADCovfl 3:ACCovfl 4:ADACCovfl
   int dummy7;
   double saacqTsys;     //!< Tsys [K]
-  double saacqTotPow;   //!< •ªŒõŒv‚ÌƒXƒyƒNƒgƒ‹‚ÌÏ•ª’l‚Ì•½‹Ï [dBm/GHz]
+  double saacqTotPow;   //!< åˆ†å…‰è¨ˆã®ã‚¹ãƒšã‚¯ãƒˆãƒ«ã®ç©åˆ†å€¤ã®å¹³å‡ [dBm/GHz]
 }tAnsState;
 
 #endif

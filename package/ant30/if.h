@@ -4,7 +4,7 @@
 \file if.h
 \author Y.Koide
 \date 2006.11.28
-\brief IFÀ©¸æÍÑ
+\brief IFåˆ¶å¾¡ç”¨
 * 
 * Changed by NAGAI Makoto
 * for 32-m telescope & 30-cm telescope

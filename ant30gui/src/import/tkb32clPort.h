@@ -13,7 +13,8 @@
 extern "C"{
 #endif
 
-int tkb32clPortInit();int tkb32clPortEnd();
+int tkb32clPortInit();
+int tkb32clPortEnd();
 
 int tkb32clPortReq(tReq* req);
 int tkb32clPortGetAns(tAns** ans);

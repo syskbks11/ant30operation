@@ -4,7 +4,7 @@
 \file be.h
 \author R.Enohi
 \date 2024.11.26
-\brief ¥Ğ¥Ã¥¯¥¨¥ó¥É¤È¤ä¤ê¼è¤ê¤¹¤ë
+\brief ãƒãƒƒã‚¯ã‚¨ãƒ³ãƒ‰ã¨ã‚„ã‚Šå–ã‚Šã™ã‚‹
 */
 #ifndef __BE_H__
 #define __BE_H__

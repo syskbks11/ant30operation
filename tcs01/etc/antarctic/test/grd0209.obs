@@ -1,0 +1,7 @@
+ObsVersion	0.1.1
+Group	antarctica
+Project	pointing
+Observer	enohi
+SourceTable	low_EL.source
+ScanTable	grid_1.scan
+DeviceTable	coSpe.device

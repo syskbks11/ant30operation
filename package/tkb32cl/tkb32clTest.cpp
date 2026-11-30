@@ -95,7 +95,7 @@ int manageCommand(char* cmd){
 	int ret;
 	char msg[256];
 
-	/* “ü—Í•¶Žš—ñ‚ð•\Ž¦ */
+	/* å…¥åŠ›æ–‡å­—åˆ—ã‚’è¡¨ç¤º */
 	//gotoxy(5, 6);
 //	gotoxy(0, 31);
 	uM1("cmd: %s", cmd);
@@ -261,7 +261,7 @@ int manageCommandMonitor(char* cmd){
 	char *token;
 	int pact;
 
-	/* “ü—Í•¶Žš—ñ‚ð•\Ž¦ */
+	/* å…¥åŠ›æ–‡å­—åˆ—ã‚’è¡¨ç¤º */
 	//gotoxy(5, 6);
 //	gotoxy(0, 31);
 	uM1("cmd: %s", cmd);
@@ -393,7 +393,7 @@ int _killCIWProcess(){
 	else{
 		uM("command pgrep error");
 		return 1;
-	}
+	}
 	if(pid != 0){
 		sprintf(tmp, "kill -s KILL %d", pid);
 		system(tmp);
@@ -425,7 +425,7 @@ main (int argc, char *argv[])
   }
   uInit("../log/tkb32clTest");
 /* 090702 out; It works but we don't need it, since tkb32clFuncInit() logs similar information. 
-  uM2("Compile at %s %s\n", __DATE__, __TIME__); //!< ‚È‚º‚©ŽÀsŽž‚É—Ž‚¿‚é
+  uM2("Compile at %s %s\n", __DATE__, __TIME__); //!< ãªãœã‹å®Ÿè¡Œæ™‚ã«è½ã¡ã‚‹
 */
   ret = tkb32clFuncInit();
   if(ret){
@@ -446,7 +446,7 @@ main (int argc, char *argv[])
 	/* check stdin, while the program moniters the status of tkb32. */
 	fd_set rfds;
 	struct timeval tv;
-	char tmpstr[256];    // ƒf[ƒ^ŽóMƒoƒbƒtƒ@
+	char tmpstr[256];    // ãƒ‡ãƒ¼ã‚¿å—ä¿¡ãƒãƒƒãƒ•ã‚¡
 	int cont = 1;//0: end, 1: command mode, 2: moniter mode
 	int n = 1;
 

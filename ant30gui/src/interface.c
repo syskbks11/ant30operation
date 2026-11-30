@@ -17,7 +17,7 @@
 #include <gdk/gdkkeysyms.h>
 #include <gtk/gtk.h>
 
-#include "../libtkb/export/libtkb.h"
+#include "libtkb.h"
 #include "callbacks.h"
 #include "interface.h"
 #include "support.h"
@@ -497,7 +497,7 @@ create_winTkb32clGUI (void* _p)
   //gtk_misc_set_alignment (GTK_MISC (labLog), 0, 0.5);
 
 
-  //! Log‚Ì•\Ž¦B¶‰º•”•ª
+  //! Logã®è¡¨ç¤ºã€‚å·¦ä¸‹éƒ¨åˆ†
   //srlwinLog = gtk_scrolled_window_new (NULL, NULL);
   //gtk_widget_show (srlwinLog);
   //gtk_table_attach (GTK_TABLE (tableParam), srlwinLog, 0, 2, 9, 11,
@@ -1542,7 +1542,7 @@ create_winMap (void* _p)
 
   drawing_area = gtk_drawing_area_new ();
   gtk_drawing_area_size (GTK_DRAWING_AREA (drawing_area), 200, 200);
-  /* ƒEƒCƒ“ƒhƒE‚É•`‰æ—Ìˆæ‚ð’Ç‰Á */
+  /* ã‚¦ã‚¤ãƒ³ãƒ‰ã‚¦ã«æç”»é ˜åŸŸã‚’è¿½åŠ  */
   gtk_container_add (GTK_CONTAINER (winMap), drawing_area);
   //gtk_box_pack_start (GTK_BOX (winMap), drawing_area, TRUE, TRUE, 0);
   gtk_widget_show (drawing_area);
@@ -1555,10 +1555,10 @@ create_winMap (void* _p)
    * Event signals hanlder
    *
    * "motion_notify_event"
-   *   drawing_area ã‚Åƒ}ƒEƒXƒ|ƒCƒ“ƒ^‚ª“®‚­‚Æ”­¶‚µ‚Ü‚·B
+   *   drawing_area ä¸Šã§ãƒžã‚¦ã‚¹ãƒã‚¤ãƒ³ã‚¿ãŒå‹•ãã¨ç™ºç”Ÿã—ã¾ã™ã€‚
    *
    * "button_press_event"
-   *   drawing_area ã‚ÅƒNƒŠƒbƒN‚·‚é‚Æ”­¶‚µ‚Ü‚·B
+   *   drawing_area ä¸Šã§ã‚¯ãƒªãƒƒã‚¯ã™ã‚‹ã¨ç™ºç”Ÿã—ã¾ã™ã€‚
    */
   /*gtk_signal_connect (GTK_OBJECT (drawing_area), "motion_notify_event",
                       (GtkSignalFunc) motion_notify_event, NULL);
@@ -1568,13 +1568,13 @@ create_winMap (void* _p)
 
 
   /*
-   * darwing_area ‚ªŽó‚¯•t‚¯‚éƒCƒxƒ“ƒg‚Ìƒ}ƒXƒN‚ðÝ’è‚µ‚Ü‚·B
+   * darwing_area ãŒå—ã‘ä»˜ã‘ã‚‹ã‚¤ãƒ™ãƒ³ãƒˆã®ãƒžã‚¹ã‚¯ã‚’è¨­å®šã—ã¾ã™ã€‚
    *
-   * gtk_widget_set_events() ‚ðŽg—p‚·‚ê‚ÎA‘S‚Ä‚Ì widget ‚Ì
-   * ƒCƒxƒ“ƒg’Ê’m‚ð§Œä‰Â”\‚Å‚·B
+   * gtk_widget_set_events() ã‚’ä½¿ç”¨ã™ã‚Œã°ã€å…¨ã¦ã® widget ã®
+   * ã‚¤ãƒ™ãƒ³ãƒˆé€šçŸ¥ã‚’åˆ¶å¾¡å¯èƒ½ã§ã™ã€‚
    *
-   * ƒ}ƒXƒN‚ÍA20Ží—Þ‚ ‚è‚Ü‚·B  (gdk/gdktypes.h)
-   * ‘S‚Ä‚ð‹–‰Â‚·‚é‚Æ‚«‚ÍAGDK_ALL_EVENTS_MASK ‚ðŽw’è‚µ‚Ü‚·B
+   * ãƒžã‚¹ã‚¯ã¯ã€20ç¨®é¡žã‚ã‚Šã¾ã™ã€‚  (gdk/gdktypes.h)
+   * å…¨ã¦ã‚’è¨±å¯ã™ã‚‹ã¨ãã¯ã€GDK_ALL_EVENTS_MASK ã‚’æŒ‡å®šã—ã¾ã™ã€‚
    */
   /*gtk_widget_set_events (drawing_area,
                            GDK_EXPOSURE_MASK
@@ -1585,17 +1585,16 @@ create_winMap (void* _p)
                          | GDK_ALL_EVENTS_MASK);*/
   
 
-  //if(show){
-    //gtk_widget_show (winMap);
+  if(show){
     gtk_widget_show_all(winMap);
-  //}
+  }
   //gtk_signal_connect (GTK_OBJECT (winMap), "destroy",
   //  G_CALLBACK(gtk_widget_hide), NULL);
   p->winMap = winMap;
-  p->gc = gdk_gc_new(winMap->window);
   p->drawing_area = drawing_area;
 
-  {
+  if(show){
+    p->gc = gdk_gc_new(winMap->window);
     configure_event(drawing_area, NULL);
     gdk_draw_rectangle(p->pixmap,
              set_color(0xeeee, 0xeeee, 0xeeee),

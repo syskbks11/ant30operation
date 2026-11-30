@@ -19,7 +19,7 @@ static char cenvdt[3][128] = {
 };
 
 int MAIN__(){
-  //!ŠÂ‹«•Ï”İ’è
+  //!ç’°å¢ƒå¤‰æ•°è¨­å®š
   for (int i = 0; i < 3; i++) {
     if (putenv(cenvdt[i]) != 0) {
       printf("Cannot add value to environment (%s)\n", cenvdt[i]);

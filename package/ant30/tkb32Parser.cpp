@@ -9,6 +9,7 @@
   * 
   */
 #include <stdlib.h>
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include <memory.h>
@@ -112,6 +113,13 @@ int setReqData(unsigned char* req, int reqSize){
 	tmSleepMSec(1000); //!< 分光計のネットワークソケットの再起動が終わるまで1sec待つ。
       }
       tReqInit* ini = (tReqInit*)(&(pParser.req->data));
+      const size_t paramOffset = offsetof(tReq, data) + offsetof(tReqInit, param);
+      if(ini->paramSize <= 0 || paramOffset > (size_t)reqSize
+         || (size_t)ini->paramSize > (size_t)reqSize - paramOffset){
+	uM("setReqData(); invalid initialize request size");
+	(*p).reqRet = 1;
+	return -1;
+      }
       (&ini->param)[(ini->paramSize)-1] = '\0';
       //uM2("setReqData(); reqSize=%d paramSize=%d", reqSize, ini->paramSize);
       if((&ini->param)[ini->paramSize - 1] != '\0'){
@@ -936,4 +944,3 @@ void _obsEnd(){
 }
 
 #endif
-

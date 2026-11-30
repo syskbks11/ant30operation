@@ -9,7 +9,7 @@
 #include <stdlib.h>
 #include <memory.h>
 #include <string.h>
-#include "../../libtkb/export/libtkb.h"
+#include "libtkb.h"
 #include "tkb32clPort.h"
 
 typedef struct sParamTkb32clPort{

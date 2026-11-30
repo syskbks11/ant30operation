@@ -7,7 +7,7 @@
 #include <stddef.h>
 #include <string.h>
 
-#include "../libtkb/export/libtkb.h"
+#include "libtkb.h"
 #include "callbacks.h"
 #include "interface.h"
 #include "support.h"
@@ -97,11 +97,11 @@ on_btnSetParameter_clicked (GtkButton * button, gpointer user_data)
     return;
     /* throw "";
   }
-  //! obsTable–¼‚ğ’Ç‰Á
+  //! obsTableåã‚’è¿½åŠ 
   sprintf(tmp, "ObsTable %s.obs", obsFile);
   confAddStr(tmp);
 
-  //! ƒpƒ‰ƒ[ƒ^‚ğ•\¦•‹L˜^
+  //! ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã‚’è¡¨ç¤ºï¼†è¨˜éŒ²
   printf("Initialize Parameters.");
   confPrint();
 
@@ -154,7 +154,8 @@ int _setParameterCore(const char* grpName, const char* obsrName, const char* obs
 
   //sprintf(tmp, "%s/%s.obs", dir, obsFile);
   sprintf(tmp, "%s/%s/%s/%s.obs", dir, grpName, obsrName, obsFile);
-  if(confAddFile(tmp)){    sprintf(msg, "Not found obsTable(%s)", tmp);
+  if(confAddFile(tmp)){
+    sprintf(msg, "Not found obsTable(%s)", tmp);
 //    dialog_ok(msg);
     return 4;
   }
@@ -182,11 +183,11 @@ int _setParameterCore(const char* grpName, const char* obsrName, const char* obs
     return 7;
     /* throw "";*/
   }
-  //! obsTable–¼‚ğ’Ç‰Á
+  //! obsTableåã‚’è¿½åŠ 
   sprintf(tmp, "ObsTable %s.obs", obsFile);
   confAddStr(tmp);
 
-  //! ƒpƒ‰ƒ[ƒ^‚ğ•\¦•‹L˜^
+  //! ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã‚’è¡¨ç¤ºï¼†è¨˜éŒ²
   printf("Initialize Parameters.");
   confPrint();
 
@@ -422,7 +423,7 @@ on_btnACUAZEL_clicked (GtkButton * button, gpointer user_data)
 
 
 /*!
-\breif SourceTrackingw—ß‚ğo—Í‚·‚é
+\breif SourceTrackingæŒ‡ä»¤ã‚’å‡ºåŠ›ã™ã‚‹
 */
 void
 on_btnObsSrc_clicked (GtkButton * button, gpointer user_data)
@@ -467,7 +468,7 @@ on_btnObsSrc_clicked (GtkButton * button, gpointer user_data)
     "ObsTable srctrk.obs",
     "SourceName	srctrk",
     "ScanFlag	1001",          //!< 1001:SourceTracking
-    //"SourceFlag	0",         //!< 0:‘¾—zŒnŠO 1~12:‘¾—zŒn˜f¯ 99:Commet
+    //"SourceFlag	0",         //!< 0:å¤ªé™½ç³»å¤– 1~12:å¤ªé™½ç³»æƒ‘æ˜Ÿ 99:Commet
     //"Coordinate	1",         //!< 1:RADEC 2:LB 3:AZEL
     //"Epoch	2",             //!< 1:B1950 2:J2000
     NULL
@@ -478,12 +479,12 @@ on_btnObsSrc_clicked (GtkButton * button, gpointer user_data)
   if(confAddFile(tmp)){
     /* throw "";
   }
-  //! ƒ_ƒ~[‚Ìƒpƒ‰ƒ[ƒ^‚ğ“o˜^
+  //! ãƒ€ãƒŸãƒ¼ã®ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã‚’ç™»éŒ²
   for(i = 0; srctrk[i] != NULL; i++){
     confAddStr(srctrk[i]);
   }
 
-  //! “V‘Ìƒtƒ‰ƒOæ“¾
+  //! å¤©ä½“ãƒ•ãƒ©ã‚°å–å¾—
   obsFlag = gtk_entry_get_text(GTK_ENTRY(GTK_COMBO (p->cmbObsFlag)->entry));
   if(obsFlag[0] == '\0'){
     dialog_ok("Please input Flag");
@@ -583,7 +584,7 @@ on_btnObsSrc_clicked (GtkButton * button, gpointer user_data)
   sprintf(tmp, "Epoch %d", Epoch);
   confAddStr(tmp);
 
-  //! À•Wæ“¾
+  //! åº§æ¨™å–å¾—
   d1 = m1 = s1 = 0;
   d2 = m2 = s2 = 0;
   if(SourceFlag == 0 || SourceFlag == 99){
@@ -618,7 +619,7 @@ on_btnObsSrc_clicked (GtkButton * button, gpointer user_data)
   sprintf(tmp, "Y_Sec %lf", s2);
   confAddStr(tmp);
 
-  //! ƒpƒ‰ƒ[ƒ^‚ğ•\¦•‹L˜^
+  //! ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã‚’è¡¨ç¤ºï¼†è¨˜éŒ²
   confPrint();
 
   ret = tkb32clFuncReqInit();
@@ -645,7 +646,7 @@ int _sourceTrackingCore(const char* obsFlag, const char* raH, const char* raM, c
     "ObsTable srctrk.obs",
     "SourceName	srctrk",
     "ScanFlag	1001",          //!< 1001:SourceTracking
-    //"SourceFlag	0",         //!< 0:‘¾—zŒnŠO 1~12:‘¾—zŒn˜f¯ 99:Commet
+    //"SourceFlag	0",         //!< 0:å¤ªé™½ç³»å¤– 1~12:å¤ªé™½ç³»æƒ‘æ˜Ÿ 99:Commet
     //"Coordinate	1",         //!< 1:RADEC 2:LB 3:AZEL
     //"Epoch	2",             //!< 1:B1950 2:J2000
     NULL
@@ -656,7 +657,7 @@ int _sourceTrackingCore(const char* obsFlag, const char* raH, const char* raM, c
   if(confAddFile(tmp)){
     /* throw "";*/
   }
-  //! ƒ_ƒ~[‚Ìƒpƒ‰ƒ[ƒ^‚ğ“o˜^
+  //! ãƒ€ãƒŸãƒ¼ã®ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã‚’ç™»éŒ²
   for(i = 0; srctrk[i] != NULL; i++){
     confAddStr(srctrk[i]);
   }
@@ -762,7 +763,7 @@ int _sourceTrackingCore(const char* obsFlag, const char* raH, const char* raM, c
   sprintf(tmp, "Epoch %d", Epoch);
   confAddStr(tmp);
 
-  //! À•Wæ“¾
+  //! åº§æ¨™å–å¾—
   d1 = m1 = s1 = 0;
   d2 = m2 = s2 = 0;
   if(SourceFlag == 0 || SourceFlag == 99){
@@ -802,7 +803,7 @@ int _sourceTrackingCore(const char* obsFlag, const char* raH, const char* raM, c
   sprintf(tmp, "Y_Sec %lf", s2);
   confAddStr(tmp);
 
-  //! ƒpƒ‰ƒ[ƒ^‚ğ•\¦•‹L˜^
+  //! ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ã‚’è¡¨ç¤ºï¼†è¨˜éŒ²
   confPrint();
 
   ret = tkb32clFuncReqInit();

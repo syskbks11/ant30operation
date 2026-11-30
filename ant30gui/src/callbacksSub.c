@@ -7,7 +7,7 @@
 #include <string.h>//090616 in for memset() & strlen()
 #include <gtk/gtk.h>
 #include <time.h>
-#include "../libtkb/export/libtkb.h"
+#include "libtkb.h"
 #include "import/errno.h"
 #include "import/tkb32clFunc.h"
 #include "support.h"
@@ -108,7 +108,7 @@ tParamGUI* callbacksSubGetInstance(){
 }
 
 int idle_func_winTkb32clGUI(void* _p){
-  //tParam* p = (tParam*) _p; //!< ‚È‚º‚©ƒf[ƒ^‚ªŽæ“¾‚Å‚«‚È‚¢B
+  //tParam* p = (tParam*) _p; //!< ãªãœã‹ãƒ‡ãƒ¼ã‚¿ãŒå–å¾—ã§ããªã„ã€‚
   const tAnsState* s;
   time_t ut, lst;
   struct tm* ptm;
@@ -116,7 +116,7 @@ int idle_func_winTkb32clGUI(void* _p){
   char tmp2[256];
   int ret;
 
-  //! ‰‰ñŒÄ‚Ño‚µŽžA‚à‚µ‚­‚ÍƒGƒ‰[‚É‚È‚Á‚½‚ç1sec‘Ò‚Á‚Ä‚©‚çÚ‘±‚·‚éB
+  //! åˆå›žå‘¼ã³å‡ºã—æ™‚ã€ã‚‚ã—ãã¯ã‚¨ãƒ©ãƒ¼ã«ãªã£ãŸã‚‰1secå¾…ã£ã¦ã‹ã‚‰æŽ¥ç¶šã™ã‚‹ã€‚
   if(tmGetLag(vtm) < 1.0){
     tmSleepMSec(1);
     return TRUE;
@@ -351,12 +351,12 @@ int dialog_check(void* _p, const char* message){
     gtk_widget_show(label);
   }
 
-  //! OKƒ{ƒ^ƒ“
+  //! OKãƒœã‚¿ãƒ³
   {
     GtkWidget* button;
     button = gtk_button_new_with_label("OK");
     gtk_signal_connect(GTK_OBJECT(button), "clicked",
-      GTK_SIGNAL_FUNC(dialog_func_true), (gpointer)&flag); //!< OK‚ð‰Ÿ‚µ‚½‚çflag‚Étrue‚ðƒZƒbƒg
+      GTK_SIGNAL_FUNC(dialog_func_true), (gpointer)&flag); //!< OKã‚’æŠ¼ã—ãŸã‚‰flagã«trueã‚’ã‚»ãƒƒãƒˆ
     gtk_signal_connect_object(GTK_OBJECT(button), "clicked",
       G_CALLBACK(gtk_widget_destroy),
       GTK_OBJECT(dialog));
@@ -367,12 +367,12 @@ int dialog_check(void* _p, const char* message){
     gtk_widget_show(button);
   }
 
-  //! Cancelƒ{ƒ^ƒ“
+  //! Cancelãƒœã‚¿ãƒ³
   {
     GtkWidget* button;
     button = gtk_button_new_with_label("Cancel");
     gtk_signal_connect(GTK_OBJECT(button), "clicked",
-      GTK_SIGNAL_FUNC(dialog_func_false), (gpointer)&flag); //!< Cancel‚ð‰Ÿ‚µ‚½‚çflag‚Éfalse‚ðƒZƒbƒg
+      GTK_SIGNAL_FUNC(dialog_func_false), (gpointer)&flag); //!< Cancelã‚’æŠ¼ã—ãŸã‚‰flagã«falseã‚’ã‚»ãƒƒãƒˆ
     gtk_signal_connect_object(GTK_OBJECT(button), "clicked",
       G_CALLBACK(gtk_widget_destroy),
       GTK_OBJECT(dialog));
@@ -404,7 +404,7 @@ int dialog_check(void* _p, const char* message){
 }
 
 /*************************************************************************************
-* ˆÈ‰ºwinMap—p‚ÌƒOƒ‰ƒtƒBƒbƒNŠÖ˜A
+* ä»¥ä¸‹winMapç”¨ã®ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯é–¢é€£
 *************************************************************************************/
 
 GdkGC *set_color(gushort r, gushort g, gushort b)
@@ -430,14 +430,20 @@ gint configure_event (GtkWidget * widget, GdkEventConfigure * event)
    *                 gint      width,   # 
    *                 gint      height,  # 
    *                 gint      depth);  # 
-   * ‘æ4ˆø” (depth):
-   *   depth ‚ðŽw’è‚µ‚Ü‚·B
-   *   ’Êí‚ÍA-1 ‚ðŽw’è‚µ‚Ü‚·B
+   * ç¬¬4å¼•æ•° (depth):
+   *   depth ã‚’æŒ‡å®šã—ã¾ã™ã€‚
+   *   é€šå¸¸ã¯ã€-1 ã‚’æŒ‡å®šã—ã¾ã™ã€‚
    */
   p->pixmap = gdk_pixmap_new (widget->window,
                            widget->allocation.width,
                            widget->allocation.height,
                            -1);
+  gdk_draw_rectangle(p->pixmap,
+                   widget->style->white_gc,
+                   TRUE,
+                   0, 0,
+                   widget->allocation.width,
+                   widget->allocation.height);
   return TRUE;
 }
 
@@ -463,17 +469,17 @@ gint expose_event (GtkWidget * widget, GdkEventExpose * event)
    *                  gint        ydest,
    *                  gint        width,
    *                  gint        height);
-   * drawable  ƒRƒs[æ
-   * gc        ƒOƒ‰ƒtƒBƒbƒN‘®«
-   * src       ƒRƒs[Œ³
-   * xsrc      ƒRƒs[Œ³‚Ì x À•W
-   * ysrc      ƒRƒs[Œ³‚Ì y À•W
-   * xdest     ƒRƒs[æ‚Ì x À•W
-   * ydest     ƒRƒs[æ‚Ì y À•W
-   * width     ƒRƒs[‚ðs‚¤‰¡•
-   *           -1 ‚ÌŽž‚ÍAƒRƒs[Œ³‚Ì‰¡•
-   * height    ƒRƒs[‚ðs‚¤c•
-   *           -1 ‚ÌŽž‚ÍAƒRƒs[Œ³‚Ìc•
+   * drawable  ã‚³ãƒ”ãƒ¼å…ˆ
+   * gc        ã‚°ãƒ©ãƒ•ã‚£ãƒƒã‚¯å±žæ€§
+   * src       ã‚³ãƒ”ãƒ¼å…ƒ
+   * xsrc      ã‚³ãƒ”ãƒ¼å…ƒã® x åº§æ¨™
+   * ysrc      ã‚³ãƒ”ãƒ¼å…ƒã® y åº§æ¨™
+   * xdest     ã‚³ãƒ”ãƒ¼å…ˆã® x åº§æ¨™
+   * ydest     ã‚³ãƒ”ãƒ¼å…ˆã® y åº§æ¨™
+   * width     ã‚³ãƒ”ãƒ¼ã‚’è¡Œã†æ¨ªå¹…
+   *           -1 ã®æ™‚ã¯ã€ã‚³ãƒ”ãƒ¼å…ƒã®æ¨ªå¹…
+   * height    ã‚³ãƒ”ãƒ¼ã‚’è¡Œã†ç¸¦å¹…
+   *           -1 ã®æ™‚ã¯ã€ã‚³ãƒ”ãƒ¼å…ƒã®ç¸¦å¹…
    */
   gdk_draw_pixmap (widget->window,
                    widget->style->fg_gc[GTK_WIDGET_STATE (widget)],
@@ -493,6 +499,10 @@ int callbacksSubDrawMap(void* _p){
   const int circ = 5;
   const tAnsState* s;
 
+  if (!p->drawing_area || !p->drawing_area->window || !p->pixmap) {
+    return 0;
+  }
+  
   w = p->drawing_area->allocation.width;
   h = p->drawing_area->allocation.height;
   s = tkb32clFuncGetAnsData();
@@ -516,7 +526,7 @@ int callbacksSubDrawMap(void* _p){
              w/2, h);
 
   /*
-  ‰~‚â‰~ŒÊ‚ð•`‚­
+  å††ã‚„å††å¼§ã‚’æã
   void gdk_draw_arc       (GdkDrawable      *drawable,
                          GdkGC            *gc,
                          gint              filled,
@@ -535,7 +545,7 @@ int callbacksSubDrawMap(void* _p){
     circ, circ,
     0, 360*64);
 
-  gtk_widget_draw(p->drawing_area, NULL);
+  gtk_widget_queue_draw(p->drawing_area);
   
   return 0;
 }

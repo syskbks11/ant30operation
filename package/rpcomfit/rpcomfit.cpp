@@ -2,15 +2,15 @@
 #define INCLUDE_GUARD_UUID_E6E53248_B00E_4ED7_81C4_934605EF139F
 /*--------------------------------------------------------------------------*/
 /*  FactoryIT RP-COM(FIT), FX-DS110-COM,RP-COM(FIT)H                        */
-/*  ‰¼‘zCOMÓ°ÄŞ ÌßÛ¸Ş×Ğİ¸Ş »İÌßÙ ¿°½º°ÄŞ    Ver1.02 (2022-07-14)            */
+/*  ä»®æƒ³COMï¾“ï½°ï¾„ï¾ ï¾Œï¾Ÿï¾›ï½¸ï¾ï¾—ï¾ï¾ï½¸ï¾ ï½»ï¾ï¾Œï¾Ÿï¾™ ï½¿ï½°ï½½ï½ºï½°ï¾„ï¾    Ver1.02 (2022-07-14)            */
 /*                                                                          */
-/*  ‹@”\:               FactoryIT‹@Ší‚Ö‚Ì‘—M                               */
+/*  æ©Ÿèƒ½:               FactoryITæ©Ÿå™¨ã¸ã®é€ä¿¡                               */
 /*                                                                          */
-/*  ì¬•û–@:           Windows ‚Ìê‡                                      */
-/*                      Microsoft Visual Studio 6.0 ‚ğg—p                  */
+/*  ä½œæˆæ–¹æ³•:           Windows ã®å ´åˆ                                      */
+/*                      Microsoft Visual Studio 6.0 ã‚’ä½¿ç”¨                  */
 /*                          cl -c -DWIN32 tx.c                              */
 /*                          link tx.obj wsock32.lib                         */
-/*                      Linux ‚Ìê‡                                        */
+/*                      Linux ã®å ´åˆ                                        */
 /*                          cc tx.c -o tx                                   */
 /*                                                                          */
 /*                                                      CONTEC Co.,Ltd.     */
@@ -134,7 +134,7 @@ void FitOpen(rpcomfitctrl* pctrl, DWORD baudrate, WORD data_bit, WORD parity_bit
 }
 
 /**
-   RP-COM(FIT)/FX-DS110-COM ‚Ì ¸Û°½Ş
+   RP-COM(FIT)/FX-DS110-COM ã® ï½¸ï¾›ï½°ï½½ï¾
 */
 void FitClose(rpcomfitctrl* pctrl) {
 

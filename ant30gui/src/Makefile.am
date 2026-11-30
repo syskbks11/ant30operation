@@ -4,7 +4,7 @@ INCLUDES = \
 	-DPACKAGE_PREFIX=\""$(prefix)"\" \
 	-DPACKAGE_DATA_DIR=\""$(datadir)"\" \
 	-DPACKAGE_LOCALE_DIR=\""$(prefix)/$(DATADIRNAME)/locale"\" \
-	@PACKAGE_CFLAGS@
+	@PACKAGE_CFLAGS@ -I$(LIBTKB_DIR)/src
 
 bin_PROGRAMS = tkb32clgui
 
@@ -18,6 +18,19 @@ tkb32clgui_SOURCES = \
 	import/tkb32clPort.cpp import/tkb32clPort.h \
 	import/errno.cpp import/errno.h
 
-tkb32clgui_LDADD = @PACKAGE_LIBS@ $(INTLLIBS) ../../libtkb/export/libtkb.a
+tkb32clgui_LDADD = @PACKAGE_LIBS@ $(INTLLIBS) $(GUI_LIBTKB)
 #tkb32clgui_LDADD = @PACKAGE_LIBS@ $(INTLLIBS) -L/usr/local/FFC/lib -lssl2 -lstd6b ../../libtkb/export/libtkb_ffc.a
 
+# Keep the GUI library separate from the antenna control build.
+LIBTKB_DIR = $(abspath $(srcdir)/../../package/libtkb)
+GUI_LIBTKB = .libtkb/libtkb.a
+LIBTKB_SOURCES = $(wildcard $(LIBTKB_DIR)/src/*/*.cpp $(LIBTKB_DIR)/src/*/*.h $(LIBTKB_DIR)/src/*.h)
+
+$(GUI_LIBTKB): $(LIBTKB_DIR)/Makefile $(LIBTKB_SOURCES) Makefile
+	mkdir -p $(@D)
+	$(MAKE) -B -C $(@D) -f "$(LIBTKB_DIR)/Makefile" \
+		SRCDIR="$(LIBTKB_DIR)/src" LIBDIR=. CCP="$(CXX)" \
+		CFLAGS="$(CXXFLAGS)" CPPFLAGS="$(CPPFLAGS)" native
+
+clean-local:
+	rm -rf .libtkb

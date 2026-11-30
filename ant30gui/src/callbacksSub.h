@@ -25,7 +25,8 @@ int idle_func_winAllStatus(void*);
 int dialog_ok(void* _p, const char* message);
 int dialog_check(void* _p, const char* message);
 int callbacksSubDrawMap(void* _p);
-*/tParamGUI* callbacksSubGetInstance();
+*/
+tParamGUI* callbacksSubGetInstance();
 gint configure_event (GtkWidget * widget, GdkEventConfigure * event);
 GdkGC *set_color(gushort r, gushort g, gushort b);
 gint expose_event (GtkWidget * widget, GdkEventExpose * event);

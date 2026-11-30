@@ -16,7 +16,7 @@
 #include <memory.h>
 #include <stdio.h>
 
-#include "../libtkb/export/libtkb.h"
+#include "libtkb.h"
 #include "interface.h"
 #include "support.h"
 #include "callbacks.h"
@@ -58,7 +58,7 @@ main (int argc, char *argv[])
     /* throw "";*/
   }
   uInit("../log/tkb32clGUI");
-  //uM2("Compile at %s %s\n", __DATE__, __TIME__); //!< ‚È‚º‚©ŽÀsŽž‚É—Ž‚¿‚é
+  //uM2("Compile at %s %s\n", __DATE__, __TIME__); //!< ãªãœã‹å®Ÿè¡Œæ™‚ã«è½ã¡ã‚‹
   ret = tkb32clFuncInit();
   if(ret){
     uM("main(); tkb32clFuncInit(); error!!");

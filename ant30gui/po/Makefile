@@ -60,10 +60,9 @@ DISTFILES = ChangeLog Makefile.in.in POTFILES.in $(GETTEXT_PACKAGE).pot \
 $(POFILES) $(GMOFILES) $(SOURCES)
 
 POTFILES = \
-	../ \
-	../src/main.c \
-	../src/interface.c \
-	../src/callbacks.c \
+	../src/main.c \
+	../src/interface.c \
+	../src/callbacks.c \
 	../src/support.c
 
 CATALOGS = 

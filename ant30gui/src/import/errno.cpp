@@ -24,13 +24,13 @@
 #define AZ_DCPA_FAULT 0x32
 #define EL_DCPA_FAULT 0x31
 
-//! ƒGƒ‰[ƒR[ƒh\‘¢‘Ì(–¢g—p)
+//! ã‚¨ãƒ©ãƒ¼ã‚³ãƒ¼ãƒ‰æ§‹é€ ä½“(æœªä½¿ç”¨)
 typedef struct sErr{
   int no;
   char* str;
 }tErr;
 
-//! ƒGƒ‰[ƒR[ƒh‚É‘Î‰‚µ‚½ƒGƒ‰[•¶š—ñ
+//! ã‚¨ãƒ©ãƒ¼ã‚³ãƒ¼ãƒ‰ã«å¯¾å¿œã—ãŸã‚¨ãƒ©ãƒ¼æ–‡å­—åˆ—
 const tErr errString[] = {
   {NONE_ERR, "Normal"},
   {NOT_USE, "NotUse"},
@@ -89,9 +89,9 @@ const tErr errString[] = {
 static char num[256];
 
 /*! \fn const char* errnoStr(int errno)
-\brief ƒGƒ‰[ƒR[ƒh‚©‚çƒGƒ‰[•¶š—ñ‚ğ“¾‚é
-\param[in] errno ƒGƒ‰[ƒR[ƒh
-\return ƒGƒ‰[•¶š—ñ
+\brief ã‚¨ãƒ©ãƒ¼ã‚³ãƒ¼ãƒ‰ã‹ã‚‰ã‚¨ãƒ©ãƒ¼æ–‡å­—åˆ—ã‚’å¾—ã‚‹
+\param[in] errno ã‚¨ãƒ©ãƒ¼ã‚³ãƒ¼ãƒ‰
+\return ã‚¨ãƒ©ãƒ¼æ–‡å­—åˆ—
 */
 const char* errnoStr(int errno){
   const char* str;
@@ -112,9 +112,9 @@ const char* errnoStr(int errno){
 }
 
 /*! \fn const char* errnoEpoch(int epoch)
-\brief •ª“_‚ğ•¶š—ñ‚Å“¾‚é
-\param[in] epoch •ª“_¯•ÊƒR[ƒh 1:B1950 2:J2000
-\return •ª“_•¶š—ñ
+\brief åˆ†ç‚¹ã‚’æ–‡å­—åˆ—ã§å¾—ã‚‹
+\param[in] epoch åˆ†ç‚¹è­˜åˆ¥ã‚³ãƒ¼ãƒ‰ 1:B1950 2:J2000
+\return åˆ†ç‚¹æ–‡å­—åˆ—
 */
 const char* errnoEpoch(int epoch){
   static char e[6];
@@ -132,9 +132,9 @@ const char* errnoEpoch(int epoch){
 }
 
 /*! \fn const char* errnoCoord(int coord)
-\brief À•WŒn¯•ÊƒR[ƒh‚©‚çÀ•WŒn‚Ì•¶š—ñ‚ğ“¾‚é
-\param[in] coord À•WŒn¯•ÊƒR[ƒh 0:–¢’è‹` 1:RADEC 2:LB 3:AZEL
-\return À•WŒn‚Ì•¶š—ñ
+\brief åº§æ¨™ç³»è­˜åˆ¥ã‚³ãƒ¼ãƒ‰ã‹ã‚‰åº§æ¨™ç³»ã®æ–‡å­—åˆ—ã‚’å¾—ã‚‹
+\param[in] coord åº§æ¨™ç³»è­˜åˆ¥ã‚³ãƒ¼ãƒ‰ 0:æœªå®šç¾© 1:RADEC 2:LB 3:AZEL
+\return åº§æ¨™ç³»ã®æ–‡å­—åˆ—
 */
 const char* errnoCoord(int coord){
   static char c[6];
@@ -158,9 +158,9 @@ const char* errnoCoord(int coord){
 }
 
 /*! \fn const char* errnoFrame(int frame)
-\brief ‘¬“x‚ÌŠî€’è‹`ƒR[ƒh‚©‚ç•¶š—ñ‚ğ“¾‚é
-\param[in] frame ‘¬“x‚ÌŠî€’è‹`ƒR[ƒh 1:LSR 2:Heliocentric
-\return ‘¬“x‚ÌŠî€’è‹`‚Ì•¶š—ñ
+\brief é€Ÿåº¦ã®åŸºæº–å®šç¾©ã‚³ãƒ¼ãƒ‰ã‹ã‚‰æ–‡å­—åˆ—ã‚’å¾—ã‚‹
+\param[in] frame é€Ÿåº¦ã®åŸºæº–å®šç¾©ã‚³ãƒ¼ãƒ‰ 1:LSR 2:Heliocentric
+\return é€Ÿåº¦ã®åŸºæº–å®šç¾©ã®æ–‡å­—åˆ—
 */
 const char* errnoFrame(int frame){
   static char f[13];
@@ -178,9 +178,9 @@ const char* errnoFrame(int frame){
 }
 
 /*! \fn const char* errnoDefinition(int definition)
-\brief ƒhƒbƒvƒ‰[ƒVƒtƒg‚Ì’è‹`ƒR[ƒh‚©‚ç•¶š—ñ‚ğ“¾‚é
-\param[in] definition ƒhƒbƒvƒ‰[ƒVƒtƒg‚Ì’è‹`ƒR[ƒh 1:Radio 2:Optical
-\return ƒhƒbƒvƒ‰[ƒVƒtƒg‚Ì•¶š—ñ
+\brief ãƒ‰ãƒƒãƒ—ãƒ©ãƒ¼ã‚·ãƒ•ãƒˆã®å®šç¾©ã‚³ãƒ¼ãƒ‰ã‹ã‚‰æ–‡å­—åˆ—ã‚’å¾—ã‚‹
+\param[in] definition ãƒ‰ãƒƒãƒ—ãƒ©ãƒ¼ã‚·ãƒ•ãƒˆã®å®šç¾©ã‚³ãƒ¼ãƒ‰ 1:Radio 2:Optical
+\return ãƒ‰ãƒƒãƒ—ãƒ©ãƒ¼ã‚·ãƒ•ãƒˆã®æ–‡å­—åˆ—
 */
 const char* errnoDefinition(int definition){
   static char d[8];
@@ -198,9 +198,9 @@ const char* errnoDefinition(int definition){
 }
 
 /*! \fn const char* errnoTrkPZoneStr(int zone)
-\brief ƒ][ƒ“ƒR[ƒh‚©‚ç•¶š—ñ‚ğ“¾‚é
-\param[in] zone ƒ][ƒ“ƒR[ƒh 0:Auto 1:CW 2:CCW
-\return ƒ][ƒ“‚Ì•¶š—ñ
+\brief ã‚¾ãƒ¼ãƒ³ã‚³ãƒ¼ãƒ‰ã‹ã‚‰æ–‡å­—åˆ—ã‚’å¾—ã‚‹
+\param[in] zone ã‚¾ãƒ¼ãƒ³ã‚³ãƒ¼ãƒ‰ 0:Auto 1:CW 2:CCW
+\return ã‚¾ãƒ¼ãƒ³ã®æ–‡å­—åˆ—
 */
 const char* errnoTrkPZoneStr(int zone){
   static char z[5];
@@ -221,8 +221,8 @@ const char* errnoTrkPZoneStr(int zone){
 }
 
 /*! \fn const char* errnoTrkRZoneStr(int zone)
-\brief ƒ][ƒ“ƒR[ƒh‚©‚ç•¶š—ñ‚ğ“¾‚é
-\param[in] zone ƒ][ƒ“ƒR[ƒh 1:CW 2:CCW
+\brief ã‚¾ãƒ¼ãƒ³ã‚³ãƒ¼ãƒ‰ã‹ã‚‰æ–‡å­—åˆ—ã‚’å¾—ã‚‹
+\param[in] zone ã‚¾ãƒ¼ãƒ³ã‚³ãƒ¼ãƒ‰ 1:CW 2:CCW
 */
 const char* errnoTrkRZoneStr(int zone){
   static char z[4];
@@ -240,10 +240,10 @@ const char* errnoTrkRZoneStr(int zone){
 }
 
 /*! \fn const char* errnoTrkACUStatusStr(int status, int statusNo)
-\brief ACUƒXƒe[ƒ^ƒXƒR[ƒh‚©‚çACU‚Ìƒf[ƒ^‚ğ“¾‚é
-\param[in] status ACUƒXƒe[ƒ^ƒXƒR[ƒh
-\param[in] statusNo ‰½”Ô–Ú‚ÌƒXƒe[ƒ^ƒXƒR[ƒh‚©
-\return ƒXƒe[ƒ^ƒXƒR[ƒh•¶š—ñ
+\brief ACUã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚³ãƒ¼ãƒ‰ã‹ã‚‰ACUã®ãƒ‡ãƒ¼ã‚¿ã‚’å¾—ã‚‹
+\param[in] status ACUã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚³ãƒ¼ãƒ‰
+\param[in] statusNo ä½•ç•ªç›®ã®ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚³ãƒ¼ãƒ‰ã‹
+\return ã‚¹ãƒ†ãƒ¼ã‚¿ã‚¹ã‚³ãƒ¼ãƒ‰æ–‡å­—åˆ—
 */
 const char* errnoTrkACUStatusStr(int status, int statusNo){
   static char statStr[5][1024];
@@ -334,9 +334,9 @@ const char* errnoTrkACUStatusStr(int status, int statusNo){
 }
 
 /*! \fn const char* errnoTrkTrackingStr(int trackstat)
-\brief ’Ç”öó‘ÔƒR[ƒh‚©‚ç•¶š—ñ‚ğ“¾‚é
-\param[in] trackstat ’Ç”öó‘ÔƒR[ƒh
-\return ’Ç”öó‘Ô‚Ì•¶š—ñ
+\brief è¿½å°¾çŠ¶æ…‹ã‚³ãƒ¼ãƒ‰ã‹ã‚‰æ–‡å­—åˆ—ã‚’å¾—ã‚‹
+\param[in] trackstat è¿½å°¾çŠ¶æ…‹ã‚³ãƒ¼ãƒ‰
+\return è¿½å°¾çŠ¶æ…‹ã®æ–‡å­—åˆ—
 */
 const char* errnoTrkTrackingStr(int trackstat){
   static char ts[20];
@@ -372,13 +372,13 @@ const char* errnoTrkTrackingStr(int trackstat){
 }
 
 /*! \fn const char* errnoChopChopStr(int chop)
-\brief ‹­“xŠr³‘•’u‚Ìó‘ÔƒR[ƒh‚©‚ç•¶š—ñ‚ğ“¾‚é
-\param[in] chop ‹­“xŠr³‘•’u‚Ìó‘ÔƒR[ƒh
-\return ‹­“xŠr³‘•’u‚Ìó‘Ô•¶š—ñ
+\brief å¼·åº¦è¼ƒæ­£è£…ç½®ã®çŠ¶æ…‹ã‚³ãƒ¼ãƒ‰ã‹ã‚‰æ–‡å­—åˆ—ã‚’å¾—ã‚‹
+\param[in] chop å¼·åº¦è¼ƒæ­£è£…ç½®ã®çŠ¶æ…‹ã‚³ãƒ¼ãƒ‰
+\return å¼·åº¦è¼ƒæ­£è£…ç½®ã®çŠ¶æ…‹æ–‡å­—åˆ—
 */
 const char* errnoChopChopStr(int chop){
   static char c[17];
-  // ó‘Ô 0:none, 1:close, 2:open(origin), 3:No Signal
+  // çŠ¶æ…‹ 0:none, 1:close, 2:open(origin), 3:No Signal
   
   if(chop == 0){
     sprintf(c, "None");
@@ -399,14 +399,14 @@ const char* errnoChopChopStr(int chop){
 }
 
 /*! \fn const char* errnoChopMoterStr(int moter)
-\brief ‹­“xŠr³‘•’u‚Ìƒ‚[ƒ^‚Ìó‘ÔƒR[ƒh‚©‚ç•¶š—ñ‚ğ“¾‚é
-\param[in] moter ‹­“xŠr³‘•’u‚Ìƒ‚[ƒ^‚Ìó‘ÔƒR[ƒh
-\return ‹­“xŠr³‘•’u‚Ìƒ‚[ƒ^‚Ìó‘Ô•¶š—ñ
+\brief å¼·åº¦è¼ƒæ­£è£…ç½®ã®ãƒ¢ãƒ¼ã‚¿ã®çŠ¶æ…‹ã‚³ãƒ¼ãƒ‰ã‹ã‚‰æ–‡å­—åˆ—ã‚’å¾—ã‚‹
+\param[in] moter å¼·åº¦è¼ƒæ­£è£…ç½®ã®ãƒ¢ãƒ¼ã‚¿ã®çŠ¶æ…‹ã‚³ãƒ¼ãƒ‰
+\return å¼·åº¦è¼ƒæ­£è£…ç½®ã®ãƒ¢ãƒ¼ã‚¿ã®çŠ¶æ…‹æ–‡å­—åˆ—
 */
 const char* errnoChopMoterStr(int moter){
   static char m[15];
 
-  //! ƒ‚[ƒ^‚Ìó‘Ô 0:none, 1:close‚Ö‰ñ“]’†, 2:open, 3:origin‚Ö‰ñ“]’†, 4:stop
+  //! ãƒ¢ãƒ¼ã‚¿ã®çŠ¶æ…‹ 0:none, 1:closeã¸å›è»¢ä¸­, 2:open, 3:originã¸å›è»¢ä¸­, 4:stop
   if(moter == 0){
     sprintf(m, "None");
   }
@@ -429,13 +429,13 @@ const char* errnoChopMoterStr(int moter){
 }
 
 /*! \fn const char* errnoSaacqExe(int exe)
-\brief •ªŒõŒv‚Ìó‘ÔƒR[ƒh‚©‚ç•¶š—ñ‚ğ“¾‚é
-\param[in] exe •ªŒõŒv‚Ìó‘ÔƒR[ƒh
-\return •ªŒõŒv‚Ìó‘Ô•¶š—ñ
+\brief åˆ†å…‰è¨ˆã®çŠ¶æ…‹ã‚³ãƒ¼ãƒ‰ã‹ã‚‰æ–‡å­—åˆ—ã‚’å¾—ã‚‹
+\param[in] exe åˆ†å…‰è¨ˆã®çŠ¶æ…‹ã‚³ãƒ¼ãƒ‰
+\return åˆ†å…‰è¨ˆã®çŠ¶æ…‹æ–‡å­—åˆ—
 */
 const char* errnoSaacqExe(int exe){
   static char e[10];
-  //! 0:None -1:FAILED(Ï•ª¸”s) 1:SUCCESS 2:STANDBY 3:EXECUTION 4:ACCEPT(’ÊM) 5:REJECT(’ÊM)
+  //! 0:None -1:FAILED(ç©åˆ†å¤±æ•—) 1:SUCCESS 2:STANDBY 3:EXECUTION 4:ACCEPT(é€šä¿¡) 5:REJECT(é€šä¿¡)
 
   if(exe == 0){
     sprintf(e, "None");
@@ -465,9 +465,9 @@ const char* errnoSaacqExe(int exe){
 }
 
 /*! \fn const char* errnoSaacqErr(int err)
-\brief •ªŒõŒv‚ÌƒGƒ‰[ƒR[ƒh‚©‚ç•¶š—ñ‚ğ“¾‚é
-\param[in] err •ªŒõŒv‚ÌƒGƒ‰[ƒR[ƒh
-\return •ªŒõŒv‚ÌƒGƒ‰[•¶š—ñ
+\brief åˆ†å…‰è¨ˆã®ã‚¨ãƒ©ãƒ¼ã‚³ãƒ¼ãƒ‰ã‹ã‚‰æ–‡å­—åˆ—ã‚’å¾—ã‚‹
+\param[in] err åˆ†å…‰è¨ˆã®ã‚¨ãƒ©ãƒ¼ã‚³ãƒ¼ãƒ‰
+\return åˆ†å…‰è¨ˆã®ã‚¨ãƒ©ãƒ¼æ–‡å­—åˆ—
 */
 const char* errnoSaacqErr(int err){
   static char e[11];

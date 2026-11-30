@@ -1,7 +1,7 @@
 #ifndef INCLUDE_GUARD_UUID_854bdee9_6304_4daa_bf98_69b3a3a5d2cc
 #define INCLUDE_GUARD_UUID_854bdee9_6304_4daa_bf98_69b3a3a5d2cc
 /**
-   FactoryIT ���ĺ�ͯ��
+   FactoryIT ﾌﾟﾛﾄｺﾙﾍｯﾀﾞ
 */
 
 typedef unsigned char   BYTE;
@@ -10,225 +10,225 @@ typedef unsigned int  DWORD;
 typedef unsigned long DWORD64;
 
 /*--------------------------------------------------------------*/
-/*  �ʐM���ފ֘A                                                */
+/*  通信ｻｰﾊﾞ関連                                                */
 /*--------------------------------------------------------------*/
-/* ����ͯ�� */
+/* 共通ﾍｯﾀﾞ */
 #ifdef  WIN32   /* Windows */
 #pragma pack(1)
 #endif
 typedef struct  _SVHEAD {
-  WORD    wSVHId;             /* ���ʎq */
-  BYTE    bSVHVer;            /* ͯ�ލ\�����ް�ޮ� */
-  BYTE    bSVHCommand;        /* ����� */
-  WORD    wSVHSeqNo;          /* ���ݽ�ԍ� */
-  WORD    wSVHReplyId;        /* �������ʎq */
-  DWORD   dwSVHVAddr;         /* ���z���ڽ */
-  WORD    wSVHAccessSize;     /* �������� */
-  WORD    wSVHStatus;         /* �ð�� */
-  BYTE    bSVHAccInd[8];      /* �������ʎq */
-  BYTE    bSVHRemMacAddr[6];  /* �����MAC���ڽ */
-  BYTE    bSVHResv[6];        /* �\�� */
-  /* �ް� */
+  WORD    wSVHId;             /* 識別子 */
+  BYTE    bSVHVer;            /* ﾍｯﾀﾞ構造のﾊﾞｰｼﾞｮﾝ */
+  BYTE    bSVHCommand;        /* ｺﾏﾝﾄﾞ */
+  WORD    wSVHSeqNo;          /* ｼｰｹﾝｽ番号 */
+  WORD    wSVHReplyId;        /* 応答識別子 */
+  DWORD   dwSVHVAddr;         /* 仮想ｱﾄﾞﾚｽ */
+  WORD    wSVHAccessSize;     /* ｱｸｾｽｻｲｽﾞ */
+  WORD    wSVHStatus;         /* ｽﾃｰﾀｽ */
+  BYTE    bSVHAccInd[8];      /* ｱｸｾｽ識別子 */
+  BYTE    bSVHRemMacAddr[6];  /* 相手のMACｱﾄﾞﾚｽ */
+  BYTE    bSVHResv[6];        /* 予約 */
+  /* ﾃﾞｰﾀ */
 }SVHEAD,*PSVHEAD;
 #ifdef  WIN32   /* Windows */
 #pragma pack()
 #endif
 
-#define SV_ID                       ( 0x5653 )      /* ���ʎq('SV') */
-#define SV_VER                      ( 1 )           /* ͯ�ލ\�����ް�ޮ� */
-#define SV_DATA_SIZE                ( 1436 )        /* �ް����� */
+#define SV_ID                       ( 0x5653 )      /* 識別子('SV') */
+#define SV_VER                      ( 1 )           /* ﾍｯﾀﾞ構造のﾊﾞｰｼﾞｮﾝ */
+#define SV_DATA_SIZE                ( 1436 )        /* ﾃﾞｰﾀｻｲｽﾞ */
 
-/* �ׯ�ߺ���ގ����ް����̍\�� */
+/* ﾄﾗｯﾌﾟｺﾏﾝﾄﾞ時のﾃﾞｰﾀ部の構造 */
 #ifdef  WIN32   /* Windows */
 #pragma pack(1)
 #endif
 typedef struct _SVHTRAPDATA {
-  WORD    wTrapCommand;       /* ����ޔԍ� */
-  WORD    wTrapDataLen;       /* �ް��� */
-  DWORD   dwTrapFragment;     /* �׸�����ް� */
-  /* �ް� */
+  WORD    wTrapCommand;       /* ｺﾏﾝﾄﾞ番号 */
+  WORD    wTrapDataLen;       /* ﾃﾞｰﾀ数 */
+  DWORD   dwTrapFragment;     /* ﾌﾗｸﾞﾒﾝﾄﾃﾞｰﾀ */
+  /* ﾃﾞｰﾀ */
 }SVHTRAPDATA, *PSVHTRAPDATA;
 #ifdef  WIN32   /* Windows */
 #pragma pack()
 #endif
 
-/* ����ޔԍ� */
-#define SV_READ                     ( 1 )           /* ���z���ڽ�̓Ǎ��� */
-#define SV_WRITE                    ( 2 )           /* ���z���ڽ�ւ̏����� */
-#define SV_MESSAGE                  ( 3 )           /* ү���ޑ��M */
-#define SV_TRAP                     ( 4 )           /* �ׯ�� */
-#define SV_RESET                    ( 5 )           /* ؾ�� */
-#define SV_DATA_STREAM              ( 6 )           /* �ް���ذ� */
-#define SV_ACK_FLAG                 ( 0x80 )        /* �����ڰ�(ACK)�׸� */
-#define SV_NO_ACK_FLAG              ( 0x40 )        /* �����s�v�ڰ�(NoACK)�׸� */
-#define SV_COMMAND_MASK             ( 0x3f )        /* ������ޯ� */
+/* ｺﾏﾝﾄﾞ番号 */
+#define SV_READ                     ( 1 )           /* 仮想ｱﾄﾞﾚｽの読込み */
+#define SV_WRITE                    ( 2 )           /* 仮想ｱﾄﾞﾚｽへの書込み */
+#define SV_MESSAGE                  ( 3 )           /* ﾒｯｾｰｼﾞ送信 */
+#define SV_TRAP                     ( 4 )           /* ﾄﾗｯﾌﾟ */
+#define SV_RESET                    ( 5 )           /* ﾘｾｯﾄ */
+#define SV_DATA_STREAM              ( 6 )           /* ﾃﾞｰﾀｽﾄﾘｰﾑ */
+#define SV_ACK_FLAG                 ( 0x80 )        /* 応答ﾌﾚｰﾑ(ACK)ﾌﾗｸﾞ */
+#define SV_NO_ACK_FLAG              ( 0x40 )        /* 応答不要ﾌﾚｰﾑ(NoACK)ﾌﾗｸﾞ */
+#define SV_COMMAND_MASK             ( 0x3f )        /* ｺﾏﾝﾄﾞﾋﾞｯﾄ */
 
-/* �ð�� */
-#define SV_OK                       ( 0x0000 )      /* ����I�� */
-#define SV_AS_NO                    ( 0x0001 )      /* �������ᔽ�F Read Only �̗̈�ɏ������݂��s�Ȃ����ꍇ */
-#define SV_AREA_ERR                 ( 0x0002 )      /* �̈�װ�F �@��Œ�`����Ă��Ȃ��̈�ɱ��������ꍇ */
-#define SV_AS_SIZE_ERR              ( 0x0003 )      /* �������޴װ�F 1452�޲Ĉȏ�̱�����v�������ꍇ */
-#define SV_PARM_ERR                 ( 0x0004 )      /* ���Ұ��װ�F ���Ұ��̓��e���s���ł���B��߰ĊO�̺���ޓ�����M������ */
-#define SV_LENGTH_ERR               ( 0x0005 )      /* �ݸ޽�װ�F ���M�����s���ł���BUDP/IP����Z�o������ް����Ɛ������Ȃ��� */
-#define SV_RES_FL                   ( 0x0006 )      /* ؿ���s���F ACK�ް��҂�������������Aؿ���s���ƂȂ����ꍇ�B��ѱ�Ăɂ��J������ */
-#define SV_WRITE_ERR                ( 0x0007 )      /* �������ݴװ : ��ذт��ް����M�ȂǂŐ���ɏ������݂��ł��Ȃ��ꍇ */
-#define SV_TIMEOUT_ERR              ( 0x0008 )      /* ��ѱ�Ĵװ : ��ذт��ް����M�Ȃǂ���ѱ�Ă����������ꍇ */
+/* ｽﾃｰﾀｽ */
+#define SV_OK                       ( 0x0000 )      /* 正常終了 */
+#define SV_AS_NO                    ( 0x0001 )      /* ｱｸｾｽ権違反： Read Only の領域に書き込みを行なった場合 */
+#define SV_AREA_ERR                 ( 0x0002 )      /* 領域ｴﾗｰ： 機器で定義されていない領域にｱｸｾｽした場合 */
+#define SV_AS_SIZE_ERR              ( 0x0003 )      /* ｱｸｾｽｻｲｽﾞｴﾗｰ： 1452ﾊﾞｲﾄ以上のｱｸｾｽを要求した場合 */
+#define SV_PARM_ERR                 ( 0x0004 )      /* ﾊﾟﾗﾒｰﾀｴﾗｰ： ﾊﾟﾗﾒｰﾀの内容が不正である。ｻﾎﾟｰﾄ外のｺﾏﾝﾄﾞ等を受信した等 */
+#define SV_LENGTH_ERR               ( 0x0005 )      /* ﾚﾝｸﾞｽｴﾗｰ： 送信長が不正である。UDP/IPから算出されるﾃﾞｰﾀ数と整合しない等 */
+#define SV_RES_FL                   ( 0x0006 )      /* ﾘｿｰｽ不足： ACKﾃﾞｰﾀ待ちのﾀｽｸが多く、ﾘｿｰｽ不足となった場合。ﾀｲﾑｱｳﾄにより開放され */
+#define SV_WRITE_ERR                ( 0x0007 )      /* 書き込みｴﾗｰ : ｽﾄﾘｰﾑのﾃﾞｰﾀ送信などで正常に書き込みができない場合 */
+#define SV_TIMEOUT_ERR              ( 0x0008 )      /* ﾀｲﾑｱｳﾄｴﾗｰ : ｽﾄﾘｰﾑのﾃﾞｰﾀ送信などでﾀｲﾑｱｳﾄが発生した場合 */
 
 
 /*--------------------------------------------------------------*/
-/*  ��ذѺ���ފ֘A                                              */
+/*  ｽﾄﾘｰﾑｺﾏﾝﾄﾞ関連                                              */
 /*--------------------------------------------------------------*/
-/* ��ذ�ͯ�� */
+/* ｽﾄﾘｰﾑﾍｯﾀﾞ */
 #ifdef  WIN32   /* Windows */
 #pragma pack(1)
 #endif
 typedef struct _STRMHEAD {
-  BYTE    bSTRMVer;           /* ͯ�ލ\�����ް�ޮ� */
-  BYTE    bSTRMCommand;       /* ����� */
-  WORD    bSTRMHandle;        /* ����ٔԍ� */
-  DWORD   dwSTRMOffset;       /* �̾�� */
-  WORD    wSTRMSize;          /* �ް��� */
-  WORD    wSVHResv;           /* �\�� */
-  /* �ް� */
+  BYTE    bSTRMVer;           /* ﾍｯﾀﾞ構造のﾊﾞｰｼﾞｮﾝ */
+  BYTE    bSTRMCommand;       /* ｺﾏﾝﾄﾞ */
+  WORD    bSTRMHandle;        /* ﾊﾝﾄﾞﾙ番号 */
+  DWORD   dwSTRMOffset;       /* ｵﾌｾｯﾄ */
+  WORD    wSTRMSize;          /* ﾃﾞｰﾀ数 */
+  WORD    wSVHResv;           /* 予約 */
+  /* ﾃﾞｰﾀ */
 }STRMHEAD, *PSTRMHEAD;
 #ifdef  WIN32   /* Windows */
 #pragma pack()
 #endif
 
-#define STRM_VER                    ( 1 )           /* ͯ�ލ\�����ް�ޮ� */
-#define STRM_DATA_SIZE              ( 1424 )        /* �ް����� */
+#define STRM_VER                    ( 1 )           /* ﾍｯﾀﾞ構造のﾊﾞｰｼﾞｮﾝ */
+#define STRM_DATA_SIZE              ( 1424 )        /* ﾃﾞｰﾀｻｲｽﾞ */
 
 
-/* ��ذѺ���ޔԍ� */
-#define STRM_RESV                   ( 0 )           /* �\�� */
-#define STRM_OPEN                   ( 1 )           /* ����� */
-#define STRM_CLOSE                  ( 2 )           /* �۰�� */
-#define STRM_SEND                   ( 3 )           /* �ް����M */
-#define STRM_BST_SEND               ( 4 )           /* �ް����M(�ް��) */
-#define STRM_TRAP                   ( 5 )           /* �ׯ�� */
-#define STRM_COMMAND_MASK           ( 0x0f )        /* ������ޯ� */
+/* ｽﾄﾘｰﾑｺﾏﾝﾄﾞ番号 */
+#define STRM_RESV                   ( 0 )           /* 予約 */
+#define STRM_OPEN                   ( 1 )           /* ｵｰﾌﾟﾝ */
+#define STRM_CLOSE                  ( 2 )           /* ｸﾛｰｽﾞ */
+#define STRM_SEND                   ( 3 )           /* ﾃﾞｰﾀ送信 */
+#define STRM_BST_SEND               ( 4 )           /* ﾃﾞｰﾀ送信(ﾊﾞｰｽﾄ) */
+#define STRM_TRAP                   ( 5 )           /* ﾄﾗｯﾌﾟ */
+#define STRM_COMMAND_MASK           ( 0x0f )        /* ｺﾏﾝﾄﾞﾋﾞｯﾄ */
 
-/* ��ذѺ���ނ̎��۔ԍ� */
-#define STRM_EVENT_CANSEL           ( 1 )           /* ���M�̷�ݾ� */
-#define STRM_EVENT_PAUSE            ( 2 )           /* ���M�̈ꎞ��~ */
-#define STRM_EVENT_RESUME           ( 3 )           /* ���M�̍ĊJ */
-#define STRM_EVENT_STA_CHANGE       ( 4 )           /* �ð���ω� */
+/* ｽﾄﾘｰﾑｺﾏﾝﾄﾞの事象番号 */
+#define STRM_EVENT_CANSEL           ( 1 )           /* 送信のｷｬﾝｾﾙ */
+#define STRM_EVENT_PAUSE            ( 2 )           /* 送信の一時停止 */
+#define STRM_EVENT_RESUME           ( 3 )           /* 送信の再開 */
+#define STRM_EVENT_STA_CHANGE       ( 4 )           /* ｽﾃｰﾀｽ変化 */
 
 
 /*--------------------------------------------------------------*/
-/*  ���zMAP�֘A                                                 */
+/*  仮想MAP関連                                                 */
 /*--------------------------------------------------------------*/
-#define SV_VA_IO_SPACE1     ( 0x00300000L )         /* I/O���1(64K�޲�) */
-#define SV_VA_IO_CHSPACE    ( 0x00010000 )         /* I/O���(64K�޲�) */
-#define SV_VA_IO_CTRL       ( SV_VA_IO_SPACE1 )     /* I/O����(SER_DEVCTL�\���̂̊i�[���ڽ) */
+#define SV_VA_IO_SPACE1     ( 0x00300000L )         /* I/O空間1(64Kﾊﾞｲﾄ) */
+#define SV_VA_IO_CHSPACE    ( 0x00010000 )         /* I/O空間(64Kﾊﾞｲﾄ) */
+#define SV_VA_IO_CTRL       ( SV_VA_IO_SPACE1 )     /* I/O操作(SER_DEVCTL構造体の格納ｱﾄﾞﾚｽ) */
 
-#define SV_VA_SETCTRL_OFFS  ( 0x00000020 )          /* ���޲�����̈ʒu */
-#define SV_VA_SETCTRL_SIZE  ( 4 )                   /* ���޲�����̻��� */
+#define SV_VA_SETCTRL_OFFS  ( 0x00000020 )          /* ﾃﾞﾊﾞｲｽ制御の位置 */
+#define SV_VA_SETCTRL_SIZE  ( 4 )                   /* ﾃﾞﾊﾞｲｽ制御のｻｲｽﾞ */
 
-#define SV_VA_SETSTATE_OFFS ( 0x00000024 )          /* �ްڰĂ̈ʒu */
-#define SV_VA_SETSTATE_SIZE ( 20 )                  /* �ްڰā`�M������ �܂ł̻��� */
+#define SV_VA_SETSTATE_OFFS ( 0x00000024 )          /* ﾎﾞｰﾚｰﾄの位置 */
+#define SV_VA_SETSTATE_SIZE ( 20 )                  /* ﾎﾞｰﾚｰﾄ～信号制御 までのｻｲｽﾞ */
 
-#define SV_VA_GETMSTAT_OFFS ( 0x000000a8 )          /* ���ѽð���̈ʒu */
-#define SV_VA_GETMSTAT_SIZE ( 4  )                  /* ���ѽð���̻��� */
+#define SV_VA_GETMSTAT_OFFS ( 0x000000a8 )          /* ﾓﾃﾞﾑｽﾃｰﾀｽの位置 */
+#define SV_VA_GETMSTAT_SIZE ( 4  )                  /* ﾓﾃﾞﾑｽﾃｰﾀｽのｻｲｽﾞ */
 
-#define SV_VA_SET_XON_OFFS  ( 0x00000030 )          /* XON�����̈ʒu */
-#define SV_VA_SET_XON_SIZE  ( 2  )                  /* XOFF�����̻��� */
+#define SV_VA_SET_XON_OFFS  ( 0x00000030 )          /* XON文字の位置 */
+#define SV_VA_SET_XON_SIZE  ( 2  )                  /* XOFF文字のｻｲｽﾞ */
 
-#define SV_VA_SET_XOFF_OFFS ( 0x00000032 )          /* ��ڰ��ޯĂ̈ʒu */
-#define SV_VA_SET_XOFF_SIZE ( 2  )                  /* ��ڰ��ޯĂ̻��� */
+#define SV_VA_SET_XOFF_OFFS ( 0x00000032 )          /* ﾌﾞﾚｰｸﾋﾞｯﾄの位置 */
+#define SV_VA_SET_XOFF_SIZE ( 2  )                  /* ﾌﾞﾚｰｸﾋﾞｯﾄのｻｲｽﾞ */
 
-#define SV_VA_SET_BRK_OFFS  ( 0x00000034 )          /* ��ڰ��ޯĂ̈ʒu */
-#define SV_VA_SET_BRK_SIZE  ( 2  )                  /* ��ڰ��ޯĂ̻��� */
+#define SV_VA_SET_BRK_OFFS  ( 0x00000034 )          /* ﾌﾞﾚｰｸﾋﾞｯﾄの位置 */
+#define SV_VA_SET_BRK_SIZE  ( 2  )                  /* ﾌﾞﾚｰｸﾋﾞｯﾄのｻｲｽﾞ */
 
 
-#define SV_VA_SET_SIG_OFFS  ( 0x00000036 )          /* �M������̈ʒu */
-#define SV_VA_SET_SIG_SIZE  ( 2  )                  /* �M������̻��� */
+#define SV_VA_SET_SIG_OFFS  ( 0x00000036 )          /* 信号制御の位置 */
+#define SV_VA_SET_SIG_SIZE  ( 2  )                  /* 信号制御のｻｲｽﾞ */
 
-#define SV_VA_GETCNT_OFFS   ( 0x000000c0 )          /* �������̈ʒu */
-#define SV_VA_GETCNT_SIZE   ( 4 + 4 + 4  )          /* �������̻��� */
+#define SV_VA_GETCNT_OFFS   ( 0x000000c0 )          /* ｶｳﾝﾀ情報の位置 */
+#define SV_VA_GETCNT_SIZE   ( 4 + 4 + 4  )          /* ｶｳﾝﾀ情報のｻｲｽﾞ */
 
 
 #ifdef  WIN32   /* Windows */
 #pragma pack(1)
 #endif
-typedef struct  _SER_DEVCTL {           /* ���޲������� */
-  WORD    version;                /*   �ް�ޮݔԍ� (R) */
-  WORD    resv0[ 7 ];             /*   �\��        (R/W) */
-  BYTE    name[ 16 ];             /*   ���޲���    (R) */
-  DWORD   ctrl_reg;               /*   ����ڼ޽�   (R/W) */
-  DWORD   baudrate;               /*   �ްڰ�      (R/W) */
-  WORD    data_bit;               /*   �ް��ޯ�    (R/W) */
-  WORD    parity_bit;             /*   ���è�ޯ�   (R/W) */
-  WORD    stop_bit;               /*   �į���ޯ�   (R/W) */
-  WORD    flow_ctrl;              /*   �۰����     (R/W) */
-  WORD    xon_char;               /*   XON����     (R/W) */
-  WORD    xoff_char;              /*   XOFF����    (R/W) */
-  WORD    break_bit;              /*   ��ڰ��ޯ�   (R/W) */
-  WORD    signal_ctrl;            /*   �M������    (R/W) */
-  DWORD   mode;                   /*   ����Ӱ��    (R/W) */
-  DWORD   tx_wait;                /*   ���M�҂�����(R/W) */
-  DWORD   sampl_time;             /*   �ð���ω��̻����ݸގ��� (R/W) */
-  DWORD   age_time;               /*   ��������    (R/W) */
+typedef struct  _SER_DEVCTL {           /* ﾃﾞﾊﾞｲｽ制御情報 */
+  WORD    version;                /*   ﾊﾞｰｼﾞｮﾝ番号 (R) */
+  WORD    resv0[ 7 ];             /*   予約        (R/W) */
+  BYTE    name[ 16 ];             /*   ﾃﾞﾊﾞｲｽ名    (R) */
+  DWORD   ctrl_reg;               /*   制御ﾚｼﾞｽﾀ   (R/W) */
+  DWORD   baudrate;               /*   ﾎﾞｰﾚｰﾄ      (R/W) */
+  WORD    data_bit;               /*   ﾃﾞｰﾀﾋﾞｯﾄ    (R/W) */
+  WORD    parity_bit;             /*   ﾊﾟﾘﾃｨﾋﾞｯﾄ   (R/W) */
+  WORD    stop_bit;               /*   ｽﾄｯﾌﾟﾋﾞｯﾄ   (R/W) */
+  WORD    flow_ctrl;              /*   ﾌﾛｰ制御     (R/W) */
+  WORD    xon_char;               /*   XON文字     (R/W) */
+  WORD    xoff_char;              /*   XOFF文字    (R/W) */
+  WORD    break_bit;              /*   ﾌﾞﾚｰｸﾋﾞｯﾄ   (R/W) */
+  WORD    signal_ctrl;            /*   信号制御    (R/W) */
+  DWORD   mode;                   /*   動作ﾓｰﾄﾞ    (R/W) */
+  DWORD   tx_wait;                /*   送信待ち時間(R/W) */
+  DWORD   sampl_time;             /*   ｽﾃｰﾀｽ変化のｻﾝﾌﾟﾘﾝｸﾞ時間 (R/W) */
+  DWORD   age_time;               /*   生存時間    (R/W) */
 
-  /* �������ޗp�đ���� */
-  DWORD   ctrl_cmd_retx_intval;   /*   �đ��Ԋu    (R/W) */
-  WORD    ctrl_cmd_retx_cnt;      /*   �đ���    (R/W) */
-  WORD    resv1[ 1 ];             /*   �\�� */
+  /* 制御ｺﾏﾝﾄﾞ用再送情報 */
+  DWORD   ctrl_cmd_retx_intval;   /*   再送間隔    (R/W) */
+  WORD    ctrl_cmd_retx_cnt;      /*   再送回数    (R/W) */
+  WORD    resv1[ 1 ];             /*   予約 */
 
-  /* �ް��p�đ���� */
-  DWORD   data_cmd_retx_intval;   /*   �đ��Ԋu    (R/W) */
-  WORD    data_cmd_retx_cnt;      /*   �đ���    (R/W) */
-  WORD    resv2[ 1 ];             /*   �\�� */
+  /* ﾃﾞｰﾀ用再送情報 */
+  DWORD   data_cmd_retx_intval;   /*   再送間隔    (R/W) */
+  WORD    data_cmd_retx_cnt;      /*   再送回数    (R/W) */
+  WORD    resv2[ 1 ];             /*   予約 */
 
-  /* �Ǘ��җp���ڽ��� */
-  DWORD   ip_addr;                /*   IP���ڽ     (R/W) */
-  WORD    port_no;                /*   �߰Ĕԍ�    (R/W) */
-  WORD    resv3[ 1 ];             /*   �\�� */
+  /* 管理者用ｱﾄﾞﾚｽ情報 */
+  DWORD   ip_addr;                /*   IPｱﾄﾞﾚｽ     (R/W) */
+  WORD    port_no;                /*   ﾎﾟｰﾄ番号    (R/W) */
+  WORD    resv3[ 1 ];             /*   予約 */
 
-  /* ��ذѺ���ޗp���ڽ��� */
-  DWORD   stm_ip_addr;            /*   IP���ڽ     (R/W) */
-  WORD    stm_port_no;            /*   �߰Ĕԍ�    (R/W) */
-  WORD    resv4[ 1 ];             /*   �\�� */
+  /* ｽﾄﾘｰﾑｺﾏﾝﾄﾞ用ｱﾄﾞﾚｽ情報 */
+  DWORD   stm_ip_addr;            /*   IPｱﾄﾞﾚｽ     (R/W) */
+  WORD    stm_port_no;            /*   ﾎﾟｰﾄ番号    (R/W) */
+  WORD    resv4[ 1 ];             /*   予約 */
 
-  WORD    host_tx_resum;          /*   νĂ�����ް����M���ĊJ���銄�� (R/W) */
-  WORD    host_tx_pause;          /*   νĂ�����ް����M�𒆒f���銄�� (R/W) */
-  WORD    rs232c_rx_resum;        /*   RS-232C����̎�M�����ް��̑��M���ĊJ���銄�� (R/W) */
-  WORD    re232c_rx_pause;        /*   RS-232C����̎�M�����ް��̑��M�𒆒f���銄�� (R/W) */
-  WORD    resv5[ 24 ];            /*   �\�� */
+  WORD    host_tx_resum;          /*   ﾎｽﾄからのﾃﾞｰﾀ送信を再開する割合 (R/W) */
+  WORD    host_tx_pause;          /*   ﾎｽﾄからのﾃﾞｰﾀ送信を中断する割合 (R/W) */
+  WORD    rs232c_rx_resum;        /*   RS-232Cからの受信したﾃﾞｰﾀの送信を再開する割合 (R/W) */
+  WORD    re232c_rx_pause;        /*   RS-232Cからの受信したﾃﾞｰﾀの送信を中断する割合 (R/W) */
+  WORD    resv5[ 24 ];            /*   予約 */
 
-  DWORD   status_reg;             /*   �ð��ڼ޽�  (R) */
-  WORD    handle;                 /*   ����ٔԍ�   (R) */
-  WORD    lsr;                    /*   LSRڼ޽�    (R) */
-  WORD    msr;                    /*   ���ѽð��   (R) */
-  WORD    resv6[ 11 ];            /*   �\�� */
+  DWORD   status_reg;             /*   ｽﾃｰﾀｽﾚｼﾞｽﾀ  (R) */
+  WORD    handle;                 /*   ﾊﾝﾄﾞﾙ番号   (R) */
+  WORD    lsr;                    /*   LSRﾚｼﾞｽﾀ    (R) */
+  WORD    msr;                    /*   ﾓﾃﾞﾑｽﾃｰﾀｽ   (R) */
+  WORD    resv6[ 11 ];            /*   予約 */
 
-  /*   �װ�����֘A (R/W) */
-  DWORD   parity_errors;          /*     ���è�װ */
-  DWORD   frame_errors;           /*     �ڰѴװ */
-  DWORD   overrun_errors;         /*     ���ް�ݴװ */
-  WORD    resv7[ 26 ];            /*   �\�� */
+  /*   ｴﾗｰｶｳﾝﾀ関連 (R/W) */
+  DWORD   parity_errors;          /*     ﾊﾟﾘﾃｨｴﾗｰ */
+  DWORD   frame_errors;           /*     ﾌﾚｰﾑｴﾗｰ */
+  DWORD   overrun_errors;         /*     ｵｰﾊﾞｰﾗﾝｴﾗｰ */
+  WORD    resv7[ 26 ];            /*   予約 */
 }SER_DEVCTL, *PSER_DEVCTL;
 #ifdef  WIN32   /* Windows */
 #pragma pack()
 #endif
 
-#define SER_FITDEV_VERSION      1                   /* �ް�ޮݔԍ� */
-#define SER_FITDRV_NAME         "COM1"              /* ���޲��� */
-                                                    /* ����ڼ޽� (R/W) */
-#define SER_CR_INIT             0x00000000          /*   ������� */
-#define SER_CR_START            0x00000001          /*   �J�n */
-#define SER_CR_HOST_RXBUFFULL   0x00000002          /*   ν�PC���̎�M�ޯ̧����t */
-                                                    /* �ð��ڼ޽� (R) */
-#define SER_SR_NOTUSE           0x00000000          /*   ���g�p */
-#define SER_SR_ACTIVE           0x00000001          /*   ���쒆 */
-#define SER_SR_STREAM           0x00000002          /*   ��ذѵ���ݒ� */
-#define SER_SR_USE              0x00000004          /*   �g�p�� */
-#define SER_SR_TXENABLE         0x00000008          /*   ���M�� */
-#define SER_SR_TXBUFEMPTY       0x00000010          /*   ���M�ޯ̧���� */
-#define SER_SR_RXDATA           0x00000020          /*   ��M�ް��L�� */
-#define SER_SR_STATUSCHANGE     0x00000040          /*   �ð���ύX */
+#define SER_FITDEV_VERSION      1                   /* ﾊﾞｰｼﾞｮﾝ番号 */
+#define SER_FITDRV_NAME         "COM1"              /* ﾃﾞﾊﾞｲｽ名 */
+                                                    /* 制御ﾚｼﾞｽﾀ (R/W) */
+#define SER_CR_INIT             0x00000000          /*   初期状態 */
+#define SER_CR_START            0x00000001          /*   開始 */
+#define SER_CR_HOST_RXBUFFULL   0x00000002          /*   ﾎｽﾄPC側の受信ﾊﾞｯﾌｧが一杯 */
+                                                    /* ｽﾃｰﾀｽﾚｼﾞｽﾀ (R) */
+#define SER_SR_NOTUSE           0x00000000          /*   未使用 */
+#define SER_SR_ACTIVE           0x00000001          /*   動作中 */
+#define SER_SR_STREAM           0x00000002          /*   ｽﾄﾘｰﾑｵｰﾌﾟﾝ中 */
+#define SER_SR_USE              0x00000004          /*   使用中 */
+#define SER_SR_TXENABLE         0x00000008          /*   送信可 */
+#define SER_SR_TXBUFEMPTY       0x00000010          /*   送信ﾊﾞｯﾌｧが空 */
+#define SER_SR_RXDATA           0x00000020          /*   受信ﾃﾞｰﾀ有り */
+#define SER_SR_STATUSCHANGE     0x00000040          /*   ｽﾃｰﾀｽ変更 */
 
-#define COM_DEV_HANDLE          0x0001              /* ��̫�� ����ٔԍ� */
+#define COM_DEV_HANDLE          0x0001              /* ﾃﾞﾌｫﾙﾄ ﾊﾝﾄﾞﾙ番号 */
 
 
 void print_svhead(PSVHEAD pSVHead);

@@ -17,7 +17,7 @@ extern "C"{
   int tkb32clFuncEnd();
   int tkb32clFuncReqStatus();
   
-  //!trk関連
+  //!trk髢｢騾｣
   int tkb32clFuncReqPosoff(double* posoff);
   int tkb32clFuncReqTrkStop();
   int tkb32clFuncReqUnStow();
@@ -28,13 +28,13 @@ extern "C"{
   int tkb32clFuncReqDriveLock();
   int tkb32clFuncReqTrkStart();
   
-  //!chop関連
+  //!chop髢｢騾｣
   int tkb32clFuncReqRclose();
   int tkb32clFuncReqRopen();
   int tkb32clFuncReqRorigine();
   int tkb32clFuncReqRstop();
 
-  //!if関連
+  //!if髢｢騾｣
   int tkb32clFuncReqSetLo1Freq(double freq);
   int tkb32clFuncReqSetLo1Amp(double amp);
   int tkb32clFuncReqSetLo1Att(double att);
@@ -42,11 +42,11 @@ extern "C"{
   int tkb32clFuncReqSetLo2Amp(double amp);
   int tkb32clFuncReqSetSaIntegTime(double time);
   
-  //!saacq関連
+  //!saacq髢｢騾｣
   int tkb32clFuncReqSaStart(int OnOffR);
   int tkb32clFuncReqSaStop();
   
-  //!Obs関連
+  //!Obs髢｢騾｣
   int tkb32clFuncReqInit();
   int tkb32clFuncReqStartObs();
   int tkb32clFuncReqStopObs();

@@ -7,6 +7,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <memory.h>
+#include <stddef.h>
 #include <string.h>
 #include "../libtkb/src/libtkb.h"
 #include "tkb32clPort.h"
@@ -98,13 +99,13 @@ int tkb32clFuncReqInit(){
   int ret;
   tReq* req;
   char data;
+  const char* param;
+  const size_t paramOffset = offsetof(tReq, data) + offsetof(tReqInit, param);
 
   //!Request initialize
-  pSize = strlen(confGetAllKeyVal())+1;
-/*
-  size = sizeof(p.req->size) + sizeof(p.req->reqVer) + sizeof(p.req->reqFlg) + sizeof(long) + pSize;
-*/
-  size = sizeof(req->size) + sizeof(req->reqVer) + sizeof(req->reqFlg) + sizeof(long) + pSize;
+  param = confGetAllKeyVal();
+  pSize = strlen(param) + 1;
+  size = paramOffset + pSize;
   req = (tReq*)new unsigned char[size];
 /*
   memset(p.req, 0, size);
@@ -119,7 +120,7 @@ int tkb32clFuncReqInit(){
   req->reqVer = TKB32_REQ_VER;
   req->reqFlg = 1;//initialize
   ((tReqInit*)&(req->data))->paramSize = pSize;
-  strcpy( &((tReqInit*) &(req->data))->param, confGetAllKeyVal());
+  memcpy((unsigned char*)req + paramOffset, param, pSize);
 
 /*
   ret = tkb32clPortReq(p.req);
@@ -193,9 +194,9 @@ int tkb32clFuncReqStatus(){
 }
 
 /*! \fn tkb32clFuncReqPosoff(double* posoff)
-\brief ƒ|ƒCƒ“ƒeƒBƒ“ƒOƒIƒtƒZƒbƒg‚Ìİ’è
-\param[in] posoff ƒ|ƒCƒ“ƒeƒBƒ“ƒOƒIƒtƒZƒbƒg X Y [sec]
-\return 0:Success other:¸”s
+\brief ãƒã‚¤ãƒ³ãƒ†ã‚£ãƒ³ã‚°ã‚ªãƒ•ã‚»ãƒƒãƒˆã®è¨­å®š
+\param[in] posoff ãƒã‚¤ãƒ³ãƒ†ã‚£ãƒ³ã‚°ã‚ªãƒ•ã‚»ãƒƒãƒˆ X Y [sec]
+\return 0:Success other:å¤±æ•—
 */
 int tkb32clFuncReqPosoff(double* posoff){
   int ret;
@@ -514,7 +515,7 @@ int tkb32clFuncGetAns(tAns** ans){
       return -101;
     }
     size += ret;
-    tmSleepMSec(1);//10msec‘Ò‚Á‚Äƒf[ƒ^‚ğXV‚·‚é
+    tmSleepMSec(1);//10msecå¾…ã£ã¦ãƒ‡ãƒ¼ã‚¿ã‚’æ›´æ–°ã™ã‚‹
   }
   if(size != ansSize){
     uM2("tkb32clFuncGetAns(); buf size error size=%ld ansSize=%ld", size, ansSize);
@@ -606,5 +607,6 @@ void setParam(){
   if(confSetKey("tkb32port"))
     p.port = atoi(confGetVal());
   return;
-}*/
+}
+*/
 

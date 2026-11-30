@@ -13,7 +13,7 @@ extern "C"{
 #endif
 
   
-  //!Obs�֘A
+  //!Obs関連
 /*
   int tkb32clObservationFuncReqInit();
   int tkb32clObservationFuncReqStart();

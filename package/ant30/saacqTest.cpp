@@ -40,12 +40,12 @@ int MAIN__(void){
   };
   int ret;
   
-  //!‰Šú‰»ˆ—
+  //!åˆæœŸåŒ–å‡¦ç†
   try{
-    //!ƒƒOƒtƒ@ƒCƒ‹İ’è
+    //!ãƒ­ã‚°ãƒ•ã‚¡ã‚¤ãƒ«è¨­å®š
     uInit("./log/saacqTest");
     uM("Initialization.");
-    //!ƒpƒ‰ƒ[ƒ^[“Ç‚İ
+    //!ãƒ‘ãƒ©ãƒ¡ãƒ¼ã‚¿ãƒ¼èª­è¾¼ã¿
     confInit();
     confAddFile("./etc/tkb32.conf");
     confAddFile("./etc/test.device");
@@ -54,15 +54,15 @@ int MAIN__(void){
     confPrint();  
     memset(&p, 0, sizeof(p));
     setParam(&p);
-    //!ƒ^ƒCƒ}[‰Šú‰»
+    //!ã‚¿ã‚¤ãƒãƒ¼åˆæœŸåŒ–
     ptm1=tmInit();
-    //!ŠÂ‹«•Ï”İ’è
+    //!ç’°å¢ƒå¤‰æ•°è¨­å®š
     for (int i = 0; i < 3; i++) {
       if (putenv(cenvdt[i]) != 0) {
 	uE1("Cannot add value to environment (%s)\n", cenvdt[i]);
       }
     }
-    //!Šeí§Œäƒ‚ƒWƒ…[ƒ‹‰Šú‰»
+    //!å„ç¨®åˆ¶å¾¡ãƒ¢ã‚¸ãƒ¥ãƒ¼ãƒ«åˆæœŸåŒ–
     int ONE[1]={1};
     int TWO[1]={2};
     trkInit(TWO);
@@ -74,7 +74,7 @@ int MAIN__(void){
     uE("Error in initialization");
   }
 
-  //!ƒƒCƒ“ˆ—
+  //!ãƒ¡ã‚¤ãƒ³å‡¦ç†
   try{
     int patMax;
     int exe;
@@ -102,14 +102,14 @@ int MAIN__(void){
       uM1("main(); ifRepeat(); return %d", ret);
     if((ret=trkRepeat())!=0)
       uM1("main(); trkRepeat(); return %d", ret);
-    //!€”õŠ®—¹‚Ü‚Å‘Ò‚Â
+    //!æº–å‚™å®Œäº†ã¾ã§å¾…ã¤
 
     for(int seq=0; seq<p.SeqNumber; seq++){
       //!R-Sky Chopper close
       //! R-sky obs
       tmReset(ptm1);
       ret = trkRepeat();
-      //!•ªŒõŒv‚Ö‚Ìw¦‚¾‚µ
+      //!åˆ†å…‰è¨ˆã¸ã®æŒ‡ç¤ºã ã—
       OffOnR = 2;
       trkGetDRADEC(DRADEC);
       trkGetDLB(DLB);
@@ -134,7 +134,7 @@ int MAIN__(void){
       while(tmGetLag(ptm1)<p.RSkyTime){
 	trkRepeat();
       }
-      //!Ï•ªŠÔ‚ğ‰ß‚¬‚½‚ç•ªŒõŒv‚ÌŒ‹‰Ê‚ğƒ`ƒFƒbƒN‚µ‚És‚­
+      //!ç©åˆ†æ™‚é–“ã‚’éããŸã‚‰åˆ†å…‰è¨ˆã®çµæœã‚’ãƒã‚§ãƒƒã‚¯ã—ã«è¡Œã
       while(1){
 	trkRepeat();
 	ret = saacqReqState();
@@ -185,7 +185,7 @@ int MAIN__(void){
 	  default:
 	    break;
 	  }
-	  //!•ªŒõŒv‚Éw¦o‚µ
+	  //!åˆ†å…‰è¨ˆã«æŒ‡ç¤ºå‡ºã—
 	  trkGetDRADEC(DRADEC);
 	  trkGetDLB(DLB);
 	  trkGetDAZEL(DAZEL);
@@ -210,7 +210,7 @@ int MAIN__(void){
 	  while(tmGetLag(ptm1)<p.OnOffTime){
 	    trkRepeat();
 	  }
-	  //!Ï•ªŠÔ‚ğ‰ß‚¬‚½‚ç•ªŒõŒv‚ÌŒ‹‰Ê‚ğƒ`ƒFƒbƒN‚µ‚És‚­
+	  //!ç©åˆ†æ™‚é–“ã‚’éããŸã‚‰åˆ†å…‰è¨ˆã®çµæœã‚’ãƒã‚§ãƒƒã‚¯ã—ã«è¡Œã
 	  while(1){
 	    trkRepeat();
 	    ret = saacqReqState();
@@ -245,7 +245,7 @@ int MAIN__(void){
     uE("Error in repeat!!");
   }
 
-  //!I—¹ˆ—
+  //!çµ‚äº†å‡¦ç†
   try{
     uM("End observation");
     trkEnd();

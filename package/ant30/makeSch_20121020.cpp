@@ -94,9 +94,9 @@ int main(int argc, char* argv[]){
 
   //! Set Parameter
   //! Common
-  setPrmi("Hardware", BeUse01);   //!< $B8_49@-0];}$N$?$a$KEvLL;D$7$F$*$/(B
+  setPrmi("Hardware", BeUse01);   //!< 互換性維持のために当面残しておく
   setPrmi("BeUse01", BeUse01);
-  setPrmf("Att_H", IfAtt);        //!< $B2<0L8_49(B
+  setPrmf("Att_H", IfAtt);        //!< 下位互換
   setPrmf("IfAtt", IfAtt);
   setPrmf("IfAttDecR", IfAttDecR);
 
@@ -128,7 +128,7 @@ int main(int argc, char* argv[]){
     TimeScan = atof(confGetVal());
   if(confSetKey("OffInterval"))
     OffInterval = atoi(confGetVal());
-  if(confSetKey("OnOffPattern"))                 //!< $B2<0L8_49(B
+  if(confSetKey("OnOffPattern"))                 //!< 下位互換
     OffNumber = atoi(confGetVal());
   if(confSetKey("OffNumber"))
     OffNumber = atoi(confGetVal());
@@ -175,7 +175,7 @@ int main(int argc, char* argv[]){
   sprintf(tmp, "IfAttR %lf", IfAttR);
   confAddStr(tmp);
 
-  //! PosAngle_Rad$B$r%;%C%H(B
+  //! PosAngle_Radをセット
   r1 = PosAngle * PI / 180.0;
   sprintf(tmp, "PosAngle_Rad %.15lf", r1);
   confAddStr(tmp);
@@ -185,7 +185,7 @@ int main(int argc, char* argv[]){
   confAddStr(tmp);
 
   //! Off
-  //! OffX?_Rad,OffY?_Rad$B$r%Q%i%a!<%?$KDI2C(B
+  //! OffX?_Rad,OffY?_Radをパラメータに追加
   for(int i = 0; i < OffNumber; i++){    
     d1 = m1 = s1 = 0;
     d2 = m2 = s2 = 0;
@@ -236,7 +236,7 @@ int main(int argc, char* argv[]){
 
     //! SetPattern
     SetPattern = "SetPattern\t";
-    SetPattern += "R,"; //!< $B:G=i$K(BR$B$rF~$l$k(B
+    SetPattern += "R,"; //!< 最初にRを入れる
     len = (OffInterval + 1) * RSkyInterval;
     if(2 == OffMode && RSkyInterval % 2){
       len = len * 2 + 1; //! Off1 Off2 Mode
@@ -271,7 +271,7 @@ int main(int argc, char* argv[]){
     }
 
     SetPattern = "SetPattern\t";
-    SetPattern += "R,"; //!< $B:G=i$K(BR$B$rF~$l$k(B
+    SetPattern += "R,"; //!< 最初にRを入れる
     SetPattern += "A,1,2,3,B,4,5,6";
   }
   else if(ScanFlag == 3){
@@ -281,7 +281,7 @@ int main(int argc, char* argv[]){
     confAddStr(tmp);
     
     SetPattern = "SetPattern\t";
-    SetPattern += "R,"; //!< $B:G=i$K(BR$B$rF~$l$k(B
+    SetPattern += "R,"; //!< 最初にRを入れる
     for(int i = 0; i < OnGridNoY; i++){
       for(int j = 0; j < OnGridNoX; j++){
 	int no = j + i * OnGridNoX;
@@ -315,7 +315,7 @@ int main(int argc, char* argv[]){
   else if(ScanFlag == 4){
     //! Random
     SetPattern = "SetPattern\t";
-    //SetPattern += "R,"; //!< $B:G=i$K(BR$B$rF~$l$k(B
+    //SetPattern += "R,"; //!< 最初にRを入れる
     if(confSetKey("SetPattern")){
       SetPattern += confGetVal();
     }
@@ -396,7 +396,7 @@ int main(int argc, char* argv[]){
     if(confSetKey("SetPattern")){
       SetPattern = confGetVal();
     }
-    else if(confSetKey("SeqPattern")){ //!< $B2<0L8_49(B
+    else if(confSetKey("SeqPattern")){ //!< 下位互換
       SetPattern = confGetVal();
     }
     else{
@@ -415,7 +415,7 @@ int main(int argc, char* argv[]){
     calRadDeg(d1, m1, s1, &OnPathLn_Rad);
     //sprintf(tmp, "OnPathLn_Rad\t%.15lf", r1);
     //confAddStr(tmp);
-    //! 1Line$B$N%9%-%c%s5wN%$H;~4V$r=PNO(B
+    //! 1Lineのスキャン距離と時間を出力
     double LineTime = TimeApp + TimeScan;
     double LinePath_Rad =  LineTime * OnPathLn_Rad / TimeScan;
     double AppPath_Rad = TimeApp * OnPathLn_Rad / TimeScan;
@@ -455,7 +455,7 @@ int main(int argc, char* argv[]){
     if(confSetKey("SetPattern")){
       SetPattern = confGetVal();
     }
-    else if(confSetKey("SeqPattern")){ //!< $B2<0L8_49(B
+    else if(confSetKey("SeqPattern")){ //!< 下位互換
       SetPattern = confGetVal();
     }
     else{
@@ -474,7 +474,7 @@ int main(int argc, char* argv[]){
     calRadDeg(d1, m1, s1, &OnPathLn_Rad);
     //sprintf(tmp, "OnPathLn_Rad\t%.15lf", r1);
     //confAddStr(tmp);
-    //! 1Line$B$N%9%-%c%s5wN%$H;~4V$r=PNO(B
+    //! 1Lineのスキャン距離と時間を出力
     double LineTime = TimeApp + TimeScan;//[s]
     double LinePath_Rad =  LineTime * OnPathLn_Rad / TimeScan;//[rad]
     double AppPath_Rad = TimeApp * OnPathLn_Rad / TimeScan;//[rad]
@@ -573,7 +573,7 @@ int main(int argc, char* argv[]){
 const char* OnPoint(){
   char R[] = "R";
 
-  //! Off On Off On ... Off On R $B7+$jJV$7(B
+  //! Off On Off On ... Off On R 繰り返し
   if(sofNo >= (OffInterval * RSkyInterval)){
     //! End ScanFlag. RSky
     sofNo = 0;
@@ -608,11 +608,11 @@ const char* getOff(){
 }
 
 /*! \fn void calRadHorD(const int horD, const int min, const double sec, double* rad)
-\brief $B;~3Q$N;~!"J,!"IC$+$i%i%8%"%sC10L$N3QEY$r5a$a$k!#(B
-\param[in] horD $B;~3Q$N;~(B
-\param[in] min $BJ,(B
-\param[in] sec $BIC(B
-\param[out] rad radian$BC10L$N3QEY(B
+\brief 時角の時、分、秒からラジアン単位の角度を求める。
+\param[in] horD 時角の時
+\param[in] min 分
+\param[in] sec 秒
+\param[out] rad radian単位の角度
 */
 void calRadHorD(const int horD, const int min, const double sec, double* rad){
   double x;
@@ -643,11 +643,11 @@ void calRadHorD(const int horD, const int min, const double sec, double* rad){
 }
 
 /*! \fn void calRadDeg(const int deg, const int min, const double sec double* rad)
-\brief $BDL>o$N3QEYDj5A$NEY!"J,!"IC$+$i%i%8%"%sC10L$N3QEY$r5a$a$k!#(B
-\param[in] deg $B3QEY$N@0?tItJ,(B
-\param[in] min $BJ,(B
-\param[in] sec $BIC(B
-\param[out] rad radian$BC10L$N3QEY(B
+\brief 通常の角度定義の度、分、秒からラジアン単位の角度を求める。
+\param[in] deg 角度の整数部分
+\param[in] min 分
+\param[in] sec 秒
+\param[out] rad radian単位の角度
 */
 void calRadDeg(const int deg, const int min, const double sec, double* rad){
   double x;
@@ -677,7 +677,7 @@ void calRadDeg(const int deg, const int min, const double sec, double* rad){
 }
 
 /*!
-\brief $B:BI87O$rH?;~7W2s$j$K(BPositionAngle$B$@$12sE>$5$;$k(B
+\brief 座標系を反時計回りにPositionAngleだけ回転させる
 */
 void calPosAng(double* x, double* y){
   double arg = PosAngle * PI / 180.0;

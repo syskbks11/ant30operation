@@ -491,16 +491,20 @@ int ifUpdate(){
                Lo1 = atof(confGetVal()); //!< 1st Localの周波数 [GHz]
         p.req1.lo1freq      = (calc2GetXoutDflkfq() / 1.0e9) / 108.0;  //20250204 [GHz]
         
-        //SG初期化コマンド送信
-        penguin_signalG_init();
-        //SGに値を指令する
-        setLo1PFreqToSG(); //20250121
-        setLo1PAmpToSG();  //20250121
+        // 実機を使用する場合だけSGへ接続する。IfUse01=0 (未使用) と
+        // IfUse01=2 (ロジックのみ) ではオフライン運転を継続する。
+        if(controlBoardGet1stIF() == CONTROL_BOARD_USE_FULL){
+          //SG初期化コマンド送信
+          penguin_signalG_init();
+          //SGに値を指令する
+          setLo1PFreqToSG(); //20250121
+          setLo1PAmpToSG();  //20250121
 //	p.req2.lo2freq      = p.FifL - p.fcenter; //!< [GHz]  //20240810 2nd Localは固定になったのでコメントアウト
-        
-        //SGから値を取得
-        getLo1RFreqfromSG(); //20250128
-        getLo1RAmpfromSG();  //20250128
+
+          //SGから値を取得
+          getLo1RFreqfromSG(); //20250128
+          getLo1RAmpfromSG();  //20250128
+        }
 
 
   if(ret){
@@ -1114,4 +1118,3 @@ int checkParam(){
   return 0;
 }
 #endif
-

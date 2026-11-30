@@ -4,7 +4,7 @@
 \file fe.h
 \date 2006.12.31
 \author Y.Koide
-\brief ¥Õ¥í¥ó¥È¥¨¥ó¥ÉÀ©¸æ¥×¥í¥°¥é¥à
+\brief ãƒ•ãƒ­ãƒ³ãƒˆã‚¨ãƒ³ãƒ‰åˆ¶å¾¡ãƒ—ãƒ­ã‚°ãƒ©ãƒ 
 */
 #ifndef __FE_H__
 #define __FE_H__

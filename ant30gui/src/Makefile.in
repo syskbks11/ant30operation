@@ -53,7 +53,7 @@ am_tkb32clgui_OBJECTS = main.$(OBJEXT) support.$(OBJEXT) \
 tkb32clgui_OBJECTS = $(am_tkb32clgui_OBJECTS)
 am__DEPENDENCIES_1 =
 tkb32clgui_DEPENDENCIES = $(am__DEPENDENCIES_1) \
-	../../libtkb/export/libtkb.a
+	$(GUI_LIBTKB)
 DEFAULT_INCLUDES = -I. -I$(srcdir) -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__depfiles_maybe = depfiles
@@ -182,7 +182,7 @@ INCLUDES = \
 	-DPACKAGE_PREFIX=\""$(prefix)"\" \
 	-DPACKAGE_DATA_DIR=\""$(datadir)"\" \
 	-DPACKAGE_LOCALE_DIR=\""$(prefix)/$(DATADIRNAME)/locale"\" \
-	@PACKAGE_CFLAGS@
+	@PACKAGE_CFLAGS@ -I$(LIBTKB_DIR)/src
 
 tkb32clgui_SOURCES = \
 	main.c \
@@ -194,7 +194,12 @@ tkb32clgui_SOURCES = \
 	import/tkb32clPort.cpp import/tkb32clPort.h \
 	import/errno.cpp import/errno.h
 
-tkb32clgui_LDADD = @PACKAGE_LIBS@ $(INTLLIBS) ../../libtkb/export/libtkb.a
+# Keep the GUI library separate from the antenna control build.
+LIBTKB_DIR = $(abspath $(srcdir)/../../package/libtkb)
+GUI_LIBTKB = .libtkb/libtkb.a
+LIBTKB_SOURCES = $(wildcard $(LIBTKB_DIR)/src/*/*.cpp $(LIBTKB_DIR)/src/*/*.h $(LIBTKB_DIR)/src/*.h)
+
+tkb32clgui_LDADD = @PACKAGE_LIBS@ $(INTLLIBS) $(GUI_LIBTKB)
 all: all-am
 
 .SUFFIXES:
@@ -449,7 +454,7 @@ maintainer-clean-generic:
 	@echo "it deletes files that may require special tools to rebuild."
 clean: clean-am
 
-clean-am: clean-binPROGRAMS clean-generic mostlyclean-am
+clean-am: clean-binPROGRAMS clean-generic clean-local mostlyclean-am
 
 distclean: distclean-am
 	-rm -rf ./$(DEPDIR)
@@ -497,7 +502,7 @@ ps-am:
 uninstall-am: uninstall-binPROGRAMS uninstall-info-am
 
 .PHONY: CTAGS GTAGS all all-am check check-am clean clean-binPROGRAMS \
-	clean-generic ctags distclean distclean-compile \
+	clean-generic clean-local ctags distclean distclean-compile \
 	distclean-generic distclean-tags distdir dvi dvi-am html \
 	html-am info info-am install install-am install-binPROGRAMS \
 	install-data install-data-am install-exec install-exec-am \
@@ -506,6 +511,15 @@ uninstall-am: uninstall-binPROGRAMS uninstall-info-am
 	maintainer-clean-generic mostlyclean mostlyclean-compile \
 	mostlyclean-generic pdf pdf-am ps ps-am tags uninstall \
 	uninstall-am uninstall-binPROGRAMS uninstall-info-am
+
+$(GUI_LIBTKB): $(LIBTKB_DIR)/Makefile $(LIBTKB_SOURCES) Makefile
+	mkdir -p $(@D)
+	$(MAKE) -B -C $(@D) -f "$(LIBTKB_DIR)/Makefile" \
+		SRCDIR="$(LIBTKB_DIR)/src" LIBDIR=. CCP="$(CXX)" \
+		CFLAGS="$(CXXFLAGS)" CPPFLAGS="$(CPPFLAGS)" native
+
+clean-local:
+	rm -rf .libtkb
 
 #tkb32clgui_LDADD = @PACKAGE_LIBS@ $(INTLLIBS) -L/usr/local/FFC/lib -lssl2 -lstd6b ../../libtkb/export/libtkb_ffc.a
 # Tell versions [3.59,3.63) of GNU make to not export all variables.

@@ -20,7 +20,7 @@ ARFLAGS = rc
 # File to store the build type
 BUILD_TYPE = .build_type
 
-.PHONY: all 32bit 64bit clean
+.PHONY: all 32bit 64bit native clean
 
 # Default target: compile in 32bit mode
 all: 32bit
@@ -44,6 +44,11 @@ all: 32bit
 	echo "64bit" > $(BUILD_TYPE)
 #	/bin/rm -f core *.o *.BAK *.ti *.ii
 	cp src/libtkb.h ${LIBDIR}/.
+
+# Build with the calling application's compiler flags in its build directory.
+native: ${OBJS}
+	mkdir -p ${LIBDIR}
+	${AR} ${ARFLAGS} ${LIBDIR}/${TARGET} ${OBJS}
 
 # Compile objects based on the build type
 comp: ${OBJS}

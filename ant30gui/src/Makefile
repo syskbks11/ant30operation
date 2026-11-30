@@ -53,7 +53,7 @@ am_tkb32clgui_OBJECTS = main.$(OBJEXT) support.$(OBJEXT) \
 tkb32clgui_OBJECTS = $(am_tkb32clgui_OBJECTS)
 am__DEPENDENCIES_1 =
 tkb32clgui_DEPENDENCIES = $(am__DEPENDENCIES_1) \
-	../../libtkb/export/libtkb.a
+	$(GUI_LIBTKB)
 DEFAULT_INCLUDES = -I. -I$(srcdir) -I$(top_builddir)
 depcomp = $(SHELL) $(top_srcdir)/depcomp
 am__depfiles_maybe = depfiles
@@ -71,23 +71,23 @@ DIST_SOURCES = $(tkb32clgui_SOURCES)
 ETAGS = etags
 CTAGS = ctags
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
-ACLOCAL = ${SHELL} /home/user/ant30operation/ant30gui/missing --run aclocal-1.9
+ACLOCAL = ${SHELL} /home/shonda/ant30operation/ant30gui/missing --run aclocal-1.9
 AMDEP_FALSE = #
 AMDEP_TRUE = 
-AMTAR = ${SHELL} /home/user/ant30operation/ant30gui/missing --run tar
-AUTOCONF = ${SHELL} /home/user/ant30operation/ant30gui/missing --run autoconf
-AUTOHEADER = ${SHELL} /home/user/ant30operation/ant30gui/missing --run autoheader
-AUTOMAKE = ${SHELL} /home/user/ant30operation/ant30gui/missing --run automake-1.9
+AMTAR = ${SHELL} /home/shonda/ant30operation/ant30gui/missing --run tar
+AUTOCONF = ${SHELL} /home/shonda/ant30operation/ant30gui/missing --run autoconf
+AUTOHEADER = ${SHELL} /home/shonda/ant30operation/ant30gui/missing --run autoheader
+AUTOMAKE = ${SHELL} /home/shonda/ant30operation/ant30gui/missing --run automake-1.9
 AWK = mawk
 CATALOGS = 
 CATOBJEXT = .gmo
 CC = gcc
-CCDEPMODE = depmode=none
+CCDEPMODE = depmode=gcc3
 CFLAGS = -g -O2 -m32
 CPP = @CPP@
 CPPFLAGS = 
 CXX = g++
-CXXDEPMODE = depmode=none
+CXXDEPMODE = depmode=gcc3
 CXXFLAGS = -g -O2 -m32
 CYGPATH_W = echo
 DATADIRNAME = share
@@ -108,61 +108,61 @@ INSTALL_SCRIPT = ${INSTALL}
 INSTALL_STRIP_PROGRAM = ${SHELL} $(install_sh) -c -s
 INSTOBJEXT = .mo
 INTLLIBS = 
-LDFLAGS = 
+LDFLAGS = -m32
 LIBOBJS = 
 LIBS = 
 LTLIBOBJS = 
-MAINT = 
-MAINTAINER_MODE_FALSE = #
-MAINTAINER_MODE_TRUE = 
-MAKEINFO = ${SHELL} /home/user/ant30operation/ant30gui/missing --run makeinfo
+MAINT = #
+MAINTAINER_MODE_FALSE = 
+MAINTAINER_MODE_TRUE = #
+MAKEINFO = ${SHELL} /home/shonda/ant30operation/ant30gui/missing --run makeinfo
 MKINSTALLDIRS = .//mkinstalldirs
 MSGFMT = /usr/bin/msgfmt
 MSGFMT_OPTS = -c
 OBJEXT = o
 PACKAGE = tkb32clgui
 PACKAGE_BUGREPORT = 
-PACKAGE_CFLAGS = -pthread -I/usr/include/gtk-2.0 -I/usr/lib/x86_64-linux-gnu/gtk-2.0/include -I/usr/include/pango-1.0 -I/usr/include/atk-1.0 -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/x86_64-linux-gnu -I/usr/include/pango-1.0 -I/usr/include/harfbuzz -I/usr/include/pango-1.0 -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/fribidi -I/usr/include/cairo -I/usr/include/pixman-1 -I/usr/include/harfbuzz -I/usr/include/glib-2.0 -I/usr/lib/x86_64-linux-gnu/glib-2.0/include -I/usr/include/uuid -I/usr/include/freetype2 -I/usr/include/libpng16
+PACKAGE_CFLAGS = -pthread -I/usr/include/gtk-2.0 -I/usr/lib/i386-linux-gnu/gtk-2.0/include -I/usr/include/pango-1.0 -I/usr/include/atk-1.0 -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/i386-linux-gnu -I/usr/include/pango-1.0 -I/usr/include/harfbuzz -I/usr/include/pango-1.0 -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/fribidi -I/usr/include/cairo -I/usr/include/pixman-1 -I/usr/include/harfbuzz -I/usr/include/glib-2.0 -I/usr/lib/i386-linux-gnu/glib-2.0/include -I/usr/include/uuid -I/usr/include/freetype2 -I/usr/include/libpng16
 PACKAGE_LIBS = -lgtk-x11-2.0 -lgdk-x11-2.0 -lpangocairo-1.0 -latk-1.0 -lcairo -lgdk_pixbuf-2.0 -lgio-2.0 -lpangoft2-1.0 -lpango-1.0 -lgobject-2.0 -lglib-2.0 -lharfbuzz -lfontconfig -lfreetype
 PACKAGE_NAME = 
 PACKAGE_STRING = 
 PACKAGE_TARNAME = 
 PACKAGE_VERSION = 
 PATH_SEPARATOR = :
-PKG_CONFIG = /usr/bin/pkg-config
+PKG_CONFIG = /usr/bin/i686-linux-gnu-pkg-config
 POFILES = 
 POSUB = po
 PO_IN_DATADIR_FALSE = 
 PO_IN_DATADIR_TRUE = 
 SET_MAKE = 
 SHELL = /bin/bash
-STRIP = 
+STRIP = i686-linux-gnu-strip
 USE_NLS = yes
 VERSION = 0.1
 XGETTEXT = /usr/bin/xgettext
-ac_ct_CC = gcc
-ac_ct_CXX = g++
-am__fastdepCC_FALSE = 
-am__fastdepCC_TRUE = #
-am__fastdepCXX_FALSE = 
-am__fastdepCXX_TRUE = #
+ac_ct_CC = 
+ac_ct_CXX = 
+am__fastdepCC_FALSE = #
+am__fastdepCC_TRUE = 
+am__fastdepCXX_FALSE = #
+am__fastdepCXX_TRUE = 
 am__include = include
 am__leading_dot = .
 am__quote = 
 am__tar = ${AMTAR} chof - "$$tardir"
 am__untar = ${AMTAR} xf -
 bindir = ${exec_prefix}/bin
-build_alias = 
+build_alias = x86_64-linux-gnu
 datadir = ${datarootdir}
 datarootdir = ${prefix}/share
 docdir = ${datarootdir}/doc/${PACKAGE}
 dvidir = ${docdir}
 exec_prefix = ${prefix}
-host_alias = 
+host_alias = i686-linux-gnu
 htmldir = ${docdir}
 includedir = ${prefix}/include
 infodir = ${datarootdir}/info
-install_sh = /home/user/ant30operation/ant30gui/install-sh
+install_sh = /home/shonda/ant30operation/ant30gui/install-sh
 libdir = ${exec_prefix}/lib
 libexecdir = ${exec_prefix}/libexec
 localedir = ${datarootdir}/locale
@@ -182,7 +182,7 @@ INCLUDES = \
 	-DPACKAGE_PREFIX=\""$(prefix)"\" \
 	-DPACKAGE_DATA_DIR=\""$(datadir)"\" \
 	-DPACKAGE_LOCALE_DIR=\""$(prefix)/$(DATADIRNAME)/locale"\" \
-	-pthread -I/usr/include/gtk-2.0 -I/usr/lib/x86_64-linux-gnu/gtk-2.0/include -I/usr/include/pango-1.0 -I/usr/include/atk-1.0 -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/x86_64-linux-gnu -I/usr/include/pango-1.0 -I/usr/include/harfbuzz -I/usr/include/pango-1.0 -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/fribidi -I/usr/include/cairo -I/usr/include/pixman-1 -I/usr/include/harfbuzz -I/usr/include/glib-2.0 -I/usr/lib/x86_64-linux-gnu/glib-2.0/include -I/usr/include/uuid -I/usr/include/freetype2 -I/usr/include/libpng16
+	-pthread -I/usr/include/gtk-2.0 -I/usr/lib/i386-linux-gnu/gtk-2.0/include -I/usr/include/pango-1.0 -I/usr/include/atk-1.0 -I/usr/include/gdk-pixbuf-2.0 -I/usr/include/i386-linux-gnu -I/usr/include/pango-1.0 -I/usr/include/harfbuzz -I/usr/include/pango-1.0 -I/usr/include/libmount -I/usr/include/blkid -I/usr/include/fribidi -I/usr/include/cairo -I/usr/include/pixman-1 -I/usr/include/harfbuzz -I/usr/include/glib-2.0 -I/usr/lib/i386-linux-gnu/glib-2.0/include -I/usr/include/uuid -I/usr/include/freetype2 -I/usr/include/libpng16 -I$(LIBTKB_DIR)/src
 
 tkb32clgui_SOURCES = \
 	main.c \
@@ -194,12 +194,17 @@ tkb32clgui_SOURCES = \
 	import/tkb32clPort.cpp import/tkb32clPort.h \
 	import/errno.cpp import/errno.h
 
-tkb32clgui_LDADD = -lgtk-x11-2.0 -lgdk-x11-2.0 -lpangocairo-1.0 -latk-1.0 -lcairo -lgdk_pixbuf-2.0 -lgio-2.0 -lpangoft2-1.0 -lpango-1.0 -lgobject-2.0 -lglib-2.0 -lharfbuzz -lfontconfig -lfreetype $(INTLLIBS) ../../libtkb/export/libtkb.a
+# Keep the GUI library separate from the antenna control build.
+LIBTKB_DIR = $(abspath $(srcdir)/../../package/libtkb)
+GUI_LIBTKB = .libtkb/libtkb.a
+LIBTKB_SOURCES = $(wildcard $(LIBTKB_DIR)/src/*/*.cpp $(LIBTKB_DIR)/src/*/*.h $(LIBTKB_DIR)/src/*.h)
+
+tkb32clgui_LDADD = -lgtk-x11-2.0 -lgdk-x11-2.0 -lpangocairo-1.0 -latk-1.0 -lcairo -lgdk_pixbuf-2.0 -lgio-2.0 -lpangoft2-1.0 -lpango-1.0 -lgobject-2.0 -lglib-2.0 -lharfbuzz -lfontconfig -lfreetype $(INTLLIBS) $(GUI_LIBTKB)
 all: all-am
 
 .SUFFIXES:
 .SUFFIXES: .c .cpp .o .obj
-$(srcdir)/Makefile.in:  $(srcdir)/Makefile.am  $(am__configure_deps)
+$(srcdir)/Makefile.in: # $(srcdir)/Makefile.am  $(am__configure_deps)
 	@for dep in $?; do \
 	  case '$(am__configure_deps)' in \
 	    *$$dep*) \
@@ -224,9 +229,9 @@ Makefile: $(srcdir)/Makefile.in $(top_builddir)/config.status
 $(top_builddir)/config.status: $(top_srcdir)/configure $(CONFIG_STATUS_DEPENDENCIES)
 	cd $(top_builddir) && $(MAKE) $(AM_MAKEFLAGS) am--refresh
 
-$(top_srcdir)/configure:  $(am__configure_deps)
+$(top_srcdir)/configure: # $(am__configure_deps)
 	cd $(top_builddir) && $(MAKE) $(AM_MAKEFLAGS) am--refresh
-$(ACLOCAL_M4):  $(am__aclocal_m4_deps)
+$(ACLOCAL_M4): # $(am__aclocal_m4_deps)
 	cd $(top_builddir) && $(MAKE) $(AM_MAKEFLAGS) am--refresh
 install-binPROGRAMS: $(bin_PROGRAMS)
 	@$(NORMAL_INSTALL)
@@ -271,74 +276,74 @@ include ./$(DEPDIR)/tkb32clFunc.Po
 include ./$(DEPDIR)/tkb32clPort.Po
 
 .c.o:
-#	if $(COMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ $<; \
-#	then mv -f "$(DEPDIR)/$*.Tpo" "$(DEPDIR)/$*.Po"; else rm -f "$(DEPDIR)/$*.Tpo"; exit 1; fi
-	source='$<' object='$@' libtool=no \
-	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) \
-	$(COMPILE) -c $<
+	if $(COMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ $<; \
+	then mv -f "$(DEPDIR)/$*.Tpo" "$(DEPDIR)/$*.Po"; else rm -f "$(DEPDIR)/$*.Tpo"; exit 1; fi
+#	source='$<' object='$@' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) \
+#	$(COMPILE) -c $<
 
 .c.obj:
-#	if $(COMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ `$(CYGPATH_W) '$<'`; \
-#	then mv -f "$(DEPDIR)/$*.Tpo" "$(DEPDIR)/$*.Po"; else rm -f "$(DEPDIR)/$*.Tpo"; exit 1; fi
-	source='$<' object='$@' libtool=no \
-	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) \
-	$(COMPILE) -c `$(CYGPATH_W) '$<'`
+	if $(COMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ `$(CYGPATH_W) '$<'`; \
+	then mv -f "$(DEPDIR)/$*.Tpo" "$(DEPDIR)/$*.Po"; else rm -f "$(DEPDIR)/$*.Tpo"; exit 1; fi
+#	source='$<' object='$@' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CCDEPMODE) $(depcomp) \
+#	$(COMPILE) -c `$(CYGPATH_W) '$<'`
 
 .cpp.o:
-#	if $(CXXCOMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ $<; \
-#	then mv -f "$(DEPDIR)/$*.Tpo" "$(DEPDIR)/$*.Po"; else rm -f "$(DEPDIR)/$*.Tpo"; exit 1; fi
-	source='$<' object='$@' libtool=no \
-	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
-	$(CXXCOMPILE) -c -o $@ $<
+	if $(CXXCOMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ $<; \
+	then mv -f "$(DEPDIR)/$*.Tpo" "$(DEPDIR)/$*.Po"; else rm -f "$(DEPDIR)/$*.Tpo"; exit 1; fi
+#	source='$<' object='$@' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXXCOMPILE) -c -o $@ $<
 
 .cpp.obj:
-#	if $(CXXCOMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ `$(CYGPATH_W) '$<'`; \
-#	then mv -f "$(DEPDIR)/$*.Tpo" "$(DEPDIR)/$*.Po"; else rm -f "$(DEPDIR)/$*.Tpo"; exit 1; fi
-	source='$<' object='$@' libtool=no \
-	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
-	$(CXXCOMPILE) -c -o $@ `$(CYGPATH_W) '$<'`
+	if $(CXXCOMPILE) -MT $@ -MD -MP -MF "$(DEPDIR)/$*.Tpo" -c -o $@ `$(CYGPATH_W) '$<'`; \
+	then mv -f "$(DEPDIR)/$*.Tpo" "$(DEPDIR)/$*.Po"; else rm -f "$(DEPDIR)/$*.Tpo"; exit 1; fi
+#	source='$<' object='$@' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXXCOMPILE) -c -o $@ `$(CYGPATH_W) '$<'`
 
 tkb32clFunc.o: import/tkb32clFunc.cpp
-#	if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT tkb32clFunc.o -MD -MP -MF "$(DEPDIR)/tkb32clFunc.Tpo" -c -o tkb32clFunc.o `test -f 'import/tkb32clFunc.cpp' || echo '$(srcdir)/'`import/tkb32clFunc.cpp; \
-#	then mv -f "$(DEPDIR)/tkb32clFunc.Tpo" "$(DEPDIR)/tkb32clFunc.Po"; else rm -f "$(DEPDIR)/tkb32clFunc.Tpo"; exit 1; fi
-	source='import/tkb32clFunc.cpp' object='tkb32clFunc.o' libtool=no \
-	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
-	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o tkb32clFunc.o `test -f 'import/tkb32clFunc.cpp' || echo '$(srcdir)/'`import/tkb32clFunc.cpp
+	if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT tkb32clFunc.o -MD -MP -MF "$(DEPDIR)/tkb32clFunc.Tpo" -c -o tkb32clFunc.o `test -f 'import/tkb32clFunc.cpp' || echo '$(srcdir)/'`import/tkb32clFunc.cpp; \
+	then mv -f "$(DEPDIR)/tkb32clFunc.Tpo" "$(DEPDIR)/tkb32clFunc.Po"; else rm -f "$(DEPDIR)/tkb32clFunc.Tpo"; exit 1; fi
+#	source='import/tkb32clFunc.cpp' object='tkb32clFunc.o' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o tkb32clFunc.o `test -f 'import/tkb32clFunc.cpp' || echo '$(srcdir)/'`import/tkb32clFunc.cpp
 
 tkb32clFunc.obj: import/tkb32clFunc.cpp
-#	if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT tkb32clFunc.obj -MD -MP -MF "$(DEPDIR)/tkb32clFunc.Tpo" -c -o tkb32clFunc.obj `if test -f 'import/tkb32clFunc.cpp'; then $(CYGPATH_W) 'import/tkb32clFunc.cpp'; else $(CYGPATH_W) '$(srcdir)/import/tkb32clFunc.cpp'; fi`; \
-#	then mv -f "$(DEPDIR)/tkb32clFunc.Tpo" "$(DEPDIR)/tkb32clFunc.Po"; else rm -f "$(DEPDIR)/tkb32clFunc.Tpo"; exit 1; fi
-	source='import/tkb32clFunc.cpp' object='tkb32clFunc.obj' libtool=no \
-	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
-	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o tkb32clFunc.obj `if test -f 'import/tkb32clFunc.cpp'; then $(CYGPATH_W) 'import/tkb32clFunc.cpp'; else $(CYGPATH_W) '$(srcdir)/import/tkb32clFunc.cpp'; fi`
+	if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT tkb32clFunc.obj -MD -MP -MF "$(DEPDIR)/tkb32clFunc.Tpo" -c -o tkb32clFunc.obj `if test -f 'import/tkb32clFunc.cpp'; then $(CYGPATH_W) 'import/tkb32clFunc.cpp'; else $(CYGPATH_W) '$(srcdir)/import/tkb32clFunc.cpp'; fi`; \
+	then mv -f "$(DEPDIR)/tkb32clFunc.Tpo" "$(DEPDIR)/tkb32clFunc.Po"; else rm -f "$(DEPDIR)/tkb32clFunc.Tpo"; exit 1; fi
+#	source='import/tkb32clFunc.cpp' object='tkb32clFunc.obj' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o tkb32clFunc.obj `if test -f 'import/tkb32clFunc.cpp'; then $(CYGPATH_W) 'import/tkb32clFunc.cpp'; else $(CYGPATH_W) '$(srcdir)/import/tkb32clFunc.cpp'; fi`
 
 tkb32clPort.o: import/tkb32clPort.cpp
-#	if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT tkb32clPort.o -MD -MP -MF "$(DEPDIR)/tkb32clPort.Tpo" -c -o tkb32clPort.o `test -f 'import/tkb32clPort.cpp' || echo '$(srcdir)/'`import/tkb32clPort.cpp; \
-#	then mv -f "$(DEPDIR)/tkb32clPort.Tpo" "$(DEPDIR)/tkb32clPort.Po"; else rm -f "$(DEPDIR)/tkb32clPort.Tpo"; exit 1; fi
-	source='import/tkb32clPort.cpp' object='tkb32clPort.o' libtool=no \
-	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
-	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o tkb32clPort.o `test -f 'import/tkb32clPort.cpp' || echo '$(srcdir)/'`import/tkb32clPort.cpp
+	if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT tkb32clPort.o -MD -MP -MF "$(DEPDIR)/tkb32clPort.Tpo" -c -o tkb32clPort.o `test -f 'import/tkb32clPort.cpp' || echo '$(srcdir)/'`import/tkb32clPort.cpp; \
+	then mv -f "$(DEPDIR)/tkb32clPort.Tpo" "$(DEPDIR)/tkb32clPort.Po"; else rm -f "$(DEPDIR)/tkb32clPort.Tpo"; exit 1; fi
+#	source='import/tkb32clPort.cpp' object='tkb32clPort.o' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o tkb32clPort.o `test -f 'import/tkb32clPort.cpp' || echo '$(srcdir)/'`import/tkb32clPort.cpp
 
 tkb32clPort.obj: import/tkb32clPort.cpp
-#	if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT tkb32clPort.obj -MD -MP -MF "$(DEPDIR)/tkb32clPort.Tpo" -c -o tkb32clPort.obj `if test -f 'import/tkb32clPort.cpp'; then $(CYGPATH_W) 'import/tkb32clPort.cpp'; else $(CYGPATH_W) '$(srcdir)/import/tkb32clPort.cpp'; fi`; \
-#	then mv -f "$(DEPDIR)/tkb32clPort.Tpo" "$(DEPDIR)/tkb32clPort.Po"; else rm -f "$(DEPDIR)/tkb32clPort.Tpo"; exit 1; fi
-	source='import/tkb32clPort.cpp' object='tkb32clPort.obj' libtool=no \
-	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
-	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o tkb32clPort.obj `if test -f 'import/tkb32clPort.cpp'; then $(CYGPATH_W) 'import/tkb32clPort.cpp'; else $(CYGPATH_W) '$(srcdir)/import/tkb32clPort.cpp'; fi`
+	if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT tkb32clPort.obj -MD -MP -MF "$(DEPDIR)/tkb32clPort.Tpo" -c -o tkb32clPort.obj `if test -f 'import/tkb32clPort.cpp'; then $(CYGPATH_W) 'import/tkb32clPort.cpp'; else $(CYGPATH_W) '$(srcdir)/import/tkb32clPort.cpp'; fi`; \
+	then mv -f "$(DEPDIR)/tkb32clPort.Tpo" "$(DEPDIR)/tkb32clPort.Po"; else rm -f "$(DEPDIR)/tkb32clPort.Tpo"; exit 1; fi
+#	source='import/tkb32clPort.cpp' object='tkb32clPort.obj' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o tkb32clPort.obj `if test -f 'import/tkb32clPort.cpp'; then $(CYGPATH_W) 'import/tkb32clPort.cpp'; else $(CYGPATH_W) '$(srcdir)/import/tkb32clPort.cpp'; fi`
 
 errno.o: import/errno.cpp
-#	if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT errno.o -MD -MP -MF "$(DEPDIR)/errno.Tpo" -c -o errno.o `test -f 'import/errno.cpp' || echo '$(srcdir)/'`import/errno.cpp; \
-#	then mv -f "$(DEPDIR)/errno.Tpo" "$(DEPDIR)/errno.Po"; else rm -f "$(DEPDIR)/errno.Tpo"; exit 1; fi
-	source='import/errno.cpp' object='errno.o' libtool=no \
-	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
-	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o errno.o `test -f 'import/errno.cpp' || echo '$(srcdir)/'`import/errno.cpp
+	if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT errno.o -MD -MP -MF "$(DEPDIR)/errno.Tpo" -c -o errno.o `test -f 'import/errno.cpp' || echo '$(srcdir)/'`import/errno.cpp; \
+	then mv -f "$(DEPDIR)/errno.Tpo" "$(DEPDIR)/errno.Po"; else rm -f "$(DEPDIR)/errno.Tpo"; exit 1; fi
+#	source='import/errno.cpp' object='errno.o' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o errno.o `test -f 'import/errno.cpp' || echo '$(srcdir)/'`import/errno.cpp
 
 errno.obj: import/errno.cpp
-#	if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT errno.obj -MD -MP -MF "$(DEPDIR)/errno.Tpo" -c -o errno.obj `if test -f 'import/errno.cpp'; then $(CYGPATH_W) 'import/errno.cpp'; else $(CYGPATH_W) '$(srcdir)/import/errno.cpp'; fi`; \
-#	then mv -f "$(DEPDIR)/errno.Tpo" "$(DEPDIR)/errno.Po"; else rm -f "$(DEPDIR)/errno.Tpo"; exit 1; fi
-	source='import/errno.cpp' object='errno.obj' libtool=no \
-	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
-	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o errno.obj `if test -f 'import/errno.cpp'; then $(CYGPATH_W) 'import/errno.cpp'; else $(CYGPATH_W) '$(srcdir)/import/errno.cpp'; fi`
+	if $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -MT errno.obj -MD -MP -MF "$(DEPDIR)/errno.Tpo" -c -o errno.obj `if test -f 'import/errno.cpp'; then $(CYGPATH_W) 'import/errno.cpp'; else $(CYGPATH_W) '$(srcdir)/import/errno.cpp'; fi`; \
+	then mv -f "$(DEPDIR)/errno.Tpo" "$(DEPDIR)/errno.Po"; else rm -f "$(DEPDIR)/errno.Tpo"; exit 1; fi
+#	source='import/errno.cpp' object='errno.obj' libtool=no \
+#	DEPDIR=$(DEPDIR) $(CXXDEPMODE) $(depcomp) \
+#	$(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) $(AM_CPPFLAGS) $(CPPFLAGS) $(AM_CXXFLAGS) $(CXXFLAGS) -c -o errno.obj `if test -f 'import/errno.cpp'; then $(CYGPATH_W) 'import/errno.cpp'; else $(CYGPATH_W) '$(srcdir)/import/errno.cpp'; fi`
 uninstall-info-am:
 
 ID: $(HEADERS) $(SOURCES) $(LISP) $(TAGS_FILES)
@@ -449,7 +454,7 @@ maintainer-clean-generic:
 	@echo "it deletes files that may require special tools to rebuild."
 clean: clean-am
 
-clean-am: clean-binPROGRAMS clean-generic mostlyclean-am
+clean-am: clean-binPROGRAMS clean-generic clean-local mostlyclean-am
 
 distclean: distclean-am
 	-rm -rf ./$(DEPDIR)
@@ -497,7 +502,7 @@ ps-am:
 uninstall-am: uninstall-binPROGRAMS uninstall-info-am
 
 .PHONY: CTAGS GTAGS all all-am check check-am clean clean-binPROGRAMS \
-	clean-generic ctags distclean distclean-compile \
+	clean-generic clean-local ctags distclean distclean-compile \
 	distclean-generic distclean-tags distdir dvi dvi-am html \
 	html-am info info-am install install-am install-binPROGRAMS \
 	install-data install-data-am install-exec install-exec-am \
@@ -506,6 +511,15 @@ uninstall-am: uninstall-binPROGRAMS uninstall-info-am
 	maintainer-clean-generic mostlyclean mostlyclean-compile \
 	mostlyclean-generic pdf pdf-am ps ps-am tags uninstall \
 	uninstall-am uninstall-binPROGRAMS uninstall-info-am
+
+$(GUI_LIBTKB): $(LIBTKB_DIR)/Makefile $(LIBTKB_SOURCES) Makefile
+	mkdir -p $(@D)
+	$(MAKE) -B -C $(@D) -f "$(LIBTKB_DIR)/Makefile" \
+		SRCDIR="$(LIBTKB_DIR)/src" LIBDIR=. CCP="$(CXX)" \
+		CFLAGS="$(CXXFLAGS)" CPPFLAGS="$(CPPFLAGS)" native
+
+clean-local:
+	rm -rf .libtkb
 
 #tkb32clgui_LDADD = -lgtk-x11-2.0 -lgdk-x11-2.0 -lpangocairo-1.0 -latk-1.0 -lcairo -lgdk_pixbuf-2.0 -lgio-2.0 -lpangoft2-1.0 -lpango-1.0 -lgobject-2.0 -lglib-2.0 -lharfbuzz -lfontconfig -lfreetype $(INTLLIBS) -L/usr/local/FFC/lib -lssl2 -lstd6b ../../libtkb/export/libtkb_ffc.a
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
