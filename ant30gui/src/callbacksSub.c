@@ -4,6 +4,7 @@
 \author Y.Koide
 */
 #include <stdlib.h>
+#include <math.h>
 #include <string.h>//090616 in for memset() & strlen()
 #include <gtk/gtk.h>
 #include <time.h>
@@ -224,7 +225,15 @@ int idle_func_winTkb32clGUI(void* _p){
   gtk_text_buffer_set_text (gtk_text_view_get_buffer (GTK_TEXT_VIEW (p->txtChop)), _(tmp), -1);
 
   /* Frontend */
-  sprintf(tmp, "%s\n%.2lf\n%.2e", errnoStr(s->feState), s->feK, s->fePa);
+  gchar frontendTemperature[48] = "--";
+  gchar frontendPressure[48] = "--";
+  if(isfinite(s->feK)){
+    g_snprintf(frontendTemperature, sizeof(frontendTemperature), "%.2f", s->feK);
+  }
+  if(isfinite(s->fePa)){
+    g_snprintf(frontendPressure, sizeof(frontendPressure), "%.2e", s->fePa);
+  }
+  g_snprintf(tmp, sizeof(tmp), "%s\n%s\n%s", errnoStr(s->feState), frontendTemperature, frontendPressure);
   gtk_text_buffer_set_text (gtk_text_view_get_buffer (GTK_TEXT_VIEW (p->txtFrontend)), _(tmp), -1);
 
   /* 1st IF */

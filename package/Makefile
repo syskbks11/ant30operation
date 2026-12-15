@@ -2,6 +2,7 @@
 CFLAGS=-m32
 LDFLAGS=-m32
 
+.PHONY: all 32bit 64bit clean
 all:
 	make 32bit
 
@@ -20,6 +21,8 @@ all:
 	make -C rpcomfit/
 	make -C motor_rpcomfit/
 	make -C motor_rpcomfit/ test
+	make -C powermeter_rpcomfit/
+	make -C frontend_rpcomfit/
 	make -C ant30/
 	rm -f 64bit
 	touch 32bit
@@ -30,6 +33,7 @@ all:
 #	cp weather/srv_penweather ../tcs01/bin/
 	cp powermeter_rpcomfit/srv_penpowermeter ../tcs01/bin/
 	cp powermeter_rpcomfit/cln_powermeter ../tcs01/bin/
+	cp frontend_rpcomfit/srv_penfrontend frontend_rpcomfit/cln_penfrontend frontend_rpcomfit/test_penfrontend ../tcs01/bin/
 	cp signalG/signalGTest ../tcs01/bin/
 	cp signalG/srvSignalG ../tcs01/bin/
 	cp ./ant30/tkb32 ../tcs01/bin/ant30
@@ -47,6 +51,7 @@ clean:
 	make -C signalG/ clean
 	make -C rpcomfit/ clean
 	make -C motor_rpcomfit/ clean
+	make -C frontend_rpcomfit/ clean
 	make -C ant30/ clean
 	rm -f 32bit
 	rm -f 64bit

@@ -397,12 +397,20 @@ static void showStatus(){
           status.trkPof[0], status.trkPof[1], status.trkSof[0], status.trkSof[1],
           status.trkACUStatus[0], status.trkACUStatus[1], status.trkACUStatus[2],
           status.trkACUStatus[3], status.trkACUStatus[4]);
-  fprintf(output, "Frontend (device code %d)  Temperature %.3f K  Vacuum %.3g Pa\n"
+  char temperature[48] = "--";
+  char pressure[48] = "--";
+  if(std::isfinite(status.feK)){
+    snprintf(temperature, sizeof(temperature), "%.3f", status.feK);
+  }
+  if(std::isfinite(status.fePa)){
+    snprintf(pressure, sizeof(pressure), "%.3g", status.fePa);
+  }
+  fprintf(output, "Frontend (device code %d)  Temperature %s K  Vacuum %s Pa\n"
                   "IF1 (device code %d)  Command %.9f GHz %.2f dBm %.2f dB"
                   "  Real %.9f GHz %.2f dBm %.2f dB\n"
                   "IF2 (device code %d)  Command %.9f GHz %.2f dBm  Real %.9f GHz %.2f dBm\n"
                   "Spectrometer (device code %d)  Execution %d  Error %d  Tsys %.3g K  Total power %.3g dBm\n",
-          status.feState, status.feK, status.fePa, status.if1State, status.if1PFreq, status.if1PAmp,
+          status.feState, temperature, pressure, status.if1State, status.if1PFreq, status.if1PAmp,
           status.if1PAtt, status.if1RFreq / 1e9, status.if1RAmp, status.if1RAtt, status.if2State,
           status.if2PFreq, status.if2PAmp, status.if2RFreq, status.if2RAmp,
           status.saacqState, status.saacqExe, status.saacqErr, status.saacqTsys, status.saacqTotPow);
