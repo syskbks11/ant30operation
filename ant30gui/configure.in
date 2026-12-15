@@ -1,0 +1,71 @@
+dnl Process this file with autoconf to produce a configure script.
+
+AC_INIT(configure.in)
+AM_INIT_AUTOMAKE(tkb32clgui, 0.1)
+AM_CONFIG_HEADER(config.h)
+AM_MAINTAINER_MODE
+
+AC_ISC_POSIX
+AC_PROG_CC
+AM_PROG_CC_STDC
+AC_HEADER_STDC
+AC_PROG_CXX
+
+dnl tReq and tAns are sent in the server's native layout. The standard
+dnl package/ant30 build uses the 32-bit x86 ABI.
+AC_ARG_WITH([ant30-abi],
+  [AS_HELP_STRING([--with-ant30-abi=32|64],
+    [match the ant30 server's x86 ABI (default: 32)])],
+  [ant30_abi=$withval], [ant30_abi=32])
+AS_CASE([$ant30_abi], [32|64], [],
+  [AC_MSG_ERROR([--with-ant30-abi must be 32 or 64])])
+CFLAGS="$CFLAGS -m$ant30_abi"
+CXXFLAGS="$CXXFLAGS -m$ant30_abi"
+
+dnl On a multiarch host, do not pick GTK headers and libraries for the host
+dnl default architecture when building the other ABI. Honor custom pkg-config.
+AC_ARG_VAR([PKG_CONFIG_LIBDIR], [override pkg-config's default search directories])
+AS_IF([test -z "$PKG_CONFIG" && test -z "${PKG_CONFIG_LIBDIR+x}"], [
+  ant30_multiarch=`$CC -m$ant30_abi -print-multiarch 2>/dev/null`
+  AS_IF([test -n "$ant30_multiarch" && test -d "/usr/lib/$ant30_multiarch/pkgconfig"], [
+    PKG_CONFIG_LIBDIR="/usr/lib/$ant30_multiarch/pkgconfig:/usr/share/pkgconfig"
+    export PKG_CONFIG_LIBDIR
+  ])
+])
+
+pkg_modules="gtk+-2.0 >= 2.0.0"
+PKG_CHECK_MODULES(PACKAGE, [$pkg_modules])
+AC_SUBST(PACKAGE_CFLAGS)
+AC_SUBST(PACKAGE_LIBS)
+
+AC_MSG_CHECKING([whether GTK and the compiler support the $ant30_abi-bit ant30 ABI])
+AC_LANG_PUSH([C++])
+ant30_saved_CPPFLAGS=$CPPFLAGS
+ant30_saved_LIBS=$LIBS
+CPPFLAGS="$CPPFLAGS $PACKAGE_CFLAGS"
+LIBS="$PACKAGE_LIBS $LIBS"
+AC_LINK_IFELSE([AC_LANG_PROGRAM(
+  [[#include <gtk/gtk.h>
+    typedef char ant30_long_width[(sizeof(long) * 8 == $ant30_abi) ? 1 : -1];]],
+  [[return gtk_check_version(2, 0, 0) != 0;]])],
+  [AC_MSG_RESULT([yes])],
+  [AC_MSG_RESULT([no])
+   AC_MSG_ERROR([Install the $ant30_abi-bit compiler and GTK 2 development libraries for the ant30 server ABI.])])
+CPPFLAGS=$ant30_saved_CPPFLAGS
+LIBS=$ant30_saved_LIBS
+AC_LANG_POP([C++])
+
+GETTEXT_PACKAGE=tkb32clgui
+AC_SUBST(GETTEXT_PACKAGE)
+AC_DEFINE_UNQUOTED(GETTEXT_PACKAGE,"$GETTEXT_PACKAGE", [Gettext package.])
+
+dnl Add the languages which your application supports here.
+ALL_LINGUAS=""
+AM_GLIB_GNU_GETTEXT
+
+AC_OUTPUT([
+Makefile
+src/Makefile
+po/Makefile.in
+])
+
