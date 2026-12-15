@@ -594,8 +594,6 @@ int getAnsData(unsigned char** ans, int *ansSize){
     const LoadTemperaturesStatus& temperatures = load.temperatures;
     (*p).stat.chopTemp1 = temperatures.effective.kelvin[LOAD_TEMPERATURE_BOX];
     (*p).stat.chopTemp2 = temperatures.effective.kelvin[LOAD_TEMPERATURE_LOAD];
-    (*p).stat.feK = feGetTemperatureK();
-    (*p).stat.fePa = feGetPressurePa();
 
     (*p).stat.ifVrad = calc2GetVRAD();
     (*p).stat.if1PFreq = ifGetLo1PFreq();
@@ -652,7 +650,9 @@ int getAnsData(unsigned char** ans, int *ansSize){
     pParser.ans = (tAns*)new unsigned char[size];
     pParser.ans->size = size;
     pParser.ans->ansFlg = 0;
-    memcpy(&(pParser.ans->data), &(*p).stat, sizeof((*p).stat));
+    tAnsState status = (*p).stat;
+    status.feState = feGetStatus(&status.feK, &status.fePa);
+    memcpy(&(pParser.ans->data), &status, sizeof(status));
     if(includeLoadTemperature){
       const int load = LOAD_TEMPERATURE_LOAD;
       const LoadTemperatureStatus temperature = {

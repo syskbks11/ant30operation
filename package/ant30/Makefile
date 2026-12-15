@@ -24,7 +24,7 @@ INCLUDES = -I../cosmoslibs_ssl2+trk/inc \
            -I/usr/include
 
 # Object files and target
-OBJS = fitprot.o errno.o weath.o acu.o celestialObject.o scanTable.o instrument.o calcBoth.o trk.o chop.o loadTemperature.o powerMeter.o powermeterWire.o fe.o if.o be.o tkb32Func.o controlBoard.o tkb32Parser.o tkb32.o
+OBJS = fitprot.o errno.o weath.o acu.o celestialObject.o scanTable.o instrument.o calcBoth.o trk.o chop.o loadTemperature.o powerMeter.o powermeterWire.o fe.o frontendWire.o if.o be.o tkb32Func.o controlBoard.o tkb32Parser.o tkb32.o
 TARGET = tkb32
 MAKESCH = makeSch
 
@@ -39,6 +39,7 @@ all: 32bit
 loadTemperature.o weath.o be.o tkb32Func.o tkb32Parser.o: loadTemperature.h loadTemperatureProtocol.h
 powerMeter.o tkb32Func.o tkb32Parser.o: powerMeter.h powerMeterProtocol.h
 powerMeter.o: ../powermeter_rpcomfit/powermeterWire.h
+fe.o: fe.h ../frontend_rpcomfit/frontendWire.h
 weath.o tkb32Func.o tkb32Parser.o: weath.h weatherSettingsProtocol.h
 tkb32Func.o tkb32Parser.o: tkb32ParserTkb32Func.h observationStatusProtocol.h
 tkb32.o: tkb32Protocol.h
@@ -58,6 +59,9 @@ $(TARGET): compileDate.h $(OBJS) ../libtkb/export/libtkb.a
 	${CCP} ${CFLAGS} ${CPPFLAGS} ${LDFLAGS} -o $@ ${OBJS} ${LIBS}
 
 powermeterWire.o: ../powermeter_rpcomfit/powermeterWire.cpp ../powermeter_rpcomfit/powermeterWire.h
+	$(CCP) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
+
+frontendWire.o: ../frontend_rpcomfit/frontendWire.cpp ../frontend_rpcomfit/frontendWire.h
 	$(CCP) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
 
 $(MAKESCH): compileDate.h $(OBJS) ${MAKESCH}.o

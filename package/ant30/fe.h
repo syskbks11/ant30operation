@@ -16,8 +16,7 @@ extern "C"{
   int feInit();
   int feEnd();
   int feRepeat();
-  double feGetTemperatureK();
-  double feGetPressurePa();
+  int feGetStatus(double* temperature, double* pressure);
 
 #ifdef __cplusplus
 }
