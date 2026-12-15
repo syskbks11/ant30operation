@@ -24,22 +24,19 @@ int main(int argc,char *argv[]){
   pctrl->deviceid = devid;
   SocketOpen(pctrl, argv[1]);
 
-  int cont = 1;
   char tmpstr[64];
-  char cmdWord[128];
-  char buffer[1024];
-  do{
-    memset(tmpstr, 0x00, strlen(tmpstr));
+  while(true){
     printf("[RPCOMFIT%1d] ",devid);
     fflush(stdout);
-    fgets(tmpstr,64,stdin);
-    // if(strlen(tmpstr)==0) continue;
-    memset(cmdWord, 0x00, strlen(cmdWord));
-    sprintf(cmdWord,"%s\r\n",tmpstr);
+    if(!fgets(tmpstr, sizeof(tmpstr), stdin)){
+      break;
+    }
     FitOpen(pctrl, baudrate, databit, paritybit, stopbit);
-    memset(buffer, 0x00, strlen(buffer));
+    char buffer[1024] = {};
     DataSendReceiveVerbose(pctrl,tmpstr,buffer,1);
-  }while(cont);
+  }
+  SocketClose(pctrl);
+  free(pctrl);
 
   return 0;
 }

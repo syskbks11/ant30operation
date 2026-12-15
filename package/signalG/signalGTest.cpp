@@ -16,11 +16,11 @@ int	main(int argc, char *argv[]) {
 	long bytes_returned;
 
 	while(1){
-		memset(cmd, 0, 256);		// initialize command string
-//		memset(buf, 0, BUF_LEN);	// initialize buffer
 		printf("Input command or query ('q' to exit): ");
-		fgets(cmd,256,stdin);
-		cmd[strlen(cmd)-1] = 0;		// just gets rid of the \n
+		if(!fgets(cmd, sizeof(cmd), stdin)){
+			break;
+		}
+		cmd[strcspn(cmd, "\r\n")] = '\0';
 		if (strncasecmp(cmd, "q",1) == 0) break;
 
 		if (penguin_signalG_send_command(cmd) < 0){
@@ -40,4 +40,5 @@ int	main(int argc, char *argv[]) {
 			}
 		}
 	}
+	penguin_signalG_end();
 }

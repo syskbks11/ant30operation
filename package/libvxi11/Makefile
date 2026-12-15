@@ -14,7 +14,7 @@ libvxi11.a: vxi11_user.o vxi11_clnt.o vxi11_xdr.o
 	${AR} ${ARFLAGS} libvxi11.a vxi11_user.o vxi11_clnt.o vxi11_xdr.o
 
 vxi11_cmd: vxi11_cmd.o vxi11_user.o vxi11_clnt.o vxi11_xdr.o
-	$(CC) $(CFLAGS) $(LDFLAGS) -o vxi11_cmd vxi11_cmd.o vxi11_user.o vxi11_clnt.o vxi11_xdr.o
+	$(CXX) $(CFLAGS) $(LDFLAGS) -o $@ $^ -ltirpc
 
 vxi11_cmd.o: vxi11_cmd.cc vxi11_user.cc vxi11.h
 	$(CC) $(CFLAGS) -c vxi11_cmd.cc -o vxi11_cmd.o

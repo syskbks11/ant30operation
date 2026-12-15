@@ -5,44 +5,42 @@
 ¥brief For Tsukuba 32-m telescope & Antarctic 30-cm telescope 
 */
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <string>
 
 #include "obstablePath.h"
 
 
 typedef struct sParamObstablePath{
-	char directory[32];
-	char group[32];
-	char observer[32];
+	std::string directory;
+	std::string group;
+	std::string observer;
 }tParamObstablePath;
 
 static tParamObstablePath p;
 
 
 void obstablePath_Init(){
-	memset(&p, 0, sizeof(p));
+	p = tParamObstablePath{};
 }
 void obstablePath_End(){
 }
 
 void obstablePath_setDirectory(const char* dir){
-	sprintf(p.directory, "%s", dir);
+	p.directory = dir;
 }
 const char* obstablePath_getDirectory(){
-	return p.directory;
+	return p.directory.c_str();
 }
 void obstablePath_setGruop(const char* dir){
-	sprintf(p.group, "%s", dir);
+	p.group = dir;
 }
 const char* obstablePath_getGroup(){
-	return p.group;
+	return p.group.c_str();
 }
 void obstablePath_setObserver(const char* dir){
-	sprintf(p.observer, "%s", dir);
+	p.observer = dir;
 }
 const char* obstablePath_getObserver(){
-	return p.observer;
+	return p.observer.c_str();
 }
 

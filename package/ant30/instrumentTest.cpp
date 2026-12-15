@@ -26,7 +26,7 @@ int manageCommand(char* cmd){
 		return 0;
 	}
 	int ret = sscanf(cmd, "%lf %lf", &x, &y);
-	if(ret < 0)
+	if(ret != 2)
 		return 1;
 
 	double dx;

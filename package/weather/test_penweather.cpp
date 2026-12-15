@@ -14,16 +14,14 @@ int main(int argc, char *argv[]) {
     exit(1);
   }
 
-  char cmd[256];
-  long bytes_returned;
-
   double data[3];
-  penguin_weather_getData(data);
-  if(data == NULL){
-    printf("Oh, sh..");
+  if(penguin_weather_getData(data) != 0){
+    fprintf(stderr, "Could not read the weather sensor.\n");
+    penguin_weather_end();
+    return 1;
   }
 
-  printf("temperature = %f deg C, humidity = %f %, pressure = %f hPa\n", data[0], data[1], data[2]);
+  printf("temperature = %f deg C, humidity = %f %%, pressure = %f hPa\n", data[0], data[1], data[2]);
   penguin_weather_end();
 }
 #endif
