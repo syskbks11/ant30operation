@@ -36,7 +36,10 @@ BUILD_TYPE = .build_type
 # Default target: compile in 32bit mode
 all: 32bit
 
-loadTemperature.o be.o tkb32Func.o tkb32Parser.o: loadTemperature.h loadTemperatureProtocol.h
+loadTemperature.o weath.o be.o tkb32Func.o tkb32Parser.o: loadTemperature.h loadTemperatureProtocol.h
+weath.o tkb32Func.o tkb32Parser.o: weath.h weatherSettingsProtocol.h
+tkb32Func.o tkb32Parser.o: tkb32ParserTkb32Func.h observationStatusProtocol.h
+tkb32.o: tkb32Protocol.h
 
 # Compile in 32bit mode
 32bit: CFLAGS = $(CFLAGS_32)
@@ -49,7 +52,7 @@ loadTemperature.o be.o tkb32Func.o tkb32Parser.o: loadTemperature.h loadTemperat
 	echo "64bit" > $(BUILD_TYPE)
 
 # Create the executable
-$(TARGET): compileDate.h $(OBJS)
+$(TARGET): compileDate.h $(OBJS) ../libtkb/export/libtkb.a
 	${CCP} ${CFLAGS} ${CPPFLAGS} ${LDFLAGS} -o $@ ${OBJS} ${LIBS}
 
 $(MAKESCH): compileDate.h $(OBJS) ${MAKESCH}.o

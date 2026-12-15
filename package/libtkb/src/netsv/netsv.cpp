@@ -522,7 +522,8 @@ int netsvRead(tNetParam* _param, unsigned char* buf, size_t bufSize){
     FD_ZERO(&fde);
     FD_SET(param->sock[param->sockNo], &fdr);
     FD_SET(param->sock[param->sockNo], &fde);
-    select(FD_SETSIZE, &fdr, NULL, &fde, &param->waitTimeRead);
+    timeval timeout = param->waitTimeRead;
+    select(FD_SETSIZE, &fdr, NULL, &fde, &timeout);
     if(!FD_ISSET(param->sock[param->sockNo], &fdr)){
       //! 読み込み不能(データなし)
       return 0;
@@ -535,8 +536,7 @@ int netsvRead(tNetParam* _param, unsigned char* buf, size_t bufSize){
 
   sockaddLen = (int)sizeof(param->sockadd);
   ret = recvfrom(param->sock[param->sockNo], (char*)buf, bufSize, 0, (struct sockaddr*)&param->sockadd, (socklen_t*)&sockaddLen);
-  //if(ret<=0){
-  if(ret<0){
+  if(ret <= 0){
     //if(ret<0){
     uM1("netsvRead(); read(); return %d", ret);
     //}
@@ -549,6 +549,7 @@ int netsvRead(tNetParam* _param, unsigned char* buf, size_t bufSize){
     close(param->sock[param->sockNo]);
 #endif
     param->sock[param->sockNo]=-1;
+    return -1;
   }
   return ret;
 }

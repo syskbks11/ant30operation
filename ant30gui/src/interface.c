@@ -95,6 +95,7 @@ create_winTkb32clGUI (void* _p)
   GtkWidget *hsepFrontend;
   GtkWidget *hsep1stIF;
   GtkWidget *hsep2ndIF;
+  GtkWidget *vboxChopperControls;
   GtkWidget *hboxChopper;
   //GtkWidget *vboxChopper;
   GtkWidget *btnChopperOpen;
@@ -132,7 +133,7 @@ create_winTkb32clGUI (void* _p)
   GtkWidget *labACU;
   GtkWidget *labWeather;
   GtkWidget *labWeatherStatus;
-  GtkWidget *labWeatherNone;
+  GtkWidget *btnWeather;
   GtkWidget *tableACU;
   GList *coordList = NULL;
   GtkWidget *cmbObsFlag;
@@ -679,11 +680,15 @@ create_winTkb32clGUI (void* _p)
 		    (GtkAttachOptions) (GTK_FILL),
 		    (GtkAttachOptions) (GTK_FILL), 0, 0);
 
+  vboxChopperControls = gtk_vbox_new (FALSE, 2);
+  gtk_widget_show (vboxChopperControls);
+  gtk_table_attach (GTK_TABLE (tableDevice), vboxChopperControls, 5, 6, 6, 7,
+                    (GtkAttachOptions) (GTK_FILL),
+                    (GtkAttachOptions) (0), 0, 0);
+
   hboxChopper = gtk_hbox_new (FALSE, 0);
   gtk_widget_show (hboxChopper);
-  gtk_table_attach (GTK_TABLE (tableDevice), hboxChopper, 5, 6, 6, 7,
-		    (GtkAttachOptions) (GTK_FILL),
-		    (GtkAttachOptions) (0), 0, 0);
+  gtk_box_pack_start (GTK_BOX (vboxChopperControls), hboxChopper, FALSE, FALSE, 0);
 
   btnChopperOpen = gtk_button_new_with_mnemonic (_("Open"));
   gtk_widget_show (btnChopperOpen);
@@ -699,7 +704,7 @@ create_winTkb32clGUI (void* _p)
 
   btnLoadTemperature = gtk_button_new_with_label (_("Temp Load..."));
   gtk_widget_show (btnLoadTemperature);
-  gtk_box_pack_start (GTK_BOX (hboxChopper), btnLoadTemperature, TRUE, FALSE, 0);
+  gtk_box_pack_start (GTK_BOX (vboxChopperControls), btnLoadTemperature, FALSE, FALSE, 0);
   g_signal_connect (btnLoadTemperature, "clicked",
                     G_CALLBACK (on_btnLoadTemperature_clicked), p);
 
@@ -934,11 +939,12 @@ create_winTkb32clGUI (void* _p)
   gtk_widget_set_size_request (labWeatherStatus, 100, -1);
   gtk_misc_set_alignment (GTK_MISC (labWeatherStatus), 0, 0.5);
 
-  labWeatherNone = gtk_label_new ("");
-  gtk_widget_show (labWeatherNone);
-  gtk_table_attach (GTK_TABLE (tableDevice), labWeatherNone, 5, 6, 2, 3,
-		    (GtkAttachOptions) (GTK_FILL),
-		    (GtkAttachOptions) (0), 0, 0);
+  btnWeather = gtk_button_new_with_label (_("Weather..."));
+  gtk_widget_show (btnWeather);
+  gtk_table_attach (GTK_TABLE (tableDevice), btnWeather, 5, 6, 2, 3,
+                    (GtkAttachOptions) (GTK_FILL),
+                    (GtkAttachOptions) (0), 0, 0);
+  g_signal_connect (btnWeather, "clicked", G_CALLBACK (on_btnWeather_clicked), p);
 
   tableACU = gtk_table_new (10, 2, FALSE);
   gtk_widget_show (tableACU);
@@ -1358,7 +1364,7 @@ create_winTkb32clGUI (void* _p)
   GLADE_HOOKUP_OBJECT (winTkb32clGUI, labACU, "labACU");
   GLADE_HOOKUP_OBJECT (winTkb32clGUI, labWeather, "labWeather");
   GLADE_HOOKUP_OBJECT (winTkb32clGUI, labWeatherStatus, "labWeatherStatus");
-  GLADE_HOOKUP_OBJECT (winTkb32clGUI, labWeatherNone, "labWeatherNone");
+  GLADE_HOOKUP_OBJECT (winTkb32clGUI, btnWeather, "btnWeather");
   GLADE_HOOKUP_OBJECT (winTkb32clGUI, tableACU, "tableACU");
   GLADE_HOOKUP_OBJECT (winTkb32clGUI, cmbObsFlag, "cmbObsFlag");
   GLADE_HOOKUP_OBJECT (winTkb32clGUI, btnACUPosOff, "btnACUPosOff");

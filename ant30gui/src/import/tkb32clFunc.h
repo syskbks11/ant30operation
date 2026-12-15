@@ -8,6 +8,8 @@
 #define __TKB32CLFUNC_H__
 #include "tkb32Protocol.h"
 #include "../../../package/ant30/loadTemperatureProtocol.h"
+#include "../../../package/ant30/weatherSettingsProtocol.h"
+#include "../../../package/ant30/observationStatusProtocol.h"
 
 #ifdef __cplusplus
 extern "C"{
@@ -19,6 +21,14 @@ extern "C"{
   int tkb32clFuncReqStatus();
   const LoadTemperatureStatus* tkb32clFuncGetLoadTemperature();
   int tkb32clFuncSetLoadTemperature(int mode, double kelvin);
+  const LoadTemperaturesStatus* tkb32clFuncGetLoadTemperatures();
+  int tkb32clFuncSetLoadTemperatures(const LoadTemperaturesRequest* settings);
+  const LoadWeatherTracking* tkb32clFuncGetLoadWeatherTracking();
+  int tkb32clFuncSetLoadWeatherTracking(const LoadWeatherTrackingRequest* settings);
+  const WeatherValues* tkb32clFuncGetWeatherDefaults();
+  const WeatherOverridesStatus* tkb32clFuncGetWeatherOverrides();
+  const WeatherSettingsStatus* tkb32clFuncGetWeatherSettings();
+  int tkb32clFuncSetWeather(const WeatherSettingsRequest* settings);
   
   //!trk関連
   int tkb32clFuncReqPosoff(double* posoff);
@@ -51,6 +61,8 @@ extern "C"{
   const tAnsState* tkb32clFuncGetAnsData();
   
   //!Obs関連
+  const ObservationStatus* tkb32clFuncGetObservationStatus();
+  int tkb32clFuncReqStartFiniteObs(int* result);
   int tkb32clFuncReqStartObs();
   int tkb32clFuncReqStopObs();
   int tkb32clFuncReqEnd();

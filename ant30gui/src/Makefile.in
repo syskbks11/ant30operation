@@ -34,7 +34,7 @@ POST_INSTALL = :
 NORMAL_UNINSTALL = :
 PRE_UNINSTALL = :
 POST_UNINSTALL = :
-bin_PROGRAMS = tkb32clgui$(EXEEXT)
+bin_PROGRAMS = tkb32clgui$(EXEEXT) ant30ctl$(EXEEXT)
 subdir = src
 DIST_COMMON = $(srcdir)/Makefile.am $(srcdir)/Makefile.in
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
@@ -66,8 +66,11 @@ CXXCOMPILE = $(CXX) $(DEFS) $(DEFAULT_INCLUDES) $(INCLUDES) \
 CXXLD = $(CXX)
 CXXLINK = $(CXXLD) $(AM_CXXFLAGS) $(CXXFLAGS) $(AM_LDFLAGS) $(LDFLAGS) \
 	-o $@
-SOURCES = $(tkb32clgui_SOURCES)
-DIST_SOURCES = $(tkb32clgui_SOURCES)
+ant30ctl_SOURCES = ant30ctl.cpp import/tkb32clFunc.cpp import/tkb32clPort.cpp import/errno.cpp
+ant30ctl_OBJECTS = ant30ctl.$(OBJEXT) tkb32clFunc.$(OBJEXT) tkb32clPort.$(OBJEXT) errno.$(OBJEXT)
+SOURCES = $(tkb32clgui_SOURCES) $(ant30ctl_SOURCES)
+dist_bin_SCRIPTS = ant30-observe.sh ant30-status.sh
+DIST_SOURCES = $(SOURCES) $(dist_bin_SCRIPTS)
 ETAGS = etags
 CTAGS = ctags
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
@@ -198,6 +201,7 @@ tkb32clgui_SOURCES = \
 LIBTKB_DIR = $(abspath $(srcdir)/../../package/libtkb)
 GUI_LIBTKB = .libtkb/libtkb.a
 LIBTKB_SOURCES = $(wildcard $(LIBTKB_DIR)/src/*/*.cpp $(LIBTKB_DIR)/src/*/*.h $(LIBTKB_DIR)/src/*.h)
+TCS_BIN_DIR = $(abspath $(top_srcdir)/../tcs01/bin)
 
 tkb32clgui_LDADD = @PACKAGE_LIBS@ $(INTLLIBS) $(GUI_LIBTKB)
 all: all-am
@@ -259,6 +263,10 @@ clean-binPROGRAMS:
 tkb32clgui$(EXEEXT): $(tkb32clgui_OBJECTS) $(tkb32clgui_DEPENDENCIES) 
 	@rm -f tkb32clgui$(EXEEXT)
 	$(CXXLINK) $(tkb32clgui_LDFLAGS) $(tkb32clgui_OBJECTS) $(tkb32clgui_LDADD) $(LIBS)
+
+ant30ctl$(EXEEXT): $(ant30ctl_OBJECTS) $(GUI_LIBTKB)
+	$(CXXLINK) $(ant30ctl_OBJECTS) $(GUI_LIBTKB) -lpthread $(LIBS)
+ant30ctl.$(OBJEXT): import/tkb32clFunc.h import/tkb32clPort.h ../../package/ant30/observationStatusProtocol.h
 
 mostlyclean-compile:
 	-rm -f *.$(OBJEXT)
@@ -423,7 +431,7 @@ distdir: $(DISTFILES)
 	done
 check-am: all-am
 check: check-am
-all-am: Makefile $(PROGRAMS)
+all-am: Makefile $(PROGRAMS) all-local
 installdirs:
 	for dir in "$(DESTDIR)$(bindir)"; do \
 	  test -z "$$dir" || $(mkdir_p) "$$dir"; \
@@ -475,6 +483,7 @@ info-am:
 install-data-am:
 
 install-exec-am: install-binPROGRAMS
+	$(INSTALL_SCRIPT) $(addprefix $(srcdir)/,$(dist_bin_SCRIPTS)) "$(DESTDIR)$(bindir)"
 
 install-info: install-info-am
 
@@ -500,8 +509,9 @@ ps: ps-am
 ps-am:
 
 uninstall-am: uninstall-binPROGRAMS uninstall-info-am
+	rm -f $(addprefix "$(DESTDIR)$(bindir)/",$(dist_bin_SCRIPTS))
 
-.PHONY: CTAGS GTAGS all all-am check check-am clean clean-binPROGRAMS \
+.PHONY: CTAGS GTAGS all all-am all-local check check-am clean clean-binPROGRAMS \
 	clean-generic clean-local ctags distclean distclean-compile \
 	distclean-generic distclean-tags distdir dvi dvi-am html \
 	html-am info info-am install install-am install-binPROGRAMS \
@@ -511,6 +521,11 @@ uninstall-am: uninstall-binPROGRAMS uninstall-info-am
 	maintainer-clean-generic mostlyclean mostlyclean-compile \
 	mostlyclean-generic pdf pdf-am ps ps-am tags uninstall \
 	uninstall-am uninstall-binPROGRAMS uninstall-info-am
+
+all-local: $(bin_PROGRAMS) $(addprefix $(srcdir)/,$(dist_bin_SCRIPTS))
+	mkdir -p "$(TCS_BIN_DIR)"
+	$(INSTALL_PROGRAM) -C $(bin_PROGRAMS) "$(TCS_BIN_DIR)"
+	$(INSTALL_SCRIPT) -C $(addprefix $(srcdir)/,$(dist_bin_SCRIPTS)) "$(TCS_BIN_DIR)"
 
 $(GUI_LIBTKB): $(LIBTKB_DIR)/Makefile $(LIBTKB_SOURCES) Makefile
 	mkdir -p $(@D)

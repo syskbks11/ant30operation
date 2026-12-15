@@ -913,11 +913,10 @@ void calcSetXinDscn(int coord, double dscn0, double dscn1){
   ¥brief 天候情報の設定
 */
 void calcSetWeath(const double* weath){ 
-  pCalc.dweath[0] = weath[0];    //!< 気温 [K]
+  // The refraction library expects Celsius; 0 K denotes unavailable weather.
+  pCalc.dweath[0] = weath[0] > 0.0 ? weath[0] - ABS_ZERO : 0.0;
   pCalc.dweath[1] = weath[1];    //!< 気圧 [hPa]
   pCalc.dweath[2] = weath[2];    //!< 水蒸気圧 [hPa]
-
-//  pCalc.dweath[0] -= ABS_ZERO;   //!< 気温[℃]
   return;
 }
 

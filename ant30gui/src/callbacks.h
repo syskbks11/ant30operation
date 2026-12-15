@@ -19,6 +19,7 @@ void on_btnChopperClose_clicked (GtkButton * button, gpointer user_data);
 
 void on_btnChopperOrigin_clicked (GtkButton * button, gpointer user_data);
 void on_btnLoadTemperature_clicked (GtkButton * button, gpointer user_data);
+void on_btnWeather_clicked (GtkButton * button, gpointer user_data);
 
 void on_btn2ndIFGHz_clicked (GtkButton * button, gpointer user_data);
 

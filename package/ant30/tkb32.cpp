@@ -12,11 +12,14 @@
 #include <sys/wait.h>
 #include <signal.h>
 #include <unistd.h>
+#include <stddef.h>
+#include <vector>
 
 #include "configuration.h"
 #include "compileDate.h"
 #include "tkb32Func.h"
 #include "tkb32Parser.h"
+#include "tkb32Protocol.h"
 
 static char logPath[] = "../log";
 
@@ -48,11 +51,8 @@ static void _tkb32NetInit();
 //int MAIN__(int argc, char* argv[]){
 int main(int argc, char* argv[]){
   int ret;
-  int reqSize;
   int ansSize;
   long size;
-  long sizeCnt;
-  unsigned char* req = NULL;
   unsigned char* ans = NULL;
   char tmp[128];
   /* 081125 out
@@ -112,6 +112,7 @@ int main(int argc, char* argv[]){
   uM1("This program is Compiled at %s", COMPILE_DATE);
   confInit();
   confAddFile("../etc/ant30.conf");
+  loadEnvironmentDefaults("../etc/ant30_phaseC0.conf");
   //  confAddFile("../etc/tkb32.conf");
   confPrint();
 
@@ -131,6 +132,7 @@ int main(int argc, char* argv[]){
   if(signal(SIGTERM, _sigFunc) == SIG_ERR){
     uM("signal(); SIGTERM error!!");  
   }
+  signal(SIGPIPE, SIG_IGN);
   if(atexit(_atexitFunc)){
     uM("atexit(); error!!");
     return -1;
@@ -155,54 +157,36 @@ int main(int argc, char* argv[]){
 
     //phase A1: work with requests from tkb32 cliant.
     while(act){
-      //printf("debug start netsvRead()...\n");
-      ret = netsvRead(p.net, (unsigned char*)&size, sizeof(size));//081125 in
-      //      ret = netsvRead(p.net, (unsigned char*)&size, 4);//081125 out
-      if(ret < 0){
-        uM1("MAIN__(); netsvRead(); ret %d", ret);
+      auto* header = reinterpret_cast<unsigned char*>(&size);
+      ret = netsvRead(p.net, header, sizeof(size));
+      if(ret == 0){
+        continue;
+      }
+      int received = 0;
+      while(ret > 0 && (received += ret) < static_cast<int>(sizeof(size))){
+        ret = netsvRead(p.net, header + received, sizeof(size) - received);
+      }
+      const long maxRequestSize = 1024 * 1024;
+      if(ret <= 0 || size < static_cast<long>(offsetof(tReq, data)) || size > maxRequestSize){
         break;
       }
-      else if(ret != sizeof(size)){//081125 in
-        //      else if(ret != 4){//081125 out
-        //! タイムアウトか転送データ不足
-        continue;
+      std::vector<unsigned char> request(size);
+      memcpy(request.data(), header, sizeof(size));
+      while(received < size){
+        ret = netsvRead(p.net, request.data() + received, size - received);
+        if(ret <= 0) break;
+        received += ret;
       }
-      reqSize = size;
-      sizeCnt = sizeof(size);//081125 in
-      //      sizeCnt = 4;//081125 out
-      //uM1("debug MAIN__(); reqSize = %d", reqSize);
-      req = new unsigned char[reqSize];
-      memcpy(req, &size, sizeof(size));//081125 in
-      //      memcpy(req, &size, 4);//081125 out
-      for(int i=0; sizeCnt < reqSize && i<50; i++){
-        ret = netsvRead(p.net, req + sizeCnt, reqSize - sizeCnt);
-        //uM1("debug MAIN_(); ret=%d", ret);
-        if(ret < 0){
-          uM1("MAIN__(); netsvRead(); ret %d", ret);
-          break;
-        }
-        sizeCnt += ret;
-        tmSleepMSec(100);
+      if(received != size){
+        break;
       }
-      if(sizeCnt != reqSize){
-        uM2("MAIN__(); netsvRead(); sizeCnt=%d reqSize=%d", ret, reqSize);
-        continue;
-      }
-      ret = setReqData(req, reqSize);
-      ret = getAnsData(&ans, &ansSize);
+      setReqData(request.data(), size);
+      getAnsData(&ans, &ansSize);
       ret = netsvWrite(p.net, ans, ansSize);
-      if(ret < 0){
-        uM1("MAIN__(); netsvWrite(); ret %d", ret);
-        break;
-      }
-      else if(ret == 0){
-        break;
-      }
       if(ret != ansSize){
         uM2("MAIN__(); netsvWrite(); ret=%d ansSize=%d", ret, ansSize);
+        break;
       }
-      delete[] req;
-      req = NULL;
     }
     //phase A2: terminate ant30
     netsvDisconnect(p.net);

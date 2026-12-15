@@ -486,10 +486,8 @@ int ifUpdate(){
 	ret = calc2IfCal();
 	//30-cm telescope
 //	p.req1.lo1freq      = (calc2GetXoutDflkfq() / 1.0e9 - p.FifL)/108.0; //!< [GHz]  //20240810 コメントアウト
-        double Lo1 = 0.0;  
-        if(confSetKey("Lo1"))
-               Lo1 = atof(confGetVal()); //!< 1st Localの周波数 [GHz]
-        p.req1.lo1freq      = (calc2GetXoutDflkfq() / 1.0e9) / 108.0;  //20250204 [GHz]
+        const char* manual = confGetStr("ManualLo1FrequencyGHz");
+        p.req1.lo1freq = manual ? atof(manual) : calc2GetXoutDflkfq() / 108.0e9;
         
         // 実機を使用する場合だけSGへ接続する。IfUse01=0 (未使用) と
         // IfUse01=2 (ロジックのみ) ではオフライン運転を継続する。

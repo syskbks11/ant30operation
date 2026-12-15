@@ -22,6 +22,11 @@ typedef struct sParamTkb32clPort{
 }tParamTkb32clPort;
 
 static tParamTkb32clPort p;
+static double readTimeout = -1.0;
+
+void tkb32clPortSetTimeout(double seconds){
+  readTimeout = seconds;
+}
 
 static void _netInit();
 /* 090616 out
@@ -55,7 +60,7 @@ int tkb32clPortReq(tReq* req){
   //!Request
   req->reqVer = TKB32_REQ_VER;
   ret = netclWrite(p.net, (const unsigned char*)req, req->size);
-  if(ret <= 0){
+  if(ret != req->size){
     uM1("tkb32clPortReq(); netclWrite(); error %d", ret);
     return -101;
   }
@@ -70,17 +75,25 @@ int tkb32clPortGetAns(tAns** ans){
   unsigned char* buf;
 
   //!Get Answer
-  ret = netclRead(p.net, (unsigned char*)&ansSize, sizeof(long));
-  if(ret != sizeof(ansSize) || ansSize < (long)offsetof(tAns, data) + 1){
+  size = 0;
+  while(size < sizeof(ansSize)){
+    netclSetTimeOut(p.net, readTimeout);
+    ret = netclRead(p.net, (unsigned char*)&ansSize + size, sizeof(ansSize) - size);
+    if(ret <= 0){
+      return -101;
+    }
+    size += ret;
+  }
+  if(ansSize < (long)offsetof(tAns, data) + 1 || ansSize > 1024 * 1024){
     return -1;
   }
-  size = sizeof(long);
   buf = new unsigned char[ansSize];
   memset(buf, 0, ansSize);
   *((long*)buf) = ansSize;
   for(int i=0; size < ansSize && i < 10; i++){
+    netclSetTimeOut(p.net, readTimeout);
     ret = netclRead(p.net, buf + size, ansSize - size);
-    if(ret < 0){
+    if(ret <= 0){
       uM1("tkb32clPortGetAns(); netclRead(); error %d", ret);
       delete[] buf;
       return -101;
@@ -111,16 +124,15 @@ int tkb32clPortGetAns(tAns** ans){
 }
 
 void _netInit(){
-/*
-void setParam(){
-*/
-	char ip[256];
-	int port;
-  if(confSetKey("tkb32ip"))
-    strcpy(ip, confGetVal());
-  if(confSetKey("tkb32port"))
-    port = atoi(confGetVal());
-
-	p.net = netclInit(ip, port);
-  return;
+  const char* ip = confGetStr("tkb32ip");
+  const char* portText = confGetStr("tkb32port");
+  if(!ip || !*ip || !portText){
+    return;
+  }
+  char* end;
+  const long port = strtol(portText, &end, 10);
+  if(*end || port <= 0 || port > 65535){
+    return;
+  }
+  p.net = netclInit(ip, port);
 }

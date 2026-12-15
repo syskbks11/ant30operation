@@ -146,8 +146,41 @@ int idle_func_winTkb32clGUI(void* _p){
   gtk_text_buffer_set_text (gtk_text_view_get_buffer (GTK_TEXT_VIEW (p->txtJST)), _(tmp), -1);
 
   /* Weather */
-  sprintf(tmp, "%s\n%.2lf\n%.2lf\n%.2lf\n%.2lf\n%.2lf\n%.2lf",
-    errnoStr(s->weathState), s->weathData[0] - ABS_ZERO, s->weathData[1], s->weathData[2], s->weathData[3], s->weathData[4], s->weathData[5]);
+  const WeatherSettingsStatus* weather = tkb32clFuncGetWeatherSettings();
+  const WeatherOverridesStatus* weatherOverrides = tkb32clFuncGetWeatherOverrides();
+  const gchar* source = _("Unavailable");
+  if(!weather){
+    source = errnoStr(s->weathState);
+  }
+  else if(weather->source == WEATHER_SOURCE_MEASURED){
+    source = _("Measured");
+  }
+  else if(weather->source == WEATHER_SOURCE_DEFAULT){
+    source = _("Default");
+  }
+  else if(weather->source == WEATHER_SOURCE_HELD){
+    source = _("Held");
+  }
+  else if(weather->source == WEATHER_SOURCE_MANUAL){
+    source = _("Manual");
+  }
+  else if(weather->source == WEATHER_SOURCE_MIXED){
+    source = _("Mixed");
+  }
+  g_strlcpy(tmp, source, sizeof(tmp));
+  for(int i = 0; i < WEATHER_FIELD_COUNT; ++i){
+    const int fieldSource = weatherOverrides ? weatherOverrides->source[i] :
+                            weather ? weather->source : WEATHER_SOURCE_MEASURED;
+    if(fieldSource == WEATHER_SOURCE_NONE){
+      g_strlcat(tmp, "\n—", sizeof(tmp));
+    }
+    else{
+      const double offset = i == WEATHER_AIR_TEMPERATURE ? ABS_ZERO : 0.0;
+      gchar reading[48];
+      g_snprintf(reading, sizeof(reading), "\n%.2f", s->weathData[i] - offset);
+      g_strlcat(tmp, reading, sizeof(tmp));
+    }
+  }
   gtk_text_buffer_set_text (gtk_text_view_get_buffer (GTK_TEXT_VIEW (p->txtWeather)), _(tmp), -1);
   
   /* ACU */
@@ -177,9 +210,17 @@ int idle_func_winTkb32clGUI(void* _p){
   else{
     g_snprintf(tmp2, sizeof(tmp2), "%.2f (%.2f)", loadK - ABS_ZERO, loadK);
   }
-  g_snprintf(tmp, sizeof(tmp), "%s\n%s\n%s\n%.2f (%.2f)\n%s",
+  gchar boxTemperature[48];
+  if(s->chopTemp1 > 0.0){
+    g_snprintf(boxTemperature, sizeof(boxTemperature), "%.2f (%.2f)",
+               s->chopTemp1 - ABS_ZERO, s->chopTemp1);
+  }
+  else{
+    g_strlcpy(boxTemperature, _("Unavailable"), sizeof(boxTemperature));
+  }
+  g_snprintf(tmp, sizeof(tmp), "%s\n%s\n%s\n%s\n%s",
     errnoStr(s->chopState), errnoChopChopStr(s->chopStat), errnoChopMoterStr(s->chopMoter),
-    s->chopTemp1 - ABS_ZERO, s->chopTemp1, tmp2);
+    boxTemperature, tmp2);
   gtk_text_buffer_set_text (gtk_text_view_get_buffer (GTK_TEXT_VIEW (p->txtChop)), _(tmp), -1);
 
   /* Frontend */

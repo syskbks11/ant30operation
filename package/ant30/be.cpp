@@ -452,6 +452,7 @@ int beReqStart(int OnOffRoad, int returnFlag, unsigned long startTime,
     }
     //uM1("debug beReqState(); netclRead(); getSize=%d", getSize);
     if(err == 2){
+      e = BE_NET_ERR;
       continue;
     }
     else if(err == 1){
@@ -555,7 +556,7 @@ int beReqStop(){
   ¥retval 0 成功
   ¥retval 0以外 エラーコード
 */
-int beReqState(){
+static int requestState(bool force){
   int ret;
   tReqBeTmp r;
   int e = 0;
@@ -565,7 +566,7 @@ int beReqState(){
     return BE_NOT_INIT_ERR;
   }
 
-  if(tmGetLag(p.vtm) < p.BeInterval)
+  if(!force && tmGetLag(p.vtm) < p.BeInterval)
     return 0;
   tmReset(p.vtm);
 
@@ -630,6 +631,32 @@ int beReqState(){
     }
   }
   return e;
+}
+
+int beReqState(){
+  return requestState(false);
+}
+
+int beCheckIntegration(int* pending){
+  *pending = 0;
+  const int result = requestState(true);
+  if(result){
+    return result;
+  }
+  for(int i = 0; i < p.BeNum; ++i){
+    if(p.BeUse[i] != 1){
+      continue;
+    }
+    const auto& answer = p.ans[i];
+    if(answer.endExeFlag == 3 || answer.endExeFlag == 4){
+      *pending = 1;
+    }
+    else if(answer.endExeFlag != 1 || answer.acqErr != 1){
+      uM3("Backend %d integration failed: status=%d error=%d", i + 1, answer.endExeFlag, answer.acqErr);
+      return BE_STATE_ERR;
+    }
+  }
+  return 0;
 }
 
 /*! ¥fn int beGetAns(int* endExeFlag, int* acqErr, double* tsys, double* totPow)

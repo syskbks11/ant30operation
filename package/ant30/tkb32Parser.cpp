@@ -52,7 +52,7 @@ static int _parseSaacqRequest(int saacqReq, tReqRemote* rem, tParamTkb32* p);
 void _obsEnd();
 
 static tParamTkb32Parser pParser;
-static unsigned char loadTemperatureResult;
+static unsigned char settingsResult;
 
 /*! ¥fn int setReqData(unsigned char* req, int reqSize)
   ¥brief 中央制御クライアント(tkb32cl,tkb32clGUI)から来たリクエストをセットして処理する。
@@ -76,7 +76,7 @@ int setReqData(unsigned char* req, int reqSize){
     return -1;
   }
   pParser.req = (tReq*)req;
-  loadTemperatureResult = 1;
+  settingsResult = 1;
 
   //! プロトコルバージョンチェック
   if(pParser.req->reqVer != TKB32_REQ_VER){
@@ -104,6 +104,17 @@ int setReqData(unsigned char* req, int reqSize){
     */
     //! Initialize
     uM("setReqData(); Request Initialize");
+    const size_t paramOffset = offsetof(tReq, data) + offsetof(tReqInit, param);
+    if((size_t)reqSize <= paramOffset){
+      (*p).reqRet = 1;
+      return -1;
+    }
+    tReqInit* ini = (tReqInit*)(&(pParser.req->data));
+    if(ini->paramSize <= 0 || (size_t)ini->paramSize > (size_t)reqSize - paramOffset){
+      uM("setReqData(); invalid initialize request size");
+      (*p).reqRet = 1;
+      return -1;
+    }
     if((*p).thrdObsRun){
       uM("Reject Alreqdy Startobs");
       (*p).reqRet = 1;
@@ -114,14 +125,6 @@ int setReqData(unsigned char* req, int reqSize){
 	uM("End current obs");
 	_obsEnd();
 	tmSleepMSec(1000); //!< 分光計のネットワークソケットの再起動が終わるまで1sec待つ。
-      }
-      tReqInit* ini = (tReqInit*)(&(pParser.req->data));
-      const size_t paramOffset = offsetof(tReq, data) + offsetof(tReqInit, param);
-      if(ini->paramSize <= 0 || paramOffset > (size_t)reqSize
-         || (size_t)ini->paramSize > (size_t)reqSize - paramOffset){
-	uM("setReqData(); invalid initialize request size");
-	(*p).reqRet = 1;
-	return -1;
       }
       (&ini->param)[(ini->paramSize)-1] = '\0';
       //uM2("setReqData(); reqSize=%d paramSize=%d", reqSize, ini->paramSize);
@@ -151,6 +154,10 @@ int setReqData(unsigned char* req, int reqSize){
       else if((*p).req->reqFlg == 2){
     */
     //! RemoteControle
+    if((size_t)reqSize < offsetof(tReq, data) + sizeof(tReqRemote)){
+      (*p).reqRet = 1;
+      return -1;
+    }
     (*p).reqRet = 0;
     uM("setReqData(); Request remote control");
     tReqRemote* rem = (tReqRemote*)&pParser.req->data;
@@ -412,37 +419,9 @@ int setReqData(unsigned char* req, int reqSize){
     break;
     }
   case 3:
-    {
-    /*
-      }
-      else if((*p).req->reqFlg == 3){
-    */
-    //! Strat Obs
-    (*p).reqRet = 1;
-    uM("setReqData(); Start observation");
-    if((*p).isInitialized == 0){
-      uM("Reject Not initialized");
-    }
-    else if((*p).thrdObsRun){
-      uM("Reject Alreqdy Startobs");
-    }
-    else{
-      //phase C1: an observation
-      ret = obsStart();
-      if(ret){
-	uM1("setReqData(); obsStart(); ret = %d", ret);
-	obsStop();
-	return ret;
-      }
-      int state = pthread_create(&(*p).thrdObsId, NULL, obsAuto, NULL);
-      if(state != 0){
-	uM1("setReqData(); pthred_create(obsAuto); state=%d error", state);
-	return -2;
-      }
-      (*p).reqRet = 0;
-    }
+  case TKB32_REQ_START_FINITE_OBSERVATION:
+    (*p).reqRet = obsLaunch(pParser.req->reqFlg == TKB32_REQ_START_FINITE_OBSERVATION);
     break;
-    }
   case 4:
     {
     /*
@@ -478,9 +457,7 @@ int setReqData(unsigned char* req, int reqSize){
     }
     else{
       //phase C2: terminate an observation
-      if((*p).thrdObsRun){
-	(*p).reqRet = obsStop();
-      }
+      obsStop();
       _obsEnd();
       (*p).reqRet = 0;
     }
@@ -503,9 +480,46 @@ int setReqData(unsigned char* req, int reqSize){
       if((size_t)reqSize == payloadOffset + sizeof(request)){
         memcpy(&request, req + payloadOffset, sizeof(request));
         if(loadTemperatureConfigure(request)){
-          loadTemperatureResult = 0;
+          settingsResult = 0;
           uM2("Load temperature configuration: mode=%d manualK=%lf",
               request.mode, request.manualK);
+        }
+      }
+      break;
+    }
+  case TKB32_REQ_SET_LOAD_TEMPERATURES:
+    {
+      const size_t payloadOffset = offsetof(tReq, data);
+      LoadTemperaturesRequest request;
+      if((size_t)reqSize == payloadOffset + sizeof(request)){
+        memcpy(&request, req + payloadOffset, sizeof(request));
+        if(loadTemperatureConfigure(request)){
+          settingsResult = 0;
+        }
+      }
+      break;
+    }
+  case TKB32_REQ_SET_LOAD_WEATHER_TRACKING:
+    {
+      const size_t payloadOffset = offsetof(tReq, data);
+      LoadWeatherTrackingRequest request;
+      if((size_t)reqSize == payloadOffset + sizeof(request)){
+        memcpy(&request, req + payloadOffset, sizeof(request));
+        if(loadTemperatureConfigure(request)){
+          settingsResult = 0;
+        }
+      }
+      break;
+    }
+  case TKB32_REQ_SET_WEATHER:
+    {
+      const size_t payloadOffset = offsetof(tReq, data);
+      WeatherSettingsRequest request;
+      if((size_t)reqSize == payloadOffset + sizeof(request)){
+        memcpy(&request, req + payloadOffset, sizeof(request));
+        if(weathConfigure(request)){
+          settingsResult = 0;
+          uM1("Weather configuration: mode=%d", request.mode);
         }
       }
       break;
@@ -552,8 +566,12 @@ int getAnsData(unsigned char** ans, int *ansSize){
     (*p).stat.UT = t;
     (*p).stat.LST = calcGetLST();
     //trkGetLST(&(*p).stat.LST);//081113 out
-    weathGetWeath(&(*p).stat.weathData[0]);
-    weathGetWind(&(*p).stat.weathData[3]);
+    LoadTemperatureSnapshot load;
+    const WeatherSnapshot weather = weathGetSettings(&load);
+    const WeatherValues effectiveWeather = weathGetEffective(weather);
+    static_assert(sizeof((*p).stat.weathData) == sizeof(effectiveWeather.values),
+                  "Weather status payload must have six values");
+    memcpy((*p).stat.weathData, effectiveWeather.values, sizeof(effectiveWeather.values));
     (*p).stat.trkScanCnt = (*p).cntOn;
     trkGetXY(&(*p).stat.trkXYCoord, (*p).stat.trkXY);
     calcGetScanOff(&(*p).stat.trkSofCoord, (*p).stat.trkSof);
@@ -572,8 +590,9 @@ int getAnsData(unsigned char** ans, int *ansSize){
     //chopRepeat();
     (*p).stat.chopStat = chopGetState();
     (*p).stat.chopMoter = chopGetMoter();
-    (*p).stat.chopTemp1 = chopGetTemp1();
-    (*p).stat.chopTemp2 = chopGetTemp2();
+    const LoadTemperaturesStatus& temperatures = load.temperatures;
+    (*p).stat.chopTemp1 = temperatures.effective.kelvin[LOAD_TEMPERATURE_BOX];
+    (*p).stat.chopTemp2 = temperatures.effective.kelvin[LOAD_TEMPERATURE_LOAD];
     (*p).stat.feK = feGetTemperatureK();
     (*p).stat.fePa = feGetPressurePa();
 
@@ -611,31 +630,74 @@ int getAnsData(unsigned char** ans, int *ansSize){
     uM("getAnsData(); get data");
     uM1("getAnsData(); pParser.req->reqFlg=%d", pParser.req->reqFlg)
     // uM1("20231030; ansflg = %d", pParser.ans->ansFlg);
-    const bool includeLoadTemperature =
-        pParser.req->size == offsetof(tReq, data) + 1 &&
-        pParser.req->data == TKB32_STATUS_LOAD_TEMPERATURE;
-    size = headSize + sizeof((*p).stat);
-    if(includeLoadTemperature){
-      size += sizeof(LoadTemperatureStatus);
-    }
+    const int statusFlags = pParser.req->size == offsetof(tReq, data) + 1 ? pParser.req->data : 0;
+    const bool includeLoadTemperature = statusFlags & TKB32_STATUS_LOAD_TEMPERATURE;
+    const bool includeWeather = statusFlags & TKB32_STATUS_WEATHER;
+    const size_t weatherOffset = headSize + sizeof((*p).stat) +
+                                 (includeLoadTemperature ? sizeof(LoadTemperatureStatus) : 0);
+    const bool includeDefaults = statusFlags & TKB32_STATUS_ENVIRONMENT_DEFAULTS;
+    const size_t defaultsOffset = weatherOffset + (includeWeather ? sizeof(weather.status) : 0);
+    const bool includeWeatherOverrides = includeWeather && (statusFlags & TKB32_STATUS_INDEPENDENT_WEATHER);
+    const size_t overridesOffset = defaultsOffset +
+                                   (includeDefaults ? sizeof(temperatures) + sizeof(weather.defaults) : 0);
+    const size_t observationOffset = overridesOffset + (includeWeatherOverrides ? sizeof(weather.overrides) : 0);
+    const bool includeObservation = statusFlags & TKB32_STATUS_OBSERVATION;
+    const size_t trackingOffset = observationOffset + (includeObservation ? sizeof(ObservationStatus) : 0);
+    const bool includeTracking = statusFlags & TKB32_STATUS_LOAD_WEATHER_TRACKING;
+    size = trackingOffset + (includeTracking ? sizeof(load.tracking) : 0);
     pParser.ans = (tAns*)new unsigned char[size];
     pParser.ans->size = size;
     pParser.ans->ansFlg = 0;
     memcpy(&(pParser.ans->data), &(*p).stat, sizeof((*p).stat));
     if(includeLoadTemperature){
-      const LoadTemperatureStatus temperature = loadTemperatureGet();
+      const int load = LOAD_TEMPERATURE_LOAD;
+      const LoadTemperatureStatus temperature = {
+        temperatures.manual.kelvin[load], temperatures.measured.kelvin[load],
+        temperatures.effective.kelvin[load],
+        (temperatures.manualMask & (1 << load)) ? LOAD_TEMPERATURE_MANUAL : LOAD_TEMPERATURE_AUTO,
+        temperatures.source[load]
+      };
       memcpy((unsigned char*)pParser.ans + headSize + sizeof((*p).stat),
              &temperature, sizeof(temperature));
     }
+    if(includeWeather){
+      memcpy((unsigned char*)pParser.ans + weatherOffset, &weather.status, sizeof(weather.status));
+    }
+    if(includeDefaults){
+      LoadTemperaturesStatus extended = temperatures;
+      if(statusFlags & TKB32_STATUS_INDEPENDENT_TEMPERATURES){
+        extended.mode = LOAD_TEMPERATURE_INDEPENDENT;
+      }
+      else{
+        extended.manualMask = 0;
+      }
+      memcpy((unsigned char*)pParser.ans + defaultsOffset, &extended, sizeof(extended));
+      memcpy((unsigned char*)pParser.ans + defaultsOffset + sizeof(temperatures),
+             &weather.defaults, sizeof(weather.defaults));
+    }
+    if(includeWeatherOverrides){
+      memcpy((unsigned char*)pParser.ans + overridesOffset, &weather.overrides, sizeof(weather.overrides));
+    }
+    if(includeObservation){
+      const ObservationStatus observation = obsGetStatus();
+      memcpy((unsigned char*)pParser.ans + observationOffset, &observation, sizeof(observation));
+    }
+    if(includeTracking){
+      memcpy((unsigned char*)pParser.ans + trackingOffset, &load.tracking, sizeof(load.tracking));
+    }
   }
-  else if(pParser.req->reqFlg == TKB32_REQ_SET_LOAD_TEMPERATURE){
+  else if(pParser.req->reqFlg == TKB32_REQ_SET_LOAD_TEMPERATURE ||
+          pParser.req->reqFlg == TKB32_REQ_SET_WEATHER ||
+          pParser.req->reqFlg == TKB32_REQ_SET_LOAD_TEMPERATURES ||
+          pParser.req->reqFlg == TKB32_REQ_SET_LOAD_WEATHER_TRACKING){
     size = headSize + 1;
     pParser.ans = (tAns*)new unsigned char[size];
     pParser.ans->size = size;
-    pParser.ans->ansFlg = TKB32_REQ_SET_LOAD_TEMPERATURE;
-    pParser.ans->data = loadTemperatureResult;
+    pParser.ans->ansFlg = pParser.req->reqFlg;
+    pParser.ans->data = settingsResult;
   }
-  else if(pParser.req->reqFlg > 0 && pParser.req->reqFlg < 6){//081208 in
+  else if((pParser.req->reqFlg > 0 && pParser.req->reqFlg < 6) ||
+          pParser.req->reqFlg == TKB32_REQ_START_FINITE_OBSERVATION){
     size = headSize + sizeof(pParser.ans->data);
     pParser.ans = (tAns*)new unsigned char[size];
     pParser.ans->size = size;

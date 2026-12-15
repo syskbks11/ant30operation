@@ -13,6 +13,7 @@
 extern "C"{
 #endif
 
+  void loadEnvironmentDefaults(const char* fileName);
   int init();
   int end();
 //  int setReqData(unsigned char* req, int reqSize);

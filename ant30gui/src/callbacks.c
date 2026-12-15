@@ -294,95 +294,354 @@ on_btnChopperOrigin_clicked (GtkButton * button, gpointer user_data)
 }
 
 
-static void load_temperature_manual_toggled(GtkToggleButton* toggle, gpointer entry)
+static const double CELSIUS_OFFSET = 273.15;
+
+static void manual_input_toggled(GtkToggleButton* toggle, gpointer input)
 {
-  gtk_widget_set_sensitive(GTK_WIDGET(entry), gtk_toggle_button_get_active(toggle));
+  gtk_widget_set_sensitive(GTK_WIDGET(input), gtk_toggle_button_get_active(toggle));
+}
+
+static gboolean read_number(GtkWidget* entry, double* value)
+{
+  const gchar* text = gtk_entry_get_text(GTK_ENTRY(entry));
+  gchar* end;
+  *value = g_ascii_strtod(text, &end);
+  if(end == text || !isfinite(*value)){
+    return FALSE;
+  }
+  while(g_ascii_isspace(*end)){
+    ++end;
+  }
+  return *end == '\0';
+}
+
+static void set_entry_number(GtkWidget* entry, double value)
+{
+  gchar text[G_ASCII_DTOSTR_BUF_SIZE];
+  gtk_entry_set_text(GTK_ENTRY(entry), g_ascii_formatd(text, sizeof(text), "%.12g", value));
+}
+
+static const gchar* load_temperature_source(int source)
+{
+  switch(source){
+    case LOAD_TEMPERATURE_SOURCE_MANUAL: return _("Manual");
+    case LOAD_TEMPERATURE_SOURCE_MEASURED: return _("Measured");
+    case LOAD_TEMPERATURE_SOURCE_DEFAULT: return _("Default");
+    case LOAD_TEMPERATURE_SOURCE_WEATHER: return _("Weather + offset");
+    case LOAD_TEMPERATURE_SOURCE_WEATHER_HELD: return _("Held");
+    default: return _("Unavailable");
+  }
+}
+
+static void settings_value_label(GtkWidget* table, int column, int row, gboolean available, double value)
+{
+  gchar text[48] = "—";
+  if(available){
+    g_snprintf(text, sizeof(text), "%.2f", value);
+  }
+  gtk_table_attach_defaults(GTK_TABLE(table), gtk_label_new(text), column, column + 1, row, row + 1);
+}
+
+static void disable_other_temperature_mode(GtkToggleButton* toggle, gpointer other)
+{
+  if(gtk_toggle_button_get_active(toggle)){
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(other), FALSE);
+  }
 }
 
 void
 on_btnLoadTemperature_clicked(GtkButton* button, gpointer user_data)
 {
   tParamGUI* p = (tParamGUI*)user_data;
-  const LoadTemperatureStatus* status;
-  GtkWidget* dialog;
-  GtkWidget* content;
-  GtkWidget* manual;
-  GtkWidget* entry;
-  GtkWidget* message;
-  gchar measured[32] = "Unavailable";
-  gchar effective[48] = "Unavailable";
-  gchar current[160];
-  gchar value[G_ASCII_DTOSTR_BUF_SIZE];
+  static const gchar* const names[LOAD_TEMPERATURE_COUNT] = {
+    "Load temperature [°C]", "Box temperature [°C]"
+  };
 
   if(tkb32clFuncReqStatus()){
     dialog_ok(_("Could not read the load temperature settings from ant30."));
     return;
   }
-  status = tkb32clFuncGetLoadTemperature();
-  if(!status){
-    dialog_ok(_("The connected ant30 does not support load temperature settings."));
+  const LoadTemperaturesStatus* remote = tkb32clFuncGetLoadTemperatures();
+  if(!remote || remote->mode != LOAD_TEMPERATURE_INDEPENDENT){
+    dialog_ok(_("Update ant30 to set the load and box temperatures independently."));
     return;
   }
+  const LoadTemperaturesStatus status = *remote;
+  const LoadWeatherTracking* tracking = tkb32clFuncGetLoadWeatherTracking();
+  const gboolean supports_tracking = tracking != NULL;
+  const LoadWeatherTracking initial_tracking = tracking ? *tracking : (LoadWeatherTracking){0};
+  const double weather_kelvin = tkb32clFuncGetAnsData()->weathData[WEATHER_AIR_TEMPERATURE];
+  const WeatherOverridesStatus* weather = tkb32clFuncGetWeatherOverrides();
+  const int air_source = weather ? weather->source[WEATHER_AIR_TEMPERATURE] : WEATHER_SOURCE_NONE;
+  const gboolean has_weather = weather_kelvin > 0.0 && isfinite(weather_kelvin) &&
+    (air_source == WEATHER_SOURCE_MEASURED || air_source == WEATHER_SOURCE_MANUAL);
 
-  if(status->measuredK > 0.0){
-    g_snprintf(measured, sizeof(measured), "%.2f K", status->measuredK);
-  }
-  if(status->source != LOAD_TEMPERATURE_SOURCE_NONE){
-    g_snprintf(effective, sizeof(effective), "%.2f K (%s)", status->effectiveK,
-               status->source == LOAD_TEMPERATURE_SOURCE_MEASURED ? _("measured") : _("manual"));
-  }
-  g_snprintf(current, sizeof(current), _("In use: %s\nMeasured: %s"), effective, measured);
-
-  dialog = gtk_dialog_new_with_buttons(_("Load temperature"), GTK_WINDOW(p->winTkb32clGUI),
-                                       GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
-                                       GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
-                                       _("Submit"), GTK_RESPONSE_ACCEPT, NULL);
+  GtkWidget* dialog = gtk_dialog_new_with_buttons(_("Load temperatures"), GTK_WINDOW(p->winTkb32clGUI),
+                                                   GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+                                                   GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
+                                                   _("Submit"), GTK_RESPONSE_ACCEPT, NULL);
   gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_ACCEPT);
-  content = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
+  GtkWidget* content = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
   gtk_container_set_border_width(GTK_CONTAINER(content), 10);
   gtk_box_set_spacing(GTK_BOX(content), 6);
-  gtk_box_pack_start(GTK_BOX(content), gtk_label_new(current), FALSE, FALSE, 0);
 
-  manual = gtk_check_button_new_with_label(_("Manual (override measurement)"));
-  gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(manual),
-                               status->mode == LOAD_TEMPERATURE_MANUAL);
-  gtk_box_pack_start(GTK_BOX(content), manual, FALSE, FALSE, 0);
+  GtkWidget* fields = gtk_table_new(LOAD_TEMPERATURE_COUNT + 1, 6, FALSE);
+  GtkWidget* entries[LOAD_TEMPERATURE_COUNT];
+  GtkWidget* manual[LOAD_TEMPERATURE_COUNT];
+  gtk_table_set_col_spacings(GTK_TABLE(fields), 8);
+  gtk_table_set_row_spacings(GTK_TABLE(fields), 4);
+  gtk_box_pack_start(GTK_BOX(content), fields, FALSE, FALSE, 0);
+  gtk_table_attach_defaults(GTK_TABLE(fields), gtk_label_new(_("In use")), 1, 2, 0, 1);
+  gtk_table_attach_defaults(GTK_TABLE(fields), gtk_label_new(_("Default")), 2, 3, 0, 1);
+  gtk_table_attach_defaults(GTK_TABLE(fields), gtk_label_new(_("Measured")), 3, 4, 0, 1);
+  gtk_table_attach_defaults(GTK_TABLE(fields), gtk_label_new(_("Manual override")), 4, 5, 0, 1);
+  gtk_table_attach_defaults(GTK_TABLE(fields), gtk_label_new(_("Manual value")), 5, 6, 0, 1);
 
-  gtk_box_pack_start(GTK_BOX(content), gtk_label_new(_("Manual temperature [K]")), FALSE, FALSE, 0);
-  entry = gtk_entry_new();
-  if(status->manualK > 0.0){
-    gtk_entry_set_text(GTK_ENTRY(entry), g_ascii_dtostr(value, sizeof(value), status->manualK));
+  for(int i = 0; i < LOAD_TEMPERATURE_COUNT; ++i){
+    const int row = i + 1;
+    GtkWidget* label = gtk_label_new(_(names[i]));
+    gtk_misc_set_alignment(GTK_MISC(label), 0, 0.5);
+    gtk_table_attach_defaults(GTK_TABLE(fields), label, 0, 1, row, row + 1);
+
+    gchar active[96];
+    const gchar* source = load_temperature_source(status.source[i]);
+    if(status.effective.kelvin[i] > 0.0){
+      g_snprintf(active, sizeof(active), "%.2f (%s)", status.effective.kelvin[i] - CELSIUS_OFFSET, source);
+    }
+    else{
+      g_strlcpy(active, source, sizeof(active));
+    }
+    gtk_table_attach_defaults(GTK_TABLE(fields), gtk_label_new(active), 1, 2, row, row + 1);
+    settings_value_label(fields, 2, row, status.defaults.kelvin[i] > 0.0,
+                         status.defaults.kelvin[i] - CELSIUS_OFFSET);
+    settings_value_label(fields, 3, row, status.measured.kelvin[i] > 0.0,
+                         status.measured.kelvin[i] - CELSIUS_OFFSET);
+
+    entries[i] = gtk_entry_new();
+    gtk_entry_set_width_chars(GTK_ENTRY(entries[i]), 12);
+    gtk_entry_set_activates_default(GTK_ENTRY(entries[i]), TRUE);
+    const double initial = status.manual.kelvin[i] > 0.0 ? status.manual.kelvin[i] :
+                           status.defaults.kelvin[i] > 0.0 ? status.defaults.kelvin[i] :
+                           status.measured.kelvin[i];
+    if(initial > 0.0){
+      set_entry_number(entries[i], initial - CELSIUS_OFFSET);
+    }
+    manual[i] = gtk_check_button_new();
+    gtk_widget_set_tooltip_text(manual[i], _(names[i]));
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(manual[i]), (status.manualMask & (1 << i)) != 0);
+    gtk_table_attach(GTK_TABLE(fields), manual[i], 4, 5, row, row + 1, 0, 0, 0, 0);
+    gtk_table_attach_defaults(GTK_TABLE(fields), entries[i], 5, 6, row, row + 1);
+    g_signal_connect(manual[i], "toggled", G_CALLBACK(manual_input_toggled), entries[i]);
+    manual_input_toggled(GTK_TOGGLE_BUTTON(manual[i]), entries[i]);
   }
-  gtk_entry_set_activates_default(GTK_ENTRY(entry), TRUE);
-  gtk_box_pack_start(GTK_BOX(content), entry, FALSE, FALSE, 0);
-  g_signal_connect(manual, "toggled", G_CALLBACK(load_temperature_manual_toggled), entry);
-  load_temperature_manual_toggled(GTK_TOGGLE_BUTTON(manual), entry);
 
-  message = gtk_label_new("");
+  GtkWidget* weather_row = gtk_hbox_new(FALSE, 8);
+  gtk_box_pack_start(GTK_BOX(content), weather_row, FALSE, FALSE, 0);
+
+  GtkWidget* follow_weather = gtk_check_button_new_with_label(_("Track weather for load"));
+  gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(follow_weather), initial_tracking.enabled);
+  gtk_widget_set_sensitive(follow_weather, supports_tracking);
+  if(!supports_tracking){
+    gtk_widget_set_tooltip_text(follow_weather, _("Update ant30 to enable weather tracking."));
+  }
+  gtk_box_pack_start(GTK_BOX(weather_row), follow_weather, FALSE, FALSE, 0);
+
+  gchar weather_text[96];
+  if(has_weather){
+    g_snprintf(weather_text, sizeof(weather_text), _("Weather temperature %.2f °C"),
+               weather_kelvin - CELSIUS_OFFSET);
+  }
+  else{
+    g_strlcpy(weather_text, _("Weather temperature unavailable"), sizeof(weather_text));
+  }
+  gtk_box_pack_start(GTK_BOX(weather_row), gtk_label_new(weather_text), FALSE, FALSE, 0);
+  gtk_box_pack_start(GTK_BOX(weather_row), gtk_label_new(_("Offset [°C]")), FALSE, FALSE, 0);
+  GtkWidget* weather_offset = gtk_entry_new();
+  gtk_entry_set_width_chars(GTK_ENTRY(weather_offset), 8);
+  gtk_entry_set_activates_default(GTK_ENTRY(weather_offset), TRUE);
+  set_entry_number(weather_offset, initial_tracking.offsetC);
+  gtk_box_pack_start(GTK_BOX(weather_row), weather_offset, FALSE, FALSE, 0);
+  g_signal_connect(follow_weather, "toggled", G_CALLBACK(manual_input_toggled), weather_offset);
+  g_signal_connect(follow_weather, "toggled", G_CALLBACK(disable_other_temperature_mode),
+                   manual[LOAD_TEMPERATURE_LOAD]);
+  g_signal_connect(manual[LOAD_TEMPERATURE_LOAD], "toggled", G_CALLBACK(disable_other_temperature_mode),
+                   follow_weather);
+  manual_input_toggled(GTK_TOGGLE_BUTTON(follow_weather), weather_offset);
+
+  GtkWidget* message = gtk_label_new("");
   gtk_box_pack_start(GTK_BOX(content), message, FALSE, FALSE, 0);
   gtk_widget_show_all(dialog);
   while(gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT){
-    int mode = LOAD_TEMPERATURE_AUTO;
-    double kelvin = 0.0;
-    if(gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(manual))){
-      const gchar* text = gtk_entry_get_text(GTK_ENTRY(entry));
-      gchar* end;
-      kelvin = g_ascii_strtod(text, &end);
-      if(end == text || *end || !isfinite(kelvin) || kelvin <= 0.0){
-        gtk_label_set_text(GTK_LABEL(message), _("Enter a temperature above 0 K."));
-        gtk_widget_grab_focus(entry);
+    LoadTemperaturesRequest request = {0};
+    request.mode = LOAD_TEMPERATURE_INDEPENDENT;
+    int i;
+    for(i = 0; i < LOAD_TEMPERATURE_COUNT; ++i){
+      if(!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(manual[i]))){
         continue;
       }
-      mode = LOAD_TEMPERATURE_MANUAL;
+      double celsius;
+      if(!read_number(entries[i], &celsius) || celsius <= -CELSIUS_OFFSET){
+        gtk_label_set_text(GTK_LABEL(message), _("Enter a temperature above -273.15 °C for each checked row."));
+        gtk_widget_grab_focus(entries[i]);
+        break;
+      }
+      request.manual.kelvin[i] = celsius + CELSIUS_OFFSET;
+      request.manualMask |= 1 << i;
     }
-
-    const int result = tkb32clFuncSetLoadTemperature(mode, kelvin);
+    if(i != LOAD_TEMPERATURE_COUNT){
+      continue;
+    }
+    LoadWeatherTrackingRequest settings = {request, initial_tracking};
+    settings.tracking.enabled = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(follow_weather));
+    if(settings.tracking.enabled && !read_number(weather_offset, &settings.tracking.offsetC)){
+      gtk_label_set_text(GTK_LABEL(message), _("Enter a valid weather offset."));
+      gtk_widget_grab_focus(weather_offset);
+      continue;
+    }
+    const int result = supports_tracking ? tkb32clFuncSetLoadWeatherTracking(&settings) :
+                                         tkb32clFuncSetLoadTemperatures(&request);
     if(result == 0){
       break;
     }
-    gtk_label_set_text(GTK_LABEL(message),
-        result < 0 ? _("Could not confirm the setting with ant30.")
-                   : _("ant30 rejected the load temperature setting."));
+    gtk_label_set_text(GTK_LABEL(message), result < 0
+        ? _("Could not confirm the setting with ant30.")
+        : _("ant30 rejected the temperature settings."));
+  }
+  gtk_widget_destroy(dialog);
+}
+
+static const gchar* weather_source(int source)
+{
+  switch(source){
+    case WEATHER_SOURCE_MANUAL: return _("Manual");
+    case WEATHER_SOURCE_MEASURED: return _("Measured");
+    case WEATHER_SOURCE_DEFAULT: return _("Default");
+    case WEATHER_SOURCE_HELD: return _("Held");
+    default: return _("Unavailable");
+  }
+}
+
+void
+on_btnWeather_clicked(GtkButton* button, gpointer user_data)
+{
+  tParamGUI* p = (tParamGUI*)user_data;
+  static const gchar* const fieldNames[WEATHER_FIELD_COUNT] = {
+    "Air temperature [°C]", "Atmospheric pressure [hPa]", "Water vapor pressure [hPa]",
+    "Wind direction [deg]", "Average wind speed [m/s]", "Maximum wind speed [m/s]"
+  };
+
+  if(tkb32clFuncReqStatus()){
+    dialog_ok(_("Could not read the weather settings from ant30."));
+    return;
+  }
+  const WeatherSettingsStatus* status = tkb32clFuncGetWeatherSettings();
+  const WeatherOverridesStatus* overrides = tkb32clFuncGetWeatherOverrides();
+  if(!status || !overrides){
+    dialog_ok(_("Update ant30 to set weather fields independently."));
+    return;
+  }
+  const WeatherValues* defaults = tkb32clFuncGetWeatherDefaults();
+  const double* effective = tkb32clFuncGetAnsData()->weathData;
+  const gboolean hasMeasured = status->measured.values[WEATHER_AIR_TEMPERATURE] > 0.0;
+  const gboolean hasDefaults = defaults && defaults->values[WEATHER_AIR_TEMPERATURE] > 0.0;
+
+  GtkWidget* dialog = gtk_dialog_new_with_buttons(_("Weather"), GTK_WINDOW(p->winTkb32clGUI),
+                                                 GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+                                                 GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
+                                                 _("Submit"), GTK_RESPONSE_ACCEPT, NULL);
+  gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_ACCEPT);
+  GtkWidget* content = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
+  gtk_container_set_border_width(GTK_CONTAINER(content), 10);
+  gtk_box_set_spacing(GTK_BOX(content), 6);
+
+  GtkWidget* fields = gtk_table_new(WEATHER_FIELD_COUNT + 1, 6, FALSE);
+  GtkWidget* entries[WEATHER_FIELD_COUNT];
+  GtkWidget* manual[WEATHER_FIELD_COUNT];
+  gtk_table_set_col_spacings(GTK_TABLE(fields), 8);
+  gtk_table_set_row_spacings(GTK_TABLE(fields), 4);
+  gtk_box_pack_start(GTK_BOX(content), fields, FALSE, FALSE, 0);
+  gtk_table_attach_defaults(GTK_TABLE(fields), gtk_label_new(_("In use")), 1, 2, 0, 1);
+  gtk_table_attach_defaults(GTK_TABLE(fields), gtk_label_new(_("Default")), 2, 3, 0, 1);
+  gtk_table_attach_defaults(GTK_TABLE(fields), gtk_label_new(_("Measured")), 3, 4, 0, 1);
+  gtk_table_attach_defaults(GTK_TABLE(fields), gtk_label_new(_("Manual override")), 4, 5, 0, 1);
+  gtk_table_attach_defaults(GTK_TABLE(fields), gtk_label_new(_("Manual value")), 5, 6, 0, 1);
+
+  for(int i = 0; i < WEATHER_FIELD_COUNT; ++i){
+    const int row = i + 1;
+    const int bit = 1 << i;
+    const double offset = i == WEATHER_AIR_TEMPERATURE ? CELSIUS_OFFSET : 0.0;
+    GtkWidget* label = gtk_label_new(_(fieldNames[i]));
+    gtk_misc_set_alignment(GTK_MISC(label), 0, 0.5);
+    gtk_table_attach_defaults(GTK_TABLE(fields), label, 0, 1, row, row + 1);
+
+    gchar active[96];
+    const int source = overrides->source[i];
+    if(source == WEATHER_SOURCE_NONE){
+      g_strlcpy(active, weather_source(source), sizeof(active));
+    }
+    else{
+      g_snprintf(active, sizeof(active), "%.2f (%s)", effective[i] - offset, weather_source(source));
+    }
+    gtk_table_attach_defaults(GTK_TABLE(fields), gtk_label_new(active), 1, 2, row, row + 1);
+    settings_value_label(fields, 2, row, hasDefaults, hasDefaults ? defaults->values[i] - offset : 0.0);
+    settings_value_label(fields, 3, row, hasMeasured, status->measured.values[i] - offset);
+
+    entries[i] = gtk_entry_new();
+    gtk_entry_set_width_chars(GTK_ENTRY(entries[i]), 12);
+    gtk_entry_set_activates_default(GTK_ENTRY(entries[i]), TRUE);
+    const WeatherValues* initial = overrides->storedManualMask & bit ? &status->manual :
+                                   hasDefaults ? defaults : hasMeasured ? &status->measured : NULL;
+    if(initial){
+      set_entry_number(entries[i], initial->values[i] - offset);
+    }
+    if(i == WEATHER_WIND_DIRECTION){
+      gtk_widget_set_tooltip_text(entries[i], _("0 = calm, 360 = north"));
+    }
+
+    manual[i] = gtk_check_button_new();
+    gtk_widget_set_tooltip_text(manual[i], _(fieldNames[i]));
+    gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(manual[i]), (overrides->manualMask & bit) != 0);
+    gtk_table_attach(GTK_TABLE(fields), manual[i], 4, 5, row, row + 1, 0, 0, 0, 0);
+    gtk_table_attach_defaults(GTK_TABLE(fields), entries[i], 5, 6, row, row + 1);
+    g_signal_connect(manual[i], "toggled", G_CALLBACK(manual_input_toggled), entries[i]);
+    manual_input_toggled(GTK_TOGGLE_BUTTON(manual[i]), entries[i]);
+  }
+
+  GtkWidget* message = gtk_label_new("");
+  gtk_label_set_line_wrap(GTK_LABEL(message), TRUE);
+  gtk_box_pack_start(GTK_BOX(content), message, FALSE, FALSE, 0);
+  gtk_widget_show_all(dialog);
+  while(gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT){
+    WeatherSettingsRequest request = {0};
+    request.mode = WEATHER_INDEPENDENT;
+    int i;
+    for(i = 0; i < WEATHER_FIELD_COUNT; ++i){
+      if(!gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(manual[i]))){
+        continue;
+      }
+      if(!read_number(entries[i], &request.manual.values[i])){
+        gchar error[96];
+        g_snprintf(error, sizeof(error), _("Enter a number for %s."), _(fieldNames[i]));
+        gtk_label_set_text(GTK_LABEL(message), error);
+        gtk_widget_grab_focus(entries[i]);
+        break;
+      }
+      if(i == WEATHER_AIR_TEMPERATURE){
+        request.manual.values[i] += CELSIUS_OFFSET;
+      }
+      request.manualMask |= 1 << i;
+    }
+    if(i != WEATHER_FIELD_COUNT){
+      continue;
+    }
+
+    const int result = tkb32clFuncSetWeather(&request);
+    if(result == 0){
+      break;
+    }
+    gtk_label_set_text(GTK_LABEL(message), result < 0
+        ? _("Could not confirm the setting with ant30.")
+        : _("ant30 rejected the weather values. Check the selected fields and their units."));
   }
   gtk_widget_destroy(dialog);
 }

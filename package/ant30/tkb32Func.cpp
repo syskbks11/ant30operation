@@ -22,6 +22,7 @@
 #include <math.h>
 #include <unistd.h>
 #include <pthread.h>
+#include <chrono>
 
 #include "configuration.h"
 #include "compileDate.h"
@@ -50,9 +51,21 @@ static const double sleepTime = 1000;
 static const char logPath[] = "../log";
 static const double PI = M_PI;
 
-static int isEndInvoked = 0; //! 0:NotEnd 1:End
+static std::atomic<int> isEndInvoked{0}; //! 0:NotEnd 1:End
 
-static tParamTkb32 p;
+static tParamTkb32 p{};
+static pthread_mutex_t observationMutex = PTHREAD_MUTEX_INITIALIZER;
+static ObservationStatus observationStatus;
+static bool observationJoinable;  // Accessed by the server request thread.
+static bool finiteObservation = true;
+
+ObservationStatus obsGetStatus(){
+  pthread_mutex_lock(&observationMutex);
+  ObservationStatus status = observationStatus;
+  pthread_mutex_unlock(&observationMutex);
+  status.initialized = p.isInitialized;
+  return status;
+}
 
 static void* thrdUpdate(void* _p);
 /*
@@ -62,15 +75,15 @@ static void* thrdUpdate(void* _p);
   static int obsStop();
   static void* obsAuto(void* _p);
 */
-static int R();
-static int OnOff(int OnOff);
+static int R(bool finite);
+static int OnOff(int OnOff, bool finite);
 void OnOffRGet(int* OnOffRoad); //20240826
 static int update();
 static int trackingWait();
 static int rOpenWait();
 static int rCloseWait();
 //static int integStart(int OnOffR, const time_t startTime);
-static int integWait(const double waitTime, const time_t startTime);
+static int integWait(double waitTime, time_t startTime, bool finite);
 
 static void _execSourceTracking();
 static void _execLeeTracking();
@@ -88,6 +101,62 @@ tParamTkb32* getParam(){
   return &p;
 }
 
+static bool readDefaultNumber(void* config, const char* key, double& value){
+  const char* text = conf2GetStr(config, key);
+  if(!text){
+    return false;
+  }
+  char* end;
+  value = strtod(text, &end);
+  if(end == text || *end != '\0' || !isfinite(value)){
+    uM1("Invalid environment default: %s", key);
+    return false;
+  }
+  return true;
+}
+
+void loadEnvironmentDefaults(const char* fileName){
+  void* config = conf2Init();
+  if(conf2AddFile(config, fileName) != 0){
+    uM1("Could not read environment defaults from %s", fileName);
+    conf2End(config);
+    return;
+  }
+
+  static const char* const weatherKeys[WEATHER_FIELD_COUNT] = {
+    "DefaultAirTempC", "DefaultAirPressureHpa", "DefaultWaterVaporPressureHpa",
+    "DefaultWindDirectionDeg", "DefaultWindAverageMs", "DefaultWindMaximumMs"
+  };
+  WeatherValues weather = {};
+  bool completeWeather = true;
+  for(int i = 0; i < WEATHER_FIELD_COUNT; ++i){
+    if(!readDefaultNumber(config, weatherKeys[i], weather.values[i])){
+      completeWeather = false;
+    }
+  }
+  weather.values[WEATHER_AIR_TEMPERATURE] += 273.15;
+  if(!weathSetDefaults(completeWeather ? weather : WeatherValues{})){
+    uM1("Weather defaults are missing or invalid in %s", fileName);
+  }
+
+  static const char* const temperatureKeys[LOAD_TEMPERATURE_COUNT] = {
+    "DefaultLoadTempC", "DefaultBoxTempC"
+  };
+  LoadTemperatureValues temperatures = {};
+  for(int i = 0; i < LOAD_TEMPERATURE_COUNT; ++i){
+    double celsius;
+    if(readDefaultNumber(config, temperatureKeys[i], celsius) &&
+       loadTemperatureIsValid(celsius + 273.15)){
+      temperatures.kelvin[i] = celsius + 273.15;
+    }
+    else{
+      uM1("Temperature default is missing or invalid: %s", temperatureKeys[i]);
+    }
+  }
+  loadTemperatureSetDefaults(temperatures);
+  conf2End(config);
+}
+
 /*! ¥fn int init();
   ¥brief 初期化
   ¥brief プログラム起動時に呼び出す。
@@ -101,7 +170,6 @@ int init(){
   int ret;
 
   uM("init(); ant30 Initialize");
-  memset(&p, 0, sizeof(p));
 
   //! パラメータ取得
   setParam();
@@ -171,8 +239,10 @@ int init(){
   }
 
   //! モニタリングスレッド起動
+  p.thrdUpdateRun = 1;
   int state = pthread_create(&p.thrdUpdateId, NULL, thrdUpdate, NULL);
   if(state != 0){
+    p.thrdUpdateRun = 0;
       const char* hoge = "ERR";
     uM1("init(); pthred_create(thrdUpdate); state=%d error", state);
     return 2;
@@ -193,15 +263,13 @@ int end(){
 
   isEndInvoked = 1;
 
-  trkEnd();
-  if(p.thrdObsRun == 1){
-    obsStop();
-  }
+  obsStop();
   if(p.thrdUpdateRun == 1){
     p.thrdUpdateRun = 0;
     pthread_join(p.thrdUpdateId, NULL);
     p.thrdUpdateId = NULL;
   }
+  trkEnd();
   chopEnd();
   feEnd();
   ifEnd();
@@ -224,7 +292,6 @@ int end(){
 void* thrdUpdate(void* _p){
 
   //phase B: routin work while no observation is running
-  p.thrdUpdateRun = 1;
   while(p.thrdUpdateRun){
     update();
     tmSleepMSec(1000);
@@ -471,11 +538,47 @@ int obsStart(){
   * thread 1, phase C1
   */
 int obsStop(){
-  if(p.thrdObsRun){
-    //beReqStop();
-    p.thrdObsRun = 0;
+  pthread_mutex_lock(&observationMutex);
+  p.thrdObsRun = 0;
+  pthread_mutex_unlock(&observationMutex);
+  if(observationJoinable){
     pthread_join(p.thrdObsId, NULL);
+    observationJoinable = false;
   }
+  return 0;
+}
+
+int obsLaunch(int finiteOnly){
+  const int scanFlag = scanTableGetScanFlag();
+  if(!p.isInitialized || p.thrdObsRun ||
+     (finiteOnly && (scanFlag < SCANTABLE_FLAG_ONOFF || scanFlag > SCANTABLE_FLAG_CROSS ||
+                     p.SetNumber <= 0 || scanTableGetNumberOfPoints() <= 0))){
+    return PARAM_ERR;
+  }
+  obsStop(); // Reap the previous observation thread, if it has finished.
+  const int result = obsStart();
+  if(result){
+    return result;
+  }
+
+  pthread_mutex_lock(&observationMutex);
+  ++observationStatus.runId;
+  observationStatus.state = OBSERVATION_RUNNING;
+  observationStatus.result = 0;
+  p.thrdObsRun = 1;
+  pthread_mutex_unlock(&observationMutex);
+
+  void* options = finiteOnly ? &finiteObservation : NULL;
+  if(pthread_create(&p.thrdObsId, NULL, obsAuto, options) != 0){
+    trkStop();
+    pthread_mutex_lock(&observationMutex);
+    p.thrdObsRun = 0;
+    observationStatus.state = OBSERVATION_FAILED;
+    observationStatus.result = THRD_ERR;
+    pthread_mutex_unlock(&observationMutex);
+    return THRD_ERR;
+  }
+  observationJoinable = true;
   return 0;
 }
 
@@ -484,8 +587,10 @@ int obsStop(){
   ¥return NULL　成功
   * thread 6, phase C1
   */
-void* obsAuto(void* _p){
+void* obsAuto(void* options){
+  const bool finite = options != NULL;
   int ret;
+  int result = 0;
 
   //! ステータス取得スレッドを終了
   if(p.thrdUpdateRun == 1){
@@ -494,7 +599,6 @@ void* obsAuto(void* _p){
   }
 
   uM("### Starting observation.");
-  p.thrdObsRun = 1;
 
   //! RSkyをまったく行わない場合(ON点だけを追尾するような場合)はChopperをOpenしておく
   if(p.RSkyTime <= 0 && p.thrdObsRun == 1){
@@ -503,6 +607,9 @@ void* obsAuto(void* _p){
     if(ret){
       const char* hoge = "ERR";
       uM2("obsAuto(); rOpenWait(); [%d(%s)] error!!", ret, hoge);//errnoStrAnt30(ret));
+      if(finite){
+        result = ret;
+      }
     }
     else{
       uM("obsAuto(); Chopper open success");
@@ -521,7 +628,7 @@ void* obsAuto(void* _p){
     //! 全てSetPatternでスケジュール観測すべし。ただし、ラスターなどは別扱い。
     int rFlg = 0; //!< rがでたら1:をセットする
     int id = 0;   //!< trkSEtSofNext()の戻り値を格納する。
-    for(int i = 0; i < p.SetNumber && p.thrdObsRun; i++){
+    for(int i = 0; i < p.SetNumber && p.thrdObsRun && !result; i++){
      // uM1("20231108; tkb32Func p.thrdObsRun= %d", p.thrdObsRun);
       while(p.thrdObsRun){
         //! 次のスキャンを取得する。0:R +:OnPoint -:OffPoint
@@ -548,9 +655,15 @@ void* obsAuto(void* _p){
           rFlg = 0;
           if(p.RSkyTime > 0){
             uM("## R-Sky ID=0");
-            while(R() != 0 && p.thrdObsRun == 1){
-              //! Rが成功するまで再試行する
+            while(p.thrdObsRun && (ret = R(finite)) != 0){
+              if(finite){
+                result = ret;
+                break;
+              }
               tmSleepMSec(sleepTime);
+            }
+            if(result){
+              break;
             }	
           }
         }
@@ -569,20 +682,26 @@ void* obsAuto(void* _p){
             */
             //! OnOffTime >0 もしくはRasterだったら実行
             uM1("## OnOff ID=%+d", id);
-            while(OnOff(id) != 0 && p.thrdObsRun == 1){
-              //! OnOffが成功するまで再試行する。
+            while(p.thrdObsRun && (ret = OnOff(id, finite)) != 0){
+              if(finite){
+                result = ret;
+                break;
+              }
               tmSleepMSec(sleepTime);
+            }
+            if(result){
+              break;
             }
           }
         }		
       }//while
     }//for
-    if(controlBoardGetChopper() == CONTROL_BOARD_USE_FULL && p.thrdObsRun){
-      /*
-        if(p.useChop != 0 && p.thrdObsRun == 1){
-      */
+    if(controlBoardGetChopper() == CONTROL_BOARD_USE_FULL && p.thrdObsRun && !result){
       uM("## R-Sky");
-      R();
+      ret = R(finite);
+      if(finite){
+        result = ret;
+      }
     }
   }//if
   else if(scanFlag == SCANTABLE_FLAG_SOURCE){
@@ -601,20 +720,33 @@ void* obsAuto(void* _p){
   }
 
   //! 観測終了処理
-  trkStop();
-  p.thrdObsRun = 0;
-  //	uM1("obsAuto(); reqRet=%d", p.reqRet);
-  p.reqRet = 0;  	
+  if(finite && (result || !p.thrdObsRun)){
+    beReqStop();
+  }
+  ret = trkStop();
+  if(finite && !result){
+    result = ret;
+  }
   uM("### End observation. ");
-  system("./wave ../etc/oto.wav");
-
-  //! ステータス取得スレッド起動
-  int state = pthread_create(&p.thrdUpdateId, NULL, thrdUpdate, NULL);
-  if(state != 0){
-    uM1("obsAuto(); pthred_create(thrdUpdate); state=%d error!!", state);
-    return NULL;
+  if(!finite){
+    system("./wave ../etc/oto.wav");
   }
 
+  if(!isEndInvoked){
+    p.thrdUpdateRun = 1;
+    int state = pthread_create(&p.thrdUpdateId, NULL, thrdUpdate, NULL);
+    if(state != 0){
+      p.thrdUpdateRun = 0;
+      uM1("obsAuto(); pthread_create(thrdUpdate); state=%d error!!", state);
+    }
+  }
+
+  pthread_mutex_lock(&observationMutex);
+  observationStatus.state = !p.thrdObsRun ? OBSERVATION_STOPPED :
+                            result ? OBSERVATION_FAILED : OBSERVATION_COMPLETED;
+  observationStatus.result = result;
+  p.thrdObsRun = 0;
+  pthread_mutex_unlock(&observationMutex);
   return NULL;
 }
 
@@ -687,12 +819,13 @@ void _execLeeTracking(){
   ¥brief R-sky観測を行う
   ¥retval 0 成功
 */
-int R(){
+int R(bool finite){
 //  int OnOffR; グローバル変数にする
   int OnOffRoad; //ローカル変数　20240827
   int ret;
   time_t t;
-  ret = beCheckLoadTemperature(loadTemperatureGet().effectiveK);
+  const LoadTemperatureSnapshot load = loadTemperatureGetSettings();
+  ret = beCheckLoadTemperature(load.temperatures.effective.kelvin[LOAD_TEMPERATURE_LOAD]);
   if(ret){
     p.stat.saacqState = ret;
     return ret;
@@ -749,8 +882,8 @@ int R(){
        }   
   //! 積分完了待ち
   if(p.thrdObsRun){
-    uM3("202411223 R() Before integWait(): p.thrdObsRun = %d, p.RSkyTime = %ld, t = %ld", p.thrdObsRun, p.RSkyTime, t);
-    ret = integWait(p.RSkyTime, t);
+    uM3("202411223 R() Before integWait(): p.thrdObsRun = %d, p.RSkyTime = %ld, t = %ld", p.thrdObsRun.load(), p.RSkyTime, t);
+    ret = integWait(p.RSkyTime, t, finite);
     uM1("20241223 R() after integWait() returned : %d\n", ret);
     //if(p.useSaacq == 1){
     //uM4("R(); Saacq answer exe=%d saerr=%d tsys=%lf totPow=%lf",
@@ -773,7 +906,9 @@ int R(){
     if(ret){
       const char* hoge = "ERR";
       uM2("R(); rOpenWait(); [%d(%s)]", ret, hoge);//errnoStrAnt30(ret));
-      //return ret;
+      if(finite){
+        return ret;
+      }
     }
   }
 
@@ -785,7 +920,7 @@ int R(){
   ¥param[in] OnOff 1:On-Point -1:Off-Point observation
   ¥retval 0 成功
 */
-int OnOff(int OnOff){
+int OnOff(int OnOff, bool finite){
 // test 20250914 Kuno
   int exe;
   int saerr;
@@ -1019,8 +1154,8 @@ uM1("OnOff(); OnPoint(OTF) OnOffR = %d",OnOffR);
 //uM("20231031; integwait start 2");
   //! 積分完了待ち
   if(p.thrdObsRun){
-    uM3("20241223 OnOff() Before integWait: p.thrdObsRun = %d, p.RSkyTime = %ld, t = %ld", p.thrdObsRun, p.RSkyTime, t);
-    ret = integWait(waitTime, tIntegS);//090608 in for 30-cm
+    uM3("20241223 OnOff() Before integWait: p.thrdObsRun = %d, p.RSkyTime = %ld, t = %ld", p.thrdObsRun.load(), p.RSkyTime, t);
+    ret = integWait(waitTime, tIntegS, finite);//090608 in for 30-cm
     /* 090608 out
        ret = integWait(waitTime, t);
     */
@@ -1045,7 +1180,7 @@ uM1("OnOff(); OnPoint(OTF) OnOffR = %d",OnOffR);
 acuGetRAZEL(acuStatDazel);//20240925
     if(OnOff > 0){
       p.cntOn++;
-      uM3("# On-Point  Integ end (On-Count:%d) (AZ,EL) = (%lf, %lf)", p.cntOn, acuStatDazel[0], acuStatDazel[1]);
+      uM3("# On-Point  Integ end (On-Count:%d) (AZ,EL) = (%lf, %lf)", p.cntOn.load(), acuStatDazel[0], acuStatDazel[1]);
     }
     else{
       uM2("# Off-Point Integ end (AZ,EL) = (%lf, %lf)", acuStatDazel[0], acuStatDazel[1]);
@@ -1103,11 +1238,8 @@ int update(){
     uM2("update(); weathRepeat(); [%d(%s)] recovery", ret, hoge);//errnoStrAnt30(ret));
   }
   p.stat.weathState = ret;
-  if(ret == 0){
-    weathGetWeath(weath);
-    calcSetWeath(weath);
-    // uM3("weathGetWeath(); %lf, %lf, %lf", weath[0], weath[1], weath[2]);//errnoStrAnt30(ret));
-  }
+  weathGetWeath(weath);
+  calcSetWeath(weath);
 
   //! trk
   ret = trkRepeat();
@@ -1361,8 +1493,6 @@ int integStart(int OnOffRoad, const time_t startTime){
   double IFATT2; //20241126
   double IFATT3; //20241126
   double IFATT4; //20241126
-  double weath[3];
-  double wind[3];
   double TAU;        //!< 大気の厚さ
 /* test 20250914 Kuno
   int exe;
@@ -1469,9 +1599,8 @@ if(confSetKey("TAU"))
     ifGetVRAD(&VRAD);
     ifGetLo1PAtt(&IFATT);
   */
-  weathGetWeath(weath);
-  weathGetWind(wind);
-  const LoadTemperatureStatus temperature = loadTemperatureGet();
+  LoadTemperatureSnapshot load;
+  WeatherValues weather = weathGetEffective(weathGetSettings(&load));
 // 20240810 beProtocol.hに足した分だけ追加
 // 20240813 OnOffRをOnOffRoadに変更
   ret = beReqStart(OnOffRoad, 0, startTime,
@@ -1480,8 +1609,8 @@ if(confSetKey("TAU"))
 		   PAZEL, RAZEL,
 		   PA, FQTRK, FQTRK2, FQTRK3, FQTRK4, FQIF1, VRAD, IFATT, IFATT2, IFATT3, IFATT4,
                    LO2_1, LO2_2, LO2_3, LO2_4,
-		   weath, wind, TAU,
-		   weath[0], temperature.effectiveK);
+		   weather.values, weather.values + WEATHER_WIND_DIRECTION, TAU,
+		   weather.values[WEATHER_AIR_TEMPERATURE], load.temperatures.effective.kelvin[LOAD_TEMPERATURE_LOAD]);
 
   p.stat.saacqState = ret;
   return ret;
@@ -1491,7 +1620,7 @@ if(confSetKey("TAU"))
   ¥brief 分光計のデータを取得するまで待機する。
   ¥return 0:Success other:Error
 */
-int integWait(const double waitTime, time_t startTime){
+int integWait(double waitTime, time_t startTime, bool finite){
   //int exe;
   //int saerr;
   //double tsys;
@@ -1500,7 +1629,7 @@ int integWait(const double waitTime, time_t startTime){
 
   uM("20241223 integWait()");
   //! 積分開始まで待つ
-  while(tmGetDiff(startTime, 0) > 0.001){
+  while(p.thrdObsRun && tmGetDiff(startTime, 0) > 0.001){
     tmSleepMSec(1);
   }
 
@@ -1514,7 +1643,23 @@ int integWait(const double waitTime, time_t startTime){
   //! 積分時間を過ぎたら分光計の結果をチェックしに行く
   if(p.thrdObsRun){
     uM("20241223 integWait() -> beReqState()");
-    ret = beReqState();
+    if(finite){
+      int pending;
+      const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(30);
+      do{
+        ret = beCheckIntegration(&pending);
+        if(ret || !pending || !p.thrdObsRun){
+          break;
+        }
+        tmSleepMSec(sleepTime);
+      }while(std::chrono::steady_clock::now() < deadline);
+      if(!ret && pending && p.thrdObsRun){
+        ret = BE_NET_TIMEOUT_ERR;
+      }
+    }
+    else{
+      ret = beReqState();
+    }
     uM1("20241223 beReqState() retrned : %d\n", ret);
     p.stat.saacqState = ret;
     if(ret){

@@ -9,7 +9,9 @@
 */
 #ifndef __TKB32PARSERTKB32FUNC_H__
 #define __TKB32PARSERTKB32FUNC_H__
+#include "observationStatusProtocol.h"
 #ifdef __cplusplus
+#include <atomic>
 extern "C"{
 #endif
 
@@ -51,10 +53,10 @@ typedef struct sParamTkb32{
   int isInitialized;            //!< 初期化の状態 0:初期化前 1:初期化済み
   tmClass_t* vtm;           //!< tmモジュール用
   pthread_t thrdUpdateId;//!< ステータススレッドID
-  int thrdUpdateRun;   //!< ステータス取得スレッド 0:停止中 1:実行中
+  std::atomic<int> thrdUpdateRun;   //!< ステータス取得スレッド 0:停止中 1:実行中
   pthread_t thrdObsId; //!< 観測スレッドID
-  int thrdObsRun;      //!< 観測スレッド 0:停止中 1:実行中
-  int cntOn;           //!< On点観測のカウントを行う
+  std::atomic<int> thrdObsRun;      //!< 観測スレッド 0:停止中 1:実行中
+  std::atomic<int> cntOn; //!< On点観測のカウントを行う
   int isStow;          //!< stowが入っているか 0:unStow 1:Stow
   int OnOffRoad;       //!< 20240811
   int OnOffR;  //20240811
@@ -72,6 +74,8 @@ int obsInit();
 int obsEnd();
 int obsStart();
 int obsStop();
+int obsLaunch(int finiteOnly);
+ObservationStatus obsGetStatus();
 void* obsAuto(void* _p);
 int integStart(int OnOffR, const time_t startTime);
 

@@ -29,6 +29,17 @@ typedef struct sParamTkb32cl{
   tAnsState stat;
   bool hasLoadTemperature;
   LoadTemperatureStatus loadTemperature;
+  bool hasWeatherSettings;
+  WeatherSettingsStatus weatherSettings;
+  bool hasEnvironmentDefaults;
+  LoadTemperaturesStatus loadTemperatures;
+  WeatherValues weatherDefaults;
+  bool hasWeatherOverrides;
+  WeatherOverridesStatus weatherOverrides;
+  bool hasObservationStatus;
+  ObservationStatus observationStatus;
+  bool hasLoadWeatherTracking;
+  LoadWeatherTracking loadWeatherTracking;
 }tParamTkb32cl;
 
 static tParamTkb32cl p;
@@ -37,7 +48,7 @@ static tParamTkb32cl p;
 static int tkb32clFuncReq(tReq* req);
 static int tkb32clFuncGetAns(tAns** ans);
 */
-static int _tkb32clFuncReqObs(tReq* req, int reqFlg, tAns** ans, char* data);
+static int _tkb32clFuncReqObs(tReq* req, int reqFlg, tAns** ans, char* data, bool* acknowledged = NULL);
 static int _tkb32clFuncReqRemote(tReqRemote* rem, tAns** ans, char* data);
 /* 090616 out
 static void setParam();
@@ -49,7 +60,9 @@ int tkb32clFuncInit(){
   uM2("Compile at %s %s", __DATE__, __TIME__);
 
   memset(&p, 0, sizeof(p));
-	tkb32clPortInit();//090616 in
+  if(tkb32clPortInit()){
+    return -1;
+  }
 /* 090616 moved to tkb32clPortInit()
   setParam();
   p.net = netclInit(p.ip, p.port);  
@@ -116,14 +129,15 @@ int tkb32clFuncReqInit(){
   ret = tkb32clPortReq(req);
   if(ret){
     uM1("tkb32clFuncReqInit(); tkb32clPortReq(); error %d", ret);
+    delete[] req;
     return ret;
   }
 
   //!Check
   ret = tkb32clPortGetAns(&p.ans);
-  if(ret){
-    uM1("tkb32clFuncReqInit(); tkb32clPortGetAns(); return %d", ret);
-    return ret;
+  delete[] req;
+  if(ret || p.ans->ansFlg != 1 || p.ans->size != offsetof(tAns, data) + 1){
+    return ret ? ret : -1;
   }
   data = p.ans->data;
   if(data){
@@ -132,14 +146,12 @@ int tkb32clFuncReqInit(){
   else{
     uM("init accept");
   }
-  delete[] req;
   return (int)data;
 }
 
-int tkb32clFuncReqStatus(){
+static int requestStatus(int flags){
   long size;
   int ret;
-  tAnsState* s;
 
   //!Request status
   size = sizeof(p.req->size) + sizeof(p.req->reqVer) + sizeof(p.req->reqFlg) + sizeof(p.req->data);
@@ -147,8 +159,7 @@ int tkb32clFuncReqStatus(){
   p.req->size = size;
   p.req->reqVer = TKB32_REQ_VER;
   p.req->reqFlg = 0;//Status
-  p.req->data = TKB32_STATUS_LOAD_TEMPERATURE;
-  p.hasLoadTemperature = false;
+  p.req->data = flags;
   ret = tkb32clPortReq(p.req);
   uM1("tkb32clFuncReqStatus(); tkb32clPortReq(); return %d", ret);
   if(ret){
@@ -162,16 +173,69 @@ int tkb32clFuncReqStatus(){
     return ret;
   }
   const size_t statusSize = offsetof(tAns, data) + sizeof(tAnsState);
-  if(p.ans->ansFlg != 0 || (size_t)p.ans->size < statusSize){
-    return -1;
+  return p.ans->ansFlg == 0 && (size_t)p.ans->size >= statusSize ? 0 : -1;
+}
+
+int tkb32clFuncReqStatus(){
+  const size_t statusSize = offsetof(tAns, data) + sizeof(tAnsState);
+  const size_t weatherOffset = statusSize + sizeof(p.loadTemperature);
+  p.hasLoadTemperature = false;
+  const size_t defaultsOffset = weatherOffset + sizeof(p.weatherSettings);
+  p.hasWeatherSettings = false;
+  p.hasEnvironmentDefaults = false;
+  p.hasWeatherOverrides = false;
+  p.hasObservationStatus = false;
+  p.hasLoadWeatherTracking = false;
+
+  int ret = requestStatus(TKB32_STATUS_LOAD_TEMPERATURE | TKB32_STATUS_WEATHER |
+                          TKB32_STATUS_ENVIRONMENT_DEFAULTS | TKB32_STATUS_INDEPENDENT_TEMPERATURES |
+                          TKB32_STATUS_INDEPENDENT_WEATHER | TKB32_STATUS_OBSERVATION |
+                          TKB32_STATUS_LOAD_WEATHER_TRACKING);
+  if(ret){
+    return ret;
   }
+  if((size_t)p.ans->size == statusSize){
+    // Earlier servers only return the load extension when asked for it alone.
+    ret = requestStatus(TKB32_STATUS_LOAD_TEMPERATURE);
+    if(ret){
+      return ret;
+    }
+  }
+
   memcpy(&p.stat, &p.ans->data, sizeof(tAnsState));
-  if((size_t)p.ans->size == statusSize + sizeof(p.loadTemperature)){
+  const size_t replySize = p.ans->size;
+  const size_t overridesOffset = defaultsOffset + sizeof(p.loadTemperatures) + sizeof(p.weatherDefaults);
+  const size_t observationOffset = overridesOffset + sizeof(p.weatherOverrides);
+  const size_t trackingOffset = observationOffset + sizeof(p.observationStatus);
+  p.hasLoadWeatherTracking = replySize == trackingOffset + sizeof(p.loadWeatherTracking);
+  p.hasObservationStatus = replySize == trackingOffset || p.hasLoadWeatherTracking;
+  p.hasWeatherOverrides = replySize == observationOffset || p.hasObservationStatus;
+  p.hasEnvironmentDefaults = replySize == overridesOffset || p.hasWeatherOverrides;
+  if(replySize == weatherOffset || replySize == defaultsOffset || p.hasEnvironmentDefaults){
     memcpy(&p.loadTemperature, (const unsigned char*)p.ans + statusSize,
            sizeof(p.loadTemperature));
     p.hasLoadTemperature = true;
   }
-  s = &p.stat;
+  if(replySize == defaultsOffset || p.hasEnvironmentDefaults){
+    memcpy(&p.weatherSettings, (const unsigned char*)p.ans + weatherOffset,
+           sizeof(p.weatherSettings));
+    p.hasWeatherSettings = true;
+  }
+  if(p.hasEnvironmentDefaults){
+    const unsigned char* extra = (const unsigned char*)p.ans + defaultsOffset;
+    memcpy(&p.loadTemperatures, extra, sizeof(p.loadTemperatures));
+    memcpy(&p.weatherDefaults, extra + sizeof(p.loadTemperatures), sizeof(p.weatherDefaults));
+  }
+  if(p.hasWeatherOverrides){
+    memcpy(&p.weatherOverrides, (const unsigned char*)p.ans + overridesOffset, sizeof(p.weatherOverrides));
+  }
+  if(p.hasObservationStatus){
+    memcpy(&p.observationStatus, (const unsigned char*)p.ans + observationOffset, sizeof(p.observationStatus));
+  }
+  if(p.hasLoadWeatherTracking){
+    memcpy(&p.loadWeatherTracking, (const unsigned char*)p.ans + trackingOffset, sizeof(p.loadWeatherTracking));
+  }
+  const tAnsState* s = &p.stat;
   char tmp[10240];
   sprintf(tmp,"status(); Status\nweath=%d trk=%d chop=%d fe=%d if1=%d if2=%d saacq=%d\n", s->weathState, s->trkState, s->chopState, s->feState, s->if1State, s->if2State, s->saacqState);
   sprintf(tmp + strlen(tmp), "Tamb=%6.2lf Pamb=%6.2lf Moi=%6.2lf WindD=%6.2lf WindAvg=%6.2lf WindMax=%6.2lf\n", s->weathData[0], s->weathData[1], s->weathData[2], s->weathData[3], s->weathData[4], s->weathData[5]);
@@ -437,6 +501,24 @@ int tkb32clFuncReqSaStop(){
   return ret;
 }
 
+const ObservationStatus* tkb32clFuncGetObservationStatus(){
+  return p.hasObservationStatus ? &p.observationStatus : NULL;
+}
+
+int tkb32clFuncReqStartFiniteObs(int* result){
+  if(!p.hasObservationStatus){
+    return -1;
+  }
+  char reply;
+  bool acknowledged = false;
+  const int code = _tkb32clFuncReqObs(p.req, TKB32_REQ_START_FINITE_OBSERVATION, &p.ans, &reply, &acknowledged);
+  if(!acknowledged){
+    return code;
+  }
+  *result = code;
+  return 0;
+}
+
 int tkb32clFuncReqStartObs(){
   int ret;
   char data;
@@ -537,7 +619,7 @@ int tkb32clFuncGetAns(tAns** ans){
 }
 */
 
-int _tkb32clFuncReqObs(tReq* req, int reqFlg, tAns** ans, char* data){
+int _tkb32clFuncReqObs(tReq* req, int reqFlg, tAns** ans, char* data, bool* acknowledged){
   long size;
   int ret;
 
@@ -556,6 +638,10 @@ int _tkb32clFuncReqObs(tReq* req, int reqFlg, tAns** ans, char* data){
     uM1("_tkb32clFuncReqObs(); tkb32clPortGetAns(); return %d", ret);
     return ret;
   }
+  if((*ans)->ansFlg != reqFlg || (*ans)->size != offsetof(tAns, data) + 1){
+    return -1;
+  }
+  if(acknowledged) *acknowledged = true;
   *data = (*ans)->data;
   if(*data){
     uM2("_tkb32clFuncReqObs(); ansFlg = %d ret = %d reject!!", (*ans)->ansFlg, *data);
@@ -571,26 +657,73 @@ const LoadTemperatureStatus* tkb32clFuncGetLoadTemperature(){
   return p.hasLoadTemperature ? &p.loadTemperature : NULL;
 }
 
-int tkb32clFuncSetLoadTemperature(int mode, double kelvin){
-  // Older servers do not support request 7. Check before sending it.
-  if(tkb32clFuncReqStatus() || !p.hasLoadTemperature){
-    return -1;
-  }
+const WeatherSettingsStatus* tkb32clFuncGetWeatherSettings(){
+  return p.hasWeatherSettings ? &p.weatherSettings : NULL;
+}
 
+const LoadTemperaturesStatus* tkb32clFuncGetLoadTemperatures(){
+  return p.hasEnvironmentDefaults ? &p.loadTemperatures : NULL;
+}
+
+const LoadWeatherTracking* tkb32clFuncGetLoadWeatherTracking(){
+  return p.hasLoadWeatherTracking ? &p.loadWeatherTracking : NULL;
+}
+
+const WeatherValues* tkb32clFuncGetWeatherDefaults(){
+  return p.hasEnvironmentDefaults ? &p.weatherDefaults : NULL;
+}
+
+const WeatherOverridesStatus* tkb32clFuncGetWeatherOverrides(){
+  return p.hasWeatherOverrides ? &p.weatherOverrides : NULL;
+}
+
+template<typename Settings>
+static int sendSettings(int requestFlag, const Settings& settings){
   const size_t offset = offsetof(tReq, data);
-  LoadTemperatureRequest settings = {kelvin, mode, 0};
   alignas(tReq) unsigned char packet[offset + sizeof(settings)] = {};
   tReq* request = (tReq*)packet;
   request->size = sizeof(packet);
-  request->reqFlg = TKB32_REQ_SET_LOAD_TEMPERATURE;
+  request->reqFlg = requestFlag;
   memcpy(packet + offset, &settings, sizeof(settings));
 
   if(tkb32clPortReq(request) || tkb32clPortGetAns(&p.ans) ||
-     p.ans->ansFlg != TKB32_REQ_SET_LOAD_TEMPERATURE ||
+     p.ans->ansFlg != requestFlag ||
      p.ans->size != offsetof(tAns, data) + 1){
     return -1;
   }
   return p.ans->data;
+}
+
+int tkb32clFuncSetLoadTemperature(int mode, double kelvin){
+  if(tkb32clFuncReqStatus() || !p.hasLoadTemperature){
+    return -1;
+  }
+  const LoadTemperatureRequest settings = {kelvin, mode, 0};
+  return sendSettings(TKB32_REQ_SET_LOAD_TEMPERATURE, settings);
+}
+
+int tkb32clFuncSetLoadTemperatures(const LoadTemperaturesRequest* settings){
+  if(tkb32clFuncReqStatus() || !p.hasEnvironmentDefaults ||
+     (settings->mode == LOAD_TEMPERATURE_INDEPENDENT &&
+      p.loadTemperatures.mode != LOAD_TEMPERATURE_INDEPENDENT)){
+    return -1;
+  }
+  return sendSettings(TKB32_REQ_SET_LOAD_TEMPERATURES, *settings);
+}
+
+int tkb32clFuncSetLoadWeatherTracking(const LoadWeatherTrackingRequest* settings){
+  if(tkb32clFuncReqStatus() || !p.hasLoadWeatherTracking){
+    return -1;
+  }
+  return sendSettings(TKB32_REQ_SET_LOAD_WEATHER_TRACKING, *settings);
+}
+
+int tkb32clFuncSetWeather(const WeatherSettingsRequest* settings){
+  if(tkb32clFuncReqStatus() || !p.hasWeatherSettings ||
+     (settings->mode == WEATHER_INDEPENDENT && !p.hasWeatherOverrides)){
+    return -1;
+  }
+  return sendSettings(TKB32_REQ_SET_WEATHER, *settings);
 }
 
 int _tkb32clFuncReqRemote(tReqRemote* rem, tAns** ans, char* data){
@@ -612,6 +745,9 @@ int _tkb32clFuncReqRemote(tReqRemote* rem, tAns** ans, char* data){
   if(ret){
     uM1("_tkb32clFuncReqRemote(); tkb32clPortGetAns(); return %d", ret);
     return ret;
+  }
+  if((*ans)->ansFlg != 2 || (*ans)->size != offsetof(tAns, data) + 1){
+    return -1;
   }
   *data = (*ans)->data;
   if(*data){

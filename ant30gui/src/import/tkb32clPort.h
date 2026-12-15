@@ -15,6 +15,7 @@ extern "C"{
 
 int tkb32clPortInit();
 int tkb32clPortEnd();
+void tkb32clPortSetTimeout(double seconds);
 
 int tkb32clPortReq(tReq* req);
 int tkb32clPortGetAns(tAns** ans);

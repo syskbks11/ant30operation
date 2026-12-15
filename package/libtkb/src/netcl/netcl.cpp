@@ -330,12 +330,15 @@ int netclRead(tNetParam* _param, unsigned char* buf, size_t bufSize){
 
   //! タイムアウト処理
   if(param->waitTimeRead.tv_sec >= 0){
-    FD_ZERO(&fdr);
-    FD_ZERO(&fde);
-    FD_SET(param->sock, &fdr);
-    FD_SET(param->sock, &fde);
-    select(FD_SETSIZE, &fdr, NULL, &fde, &param->waitTimeRead);
-    if(!FD_ISSET(param->sock, &fdr)){
+    timeval timeout = param->waitTimeRead;
+    do{
+      FD_ZERO(&fdr);
+      FD_ZERO(&fde);
+      FD_SET(param->sock, &fdr);
+      FD_SET(param->sock, &fde);
+      ret = select(param->sock + 1, &fdr, NULL, &fde, &timeout);
+    }while(ret < 0 && errno == EINTR);
+    if(ret <= 0 || !FD_ISSET(param->sock, &fdr)){
       //! 読み込み不能(データなし)
       return -1;
     }
@@ -346,7 +349,9 @@ int netclRead(tNetParam* _param, unsigned char* buf, size_t bufSize){
   }
 
   sockaddLen = (int)sizeof(param->sockadd);
-  ret = recvfrom(param->sock, (char*)buf, bufSize, 0, (struct sockaddr*)&param->sockadd, (socklen_t*)&sockaddLen);
+  do{
+    ret = recvfrom(param->sock, (char*)buf, bufSize, 0, (struct sockaddr*)&param->sockadd, (socklen_t*)&sockaddLen);
+  }while(ret < 0 && errno == EINTR);
   //if(ret<=0){
   if(ret<0){
     //if(ret<0){

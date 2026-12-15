@@ -17,6 +17,7 @@ extern "C"{
   int beEnd();
   int beReqInit();
   int beReqState();
+  int beCheckIntegration(int* pending);
   int beCheckLoadTemperature(double kelvin);
   int beReqStart(int OnOffRoad, int returnFlag, unsigned long startTime,
 		    double* RADEC, double* LB, double* AZEL,

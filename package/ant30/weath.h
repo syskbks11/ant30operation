@@ -9,6 +9,23 @@
 #define __WEATH_H__
 
 #ifdef __cplusplus
+#include "weatherSettingsProtocol.h"
+
+bool weathConfigure(const WeatherSettingsRequest& request);
+/* Invalid values clear the measured sample. */
+void weathUpdateMeasured(const WeatherValues& values);
+struct WeatherSnapshot {
+  WeatherSettingsStatus status;
+  WeatherValues defaults;
+  WeatherOverridesStatus overrides;
+  WeatherValues effective;
+};
+
+bool weathSetDefaults(const WeatherValues& values);
+struct LoadTemperatureSnapshot;
+WeatherSnapshot weathGetSettings(LoadTemperatureSnapshot* load = nullptr);
+WeatherValues weathGetEffective(const WeatherSnapshot& settings);
+
 extern "C"{
 #endif
 
