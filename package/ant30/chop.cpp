@@ -17,6 +17,7 @@
 #include "errno.h"
 #include "chop.h"
 #include "controlBoard.h"
+#include "loadTemperature.h"
 
 static const double ABS_ZERO = 273.15;
 
@@ -96,6 +97,7 @@ int chopInit(){
   * thread 1, phase A2
   */
 int chopEnd(){
+  loadTemperatureUpdateMeasured(LoadTemperatureValues{});
   if(netChop){
     netclEnd(netChop);
     netChop = NULL;
@@ -116,8 +118,10 @@ int chopRepeat(){
   }
   if(controlBoardGetChopper() == CONTROL_BOARD_USE_FULL){//090611 in
     ret = _chopNet();
-    if(ret)
+    if(ret){
+      loadTemperatureUpdateMeasured(LoadTemperatureValues{});
       return ret;
+    }
   }
 
   return 0;
@@ -221,6 +225,10 @@ int _chopNet(){
   p.aChop.ansTemp2 = aChop.ansTemp2 + ABS_ZERO;
   p.aChop.ansInterlock = aChop.ansInterlock;
   p.aChop.ansError = aChop.ansError;
+  LoadTemperatureValues measured = {};
+  measured.kelvin[LOAD_TEMPERATURE_LOAD] = p.aChop.ansTemp2;
+  measured.kelvin[LOAD_TEMPERATURE_BOX] = p.aChop.ansTemp1;
+  loadTemperatureUpdateMeasured(measured);
   return 0;
 }
 

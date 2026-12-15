@@ -14,6 +14,7 @@
 #include <memory.h>
 #include <math.h>
 #include <time.h> //20240108
+#include <mutex>
 //#include <sys/types.h>
 //#include <pthread.h>
 #include <trk.h>
@@ -69,6 +70,7 @@ typedef struct {
 
 //static tParamTrk *p;
 static tParamCalc pCalc;
+static std::mutex trackingCalculationMutex;
 
 static const double ABS_ZERO = 273.15;
 //const int mapNumMax = 20;
@@ -249,6 +251,7 @@ int calcInitParam(){
   ¥retval マイナス値 失敗
 */
 int calcTrkCal(int currOffFlag, int currOffNo){
+  std::unique_lock<std::mutex> trackingLock(trackingCalculationMutex);
   //printf("2024 calcBoth.cpp calcTrkCal\n"); //20240409 HONDA CO
   /* 090604 out
      char cerr[256];
@@ -409,6 +412,7 @@ int calcTrkCal(int currOffFlag, int currOffNo){
   if(azel[1]<=0){
     pCalc.doazel2[0] = azel[0] * 180.0 / PI;
     pCalc.doazel2[1] = azel[1] * 180.0 / PI;
+    glacier_TrackingInformationEnd(information);
     /*
       pCalc.doazel2[0] = pCalc.xout.dazel[0] * 180.0 / PI;
       pCalc.doazel2[1] = pCalc.xout.dazel[1] * 180.0 / PI;
@@ -436,13 +440,14 @@ int calcTrkCal(int currOffFlag, int currOffNo){
 //  uM3("debug!; pCalc.dweath[0]=%f, pCalc.dweath[1]=%f, pCalc.dweath[2]=%f", pCalc.dweath[0], pCalc.dweath[1], pCalc.dweath[2]);
 
   ival = trk_30(diazel, pCalc.dweath, pCalc.dgtdat[0], dgtloc, pCalc.doazel, dorade);
+  trackingLock.unlock();
 // uM2("20231117  trk_30 diazel[0] = %lf, diazel[1] = %lf", diazel[0], diazel[1]);
   if(ival != 0){
     uM("trk_30: Local error end");
     uM2("(%3.2lf, %3.2lf)", diazel[0], diazel[1]);
     uM3("(%2.2lf, %3.2lf, %3.2lf), %3.2lf, %3.2lf", pCalc.dweath[0], pCalc.dweath[1], pCalc.dweath[2]);
-    pCalc.doazel2[0] = azel[0] * 180.0 / PI;
-    pCalc.doazel2[1] = azel[1] * 180.0 / PI;
+    pCalc.doazel2[0] = diazel[0] * 180.0 / PI;
+    pCalc.doazel2[1] = diazel[1] * 180.0 / PI;
    /*
       pCalc.doazel2[0] = pCalc.xout.dazel[0] * 180.0 / PI;
       pCalc.doazel2[1] = pCalc.xout.dazel[1] * 180.0 / PI;
@@ -1011,6 +1016,7 @@ double calc2GetVRAD(){
   ¥retval 0以外 エラーコード
 */
 int calc2IfCal(){
+  std::unique_lock<std::mutex> trackingLock(trackingCalculationMutex);
   int res = penguin_tracking_setCurrentTime(pCalc.TrkTimeOffset);
   if(res){
     uM1("penguin_tracking_setCurrentTime() returns %d.", res);
@@ -1036,6 +1042,7 @@ int calc2IfCal(){
 
   pCalc.dvrad = penguin_tracking_workForVelocity();
   pCalc.dopplerShiftedFrequency = penguin_tracking_getDopplerFrequency();
+  trackingLock.unlock();
 
   glacier_CelestialObjectEnd(celestialObject);//090604in
   /*

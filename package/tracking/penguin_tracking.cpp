@@ -7,6 +7,7 @@
 #include <stdlib.h>//time_t
 #include <memory.h>//memset()
 #include <math.h>//M_PI
+#include <mutex>
 
 #include <trk.h>
 //#include "trk45Sub.h"
@@ -28,8 +29,6 @@ typedef struct {
 
 	int sparceLogCounter;	//!< To output results once per SPARCE_LOG_FREQ
 
-	int currentLock;	//!< to be thread-safe
-	int queueLast;	//!< to be thread-safe
 }tPenguinTracking;
 
 typedef struct{
@@ -37,6 +36,7 @@ typedef struct{
 }tWhatWeWant;
 
 static tPenguinTracking p;
+static std::mutex trackingMutex;
 
 static char envAnt[128];
 static char envEph[128];
@@ -60,9 +60,6 @@ static int _setObject(glacier_CelestialObjectClass_t* object, int calculationMod
 static int _setTime(char* timeString);
 static int _setEnvironmentForTrk45();
 
-static void _standInLineOfQueue();
-static void _unLock();
-
 /* 090604 out
 static int checkParam();
 */
@@ -78,8 +75,6 @@ int penguin_tracking_Init(){
 	memset(&p.xin, 0, sizeof(p.xin));
 	p.sparceLogCounter = 0;//090604 in
 
-	p.currentLock = 1;//090605 in
-	p.queueLast = 0;//090605 in
 	p.isToTrk00 = 2;//090619 in
 
 	p.vtm = tmInit();//081117 in
@@ -121,6 +116,7 @@ int penguin_tracking_loadConfig(){
 * Set the time in JST.
 */
 int penguin_tracking_setTime(int year, int month, int day, int hour, int minute, int second, double microSecond){
+	std::lock_guard<std::mutex> lock(trackingMutex);
 	char timeString[24];
 	sprintf(timeString, "%04d%02d%02d%02d%02d%02d.%06.0lf", year, month, day, hour, minute, second, microSecond);
 	if(_setTime(timeString)){
@@ -133,6 +129,7 @@ int penguin_tracking_setTime(int year, int month, int day, int hour, int minute,
  * Set the time to the current machine time.
  */
 int penguin_tracking_setCurrentTime(double microSecondOffset){
+	std::lock_guard<std::mutex> lock(trackingMutex);
 	tmReset(p.vtm);
 
 	char timeString[24];
@@ -184,6 +181,7 @@ int _setTime(char* timeString){
  * Set an object to calculate its position. 
  */
 int penguin_tracking_setObject(glacier_CelestialObjectClass_t* object){
+	std::lock_guard<std::mutex> lock(trackingMutex);
 	return _setObject(object, 0);//mode 0 for position.
 /*
 	int ival = trk_10(glacier_CelestialObjectGetSource(object), 0, 
@@ -206,6 +204,7 @@ int penguin_tracking_setObject(glacier_CelestialObjectClass_t* object){
  * Set an object to calculate its radial velocity. 
  */
 int penguin_tracking_setObjectForVelocity(glacier_CelestialObjectClass_t* object){
+	std::lock_guard<std::mutex> lock(trackingMutex);
 	_calcSetXinIVFlags(glacier_CelestialObjectGetDefinition(object), glacier_CelestialObjectGetFrame(object));
 	return _setObject(object, 3);//mode 3 for velocity.
 /*
@@ -271,7 +270,7 @@ void _calcSetXinDpof(int coord, double x, double y){
 	if(DEBUG){//090605 in
 		uM("_calcSetXinDpof() invoked");
 	}
-	_standInLineOfQueue();
+	std::lock_guard<std::mutex> lock(trackingMutex);
 
 	p.xin.iapflg = coord;
 	/* I think the following is not expected usage of trk45. */
@@ -291,7 +290,6 @@ void _calcSetXinDpof(int coord, double x, double y){
 		uM1("_calcSetXinDpof(); Invalid coord: %d", coord);
 	}
 
-	_unLock();
 	if(DEBUG){//090605 in
 		uM("_calcSetXinDpof() return");
 	}
@@ -305,7 +303,7 @@ glacier_TrackingInformationClass_t* penguin_tracking_work(){
 	if(DEBUG){//090605 in
 		uM("penguin_tracking_work() invoked");
 	}
-	_standInLineOfQueue();
+	std::lock_guard<std::mutex> lock(trackingMutex);
 
 /* 090605 out
 	_calcSetXinIFlags(1, 3, 1, 1);
@@ -371,7 +369,6 @@ uM2("20231127 penguin_tracking.cpp  antenna_cmd[rad]  p.xout.dazel[0] = %f, p.xo
 	}
 	p.sparceLogCounter++;//090604 in
 
-	_unLock();
 	if(DEBUG){//090605 in
 		uM("penguin_tracking_work() return");
 	}
@@ -385,7 +382,7 @@ double penguin_tracking_workForVelocity(){
 	if(DEBUG){//090605 in
 		uM("penguin_tracking_workForVelocity() invoked");
 	}
-	_standInLineOfQueue();
+	std::lock_guard<std::mutex> lock(trackingMutex);
 
 /* 090605 out
 	_calcSetXinIFlags(1, 3, 1, 1);
@@ -397,23 +394,22 @@ double penguin_tracking_workForVelocity(){
 	//! trk_20 (観測該当時刻の設定 YYYYMMDDhhmmss.0 (JST))
 	if(tjcd2m(p.cstart, &dtime) == 1){  //!< JST時系の暦日付からMJDへの変換
 		uM("tjcd2m: Error");
-		return NULL;
+		return 0.0;
 	}
 	int ival = trk_20(dtime, p.xin, &p.xout);
 	if(ival == -1){
 		uM("trk_20: Argument check error");
-		return NULL;
+		return 0.0;
 	}
 	else if (ival == -2) {
 		uM("trk_20: Local error end");
-		return NULL;
+		return 0.0;
 	}
 
 	//! VRAD (アンテナから見た視線速度) の算出
 	double res;
  	trk_velo_(&res);
 
-	_unLock();
 	if(DEBUG){//090605 in
 		uM("penguin_tracking_workForVelocity() return");
 	}
@@ -427,11 +423,10 @@ void penguin_tracking_setRestFrequencyForVelocity(double freq){
 	if(DEBUG){//090605 in
 		uM("penguin_tracking_setRestFrequencyForVelocity() invoked");
 	}
-	_standInLineOfQueue();
+	std::lock_guard<std::mutex> lock(trackingMutex);
 
 	p.xin.dobsfq = freq;
 
-	_unLock();
 	if(DEBUG){//090605 in
 		uM("penguin_tracking_setRestFrequencyForVelocity() return");
 	}
@@ -441,6 +436,7 @@ void penguin_tracking_setRestFrequencyForVelocity(double freq){
 * [Hz]
 */
 double penguin_tracking_getDopplerFrequency(){
+	std::lock_guard<std::mutex> lock(trackingMutex);
 	return p.xout.dflkfq;
 }
 
@@ -455,14 +451,13 @@ void _calcSetXinIFlags(int irpflg, int iapflg, int irsflg, int iasflg){
 	if(DEBUG){//090605 in
 		uM("_calcSetXinIFlags() invoked");
 	}
-	_standInLineOfQueue();
+	std::lock_guard<std::mutex> lock(trackingMutex);
 
 	p.xin.irpflg = irpflg;
 	p.xin.iapflg = iapflg;
 	p.xin.irsflg = irsflg;
 	p.xin.iasflg = iasflg;
 //printf("20241008 _calcSetXinIFlags() iapflg = %f, iasflg = %f", iapflg, iasflg);
-	_unLock();
 	if(DEBUG){//090605 in
 		uM("_calcSetXinIFlags() return");
 	}
@@ -477,12 +472,11 @@ void _calcSetXinIScn(int itnscn, int inoscn){
 	if(DEBUG){//090605 in
 		uM("_calcSetXinIScn() invoked");
 	}
-	_standInLineOfQueue();
+	std::lock_guard<std::mutex> lock(trackingMutex);
 
 	p.xin.itnscn = itnscn;
 	p.xin.inoscn = inoscn;
 
-	_unLock();
 	if(DEBUG){//090605 in
 		uM("_calcSetXinIScn() return");
 	}
@@ -492,12 +486,9 @@ void _calcSetXinIVFlags(int ivdef, int ivref){
 	if(DEBUG){//090605 in
 		uM("_calcSetXinIFlag() invoked");
 	}
-	_standInLineOfQueue();
-
 	p.xin.ivdef = ivdef;
 	p.xin.ivref = ivref;
 
-	_unLock();
 	if(DEBUG){//090605 in
 		uM("_calcSetXinIFlag() return");
 	}
@@ -525,7 +516,7 @@ void _calcSetXinDscn4(int coord, double dscnst0, double dscnst1, double dscned0,
 	if(DEBUG){//090605 in
 		uM("_calcSetXinDscn4() invoked");
 	}
-	_standInLineOfQueue();
+	std::lock_guard<std::mutex> lock(trackingMutex);
 
 	p.xin.iasflg = coord;
 	p.xin.dscnst[0] = dscnst0;
@@ -533,7 +524,6 @@ void _calcSetXinDscn4(int coord, double dscnst0, double dscnst1, double dscned0,
 	p.xin.dscned[0] = dscned0;
 	p.xin.dscned[1] = dscned1;
 
-	_unLock();
 	if(DEBUG){//090605 in
 		uM("_calcSetXinDscn4() return");
 	}
@@ -600,32 +590,4 @@ int _setEnvironmentForTrk45(){
 	_calcSetXinIScn(1 ,1);//090605 in
 
 	return 0;//normal end
-}
-
-
-
-//////////////// To be thread-safe... ////////////////
-
-#define QUEUE_LOOP_NUMBER 4096
-void _standInLineOfQueue(){
-	if(p.queueLast == QUEUE_LOOP_NUMBER){
-		p.queueLast = 1;
-	}else{
-		p.queueLast++;
-	}
-	const int queueID = p.queueLast;
-	//printf("[%d]", queueID);
-
-	//At the first invocation of _standInLineOfQueue(), p.currentLock is 1 and it goes immediately.
-	while(p.currentLock != queueID){
-		printf(".");
-	}
-	return;
-}
-void _unLock(){
-	if(p.currentLock == QUEUE_LOOP_NUMBER){
-		p.currentLock = 1;
-	}else{
-		p.currentLock++;
-	}
 }

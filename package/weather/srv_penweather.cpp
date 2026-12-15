@@ -12,6 +12,7 @@
 #include <stdio.h>
 #include <time.h>
 #include <pthread.h>
+#include <mutex>
 #include <math.h>
 #include <stdlib.h>
 #include <sys/file.h>
@@ -31,6 +32,7 @@
 
 static netServerClass_t* net = NULL;
 static tThrdWeath thrd;
+static std::mutex sampleMutex;
 static int checkdata[3];
 
 static void _weathSaveLog(tDatWeath* dst, tmClass_t* dtm);
@@ -91,17 +93,16 @@ int _weathGetData(tDatWeath *dst, tmClass_t* dtm){
   int ret = penguin_weather_init(DEVFILE);
   if(ret){
     uM1("ERROR:: penguin_weather_init() return %d", ret);
-    penguin_weather_end();
-    return -1;
+    dst->status = 1;
+    return dst->status;
   }
   dst->status = 0;
-  penguin_weather_getData(rawdata);
+  ret = penguin_weather_getData(rawdata);
   tmReset(dtm);
 
-  if(rawdata == NULL){
+  if(ret != 0){
     uM("_weathGetData(); penguin_weather_getData() failed.");
     dst->status = 1;
-    _weathSaveLog(dst, dtm);
   }
   else{
     if(rawdata[0] < -90 || rawdata[0] > 30){ // [degC]
@@ -223,6 +224,7 @@ void* _weathThrdStatus(void* p){
   tmReset(thrd.vtm);
   thrd.thrdStatusRun = 1;
 
+  tDatWeath sample = thrd.p.datWeath;
   while(thrd.thrdStatusRun){
     if(tmGetLag(thrd.vtm) < interval){
       tmSleepMSec(interval * 10.0);
@@ -231,7 +233,11 @@ void* _weathThrdStatus(void* p){
     interval = thrd.interval; // from second iteration, wait for interval [sec]
     thrd.thrdRet = -1;
     tmReset(thrd.vtm);
-    ret = _weathGetData(&thrd.p.datWeath,thrd.dtm);
+    ret = _weathGetData(&sample,thrd.dtm);
+    {
+      std::lock_guard<std::mutex> lock(sampleMutex);
+      thrd.p.datWeath = sample;
+    }
     if(ret!=0){
       uM1("ERROR:: weathGetData has invalid status (%d)",ret);
     }
@@ -343,7 +349,12 @@ int main(int argc, char* argv[]){
       else{
         _weathManageReq(&thrd.p.reqWeath);
       }
-      ret = netsvWrite(net, (const unsigned char*)&thrd.p.datWeath, sizeof(tDatWeath));
+      tDatWeath sample;
+      {
+        std::lock_guard<std::mutex> lock(sampleMutex);
+        sample = thrd.p.datWeath;
+      }
+      ret = netsvWrite(net, (const unsigned char*)&sample, sizeof(sample));
       if(ret <= 0){
         uM1("main(); netsvWrite(); return %d", ret);
         break;

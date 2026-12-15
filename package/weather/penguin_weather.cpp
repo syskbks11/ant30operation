@@ -29,14 +29,14 @@ static int _send_receive(const char* cmd, int length);
 static void _buffered_write(int id, const char* buf, const unsigned int size);
 static int _send_frame(char const* cmd, int length);
 static int _receive_more(int id, int length);
-static int _isMessageCompleted();
+static int _messageState(int received);
 
 int penguin_weather_init(const char* devName){
   /* open device file */
   const int fd = open(devName,O_RDWR | O_NOCTTY);// open as readable/writable w/o tty operation
   if(fd<0){
     perror(devName);
-  	exit(1);
+    return -1;
   }
   // printf("%s opened as a penguin_weather.\n", devName);
 
@@ -136,21 +136,19 @@ int _send_frame(const char* cmd, int length){
 
 
 int penguin_weather_receive(){
-  memset(p.message, 0, 256);
+  memset(p.message, 0, sizeof(p.message));
   int res = _receive(p.id);
-  int i = 0;//081226 in
-  while(!_isMessageCompleted()){
-    //fflush(stdout);//090113 in
-    res = _receive_more(p.id, res);
-    if(i >= 3){//090216 in
-      //if(i >= 2){//090113 in
-      //if(i > 20){//081226 in
+  for(int i = 0; res >= 0; ++i){
+    int state = _messageState(res);
+    if(state != 0)
+      return state < 0 ? -1 : res;
+    if(i == 4 || res == sizeof(p.message)){
       printf("penguin_weather_receive(); timeout.\n");
-      fflush(stdout);//090113 in
-      break;//090113 in
+      fflush(stdout);
+      return -1;
     }
     usleep(1000*10);
-    i++;//081226 in
+    res = _receive_more(p.id, res);
   }
   return res;
 }
@@ -159,7 +157,9 @@ char* penguin_weather_getMassage(){
   return p.message;
 }
 
-int _isMessageCompleted(){
+int _messageState(int received){
+  if(received < 5)
+    return 0;
   if(p.message[0] != 0x01)
     return 0;
   if(p.message[1] == 0x00)
@@ -171,6 +171,10 @@ int _isMessageCompleted(){
 
   uint16_t num;
   memcpy(&num, p.message+3, sizeof(uint16_t));
+  if(num > sizeof(p.message) - 7)
+    return -1;
+  if(received < num + 7)
+    return 0;
   if(p.message[num+5] == 0x00 && p.message[num+6] == 0x00)
     return 0;
   return 1;

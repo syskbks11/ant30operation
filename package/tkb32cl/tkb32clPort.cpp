@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <memory.h>
 #include <string.h>
+#include <stddef.h>
 #include "../libtkb/src/libtkb.h"
 #include "tkb32clPort.h"
 
@@ -69,28 +70,27 @@ int tkb32clPortGetAns(tAns** ans){
   unsigned char* buf;
 
   //!Get Answer
-  ret = netclRead(p.net, (unsigned char*)&ansSize, sizeof(long));
-  size = sizeof(long);
-  if(ansSize <= 0){
+  size = 0;
+  while(size < (long)sizeof(ansSize)){
+    ret = netclRead(p.net, (unsigned char*)&ansSize + size, sizeof(ansSize) - size);
+    if(ret <= 0)
+      return -101;
+    size += ret;
+  }
+  if(ansSize < (long)offsetof(tAns, data) + 1 || ansSize > 1024 * 1024){
     return -1;
   }
   buf = new unsigned char[ansSize];
   memset(buf, 0, ansSize);
   *((long*)buf) = ansSize;
-  for(int i=0; size < ansSize && i < 10; i++){
+  while(size < ansSize){
     ret = netclRead(p.net, buf + size, ansSize - size);
-    if(ret < 0){
+    if(ret <= 0){
       uM1("tkb32clPortGetAns(); netclRead(); error %d", ret);
       delete[] buf;
       return -101;
     }
     size += ret;
-    tmSleepMSec(1);//10msec待ってデータを更新する
-  }
-  if(size != ansSize){
-    uM2("tkb32clPortGetAns(); buf size error size=%ld ansSize=%ld", size, ansSize);
-    delete[] buf;
-    return -101;
   }
 
   int ver = ((tAns*)buf)->ansVer;

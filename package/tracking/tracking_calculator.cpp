@@ -108,9 +108,8 @@ int allInteractiveMode(){
 		fgets(tmpstr, 256, stdin);
 		res = sscanf(tmpstr, "%d",&object);
     //		object = strtol(tmpstr, (char**)NULL, 10);
-	}else if(coordinate == CELESTIAL_OBJECT_COORDINATE_RADEC){
-		object = CELESTIAL_OBJECT_SOURCE_OUT;
-	}else if(coordinate == CELESTIAL_OBJECT_COORDINATE_RADEC){
+	}else if(coordinate == CELESTIAL_OBJECT_COORDINATE_RADEC ||
+	         coordinate == CELESTIAL_OBJECT_COORDINATE_LB){
 		object = CELESTIAL_OBJECT_SOURCE_OUT;
 	}else if(coordinate == CELESTIAL_OBJECT_COORDINATE_AZEL){
 		object = CELESTIAL_OBJECT_SOURCE_AZEL;
@@ -132,13 +131,13 @@ int allInteractiveMode(){
 	double xOffset = 0;
 	double yOffset = 0;
 	if(coordinate != CELESTIAL_OBJECT_COORDINATE_PLANET){
-		printf("Enter X [xxx.xx; (%d deg)] > ", x);
+		printf("Enter X [xxx.xx; (%g deg)] > ", x);
 		fflush(stdout);
 		fgets(tmpstr, 256, stdin);
 		res = sscanf(tmpstr, "%lf",&x);
     //		x = strtod(tmpstr, (char**)NULL);
 
-		printf("Enter Y [+-yy.yy; (%d deg)] > ", y);
+		printf("Enter Y [+-yy.yy; (%g deg)] > ", y);
 		fflush(stdout);
 		fgets(tmpstr, 256, stdin);
 		res = sscanf(tmpstr, "%lf",&y);
@@ -150,13 +149,13 @@ int allInteractiveMode(){
 	res = sscanf(tmpstr, "%d",&offsetCoordinate);
   //	xOffset = strtod(tmpstr, (char**)NULL);
 
-	printf("Enter X Offset [xxx.xx; (%d deg)] > ", xOffset);
+	printf("Enter X Offset [xxx.xx; (%g deg)] > ", xOffset);
 	fflush(stdout);
 	fgets(tmpstr, 256, stdin);
 	res = sscanf(tmpstr, "%lf",&xOffset);
   //	xOffset = strtod(tmpstr, (char**)NULL);
 
-	printf("Enter Y Offset [+-yy.yy; (%d deg)] > ", yOffset);
+	printf("Enter Y Offset [+-yy.yy; (%g deg)] > ", yOffset);
 	fflush(stdout);
 	fgets(tmpstr, 256, stdin);
 	res = sscanf(tmpstr, "%lf",&yOffset);
@@ -174,19 +173,19 @@ int allInteractiveMode(){
 
 	double ddAz = 0;//[deg]
 	double ddEl = 0;//[deg]
-	printf("Enter ddAz of Pointing Offset [+-x.xxxx; (%d deg)] > ", ddAz);
+	printf("Enter ddAz of Pointing Offset [+-x.xxxx; (%g deg)] > ", ddAz);
 	fflush(stdout);
 	fgets(tmpstr, 256, stdin);
 	res = sscanf(tmpstr, "%lf",&ddAz);
 
-	printf("Enter ddEl of Pointing Offset [+-y.yyyy; (%d deg)] > ", ddEl);
+	printf("Enter ddEl of Pointing Offset [+-y.yyyy; (%g deg)] > ", ddEl);
 	fflush(stdout);
 	fgets(tmpstr, 256, stdin);
 	res = sscanf(tmpstr, "%lf",&ddEl);
 
 	glacier_CelestialObjectClass_t* celestialObject = glacier_CelestialObjectInit();
 	glacier_CelestialObjectSetSource(celestialObject, object);
-	glacier_CelestialObjectSetCoordinate(celestialObject, coordinate, x, y);
+	glacier_CelestialObjectSetCoordinate(celestialObject, coordinate, toRadian(x), toRadian(y));
 	glacier_CelestialObjectSetEpoch(celestialObject, epoch);
 
 	penguin_tracking_setObject(celestialObject);
@@ -263,9 +262,8 @@ int realtimeMode(){
 		fflush(stdout);
 		fgets(tmpstr, 256, stdin);
 		object = strtol(tmpstr, (char**)NULL, 10);
-	}else if(coordinate == CELESTIAL_OBJECT_COORDINATE_RADEC){
-		object = CELESTIAL_OBJECT_SOURCE_OUT;
-	}else if(coordinate == CELESTIAL_OBJECT_COORDINATE_RADEC){
+	}else if(coordinate == CELESTIAL_OBJECT_COORDINATE_RADEC ||
+	         coordinate == CELESTIAL_OBJECT_COORDINATE_LB){
 		object = CELESTIAL_OBJECT_SOURCE_OUT;
 	}else if(coordinate == CELESTIAL_OBJECT_COORDINATE_AZEL){
 		object = CELESTIAL_OBJECT_SOURCE_AZEL;
@@ -286,12 +284,12 @@ int realtimeMode(){
 	double xOffset = 0;
 	double yOffset = 0;
 	if(coordinate != CELESTIAL_OBJECT_COORDINATE_PLANET){
-		printf("Enter X [xxx.xx; (%d deg)] > ", x);
+		printf("Enter X [xxx.xx; (%g deg)] > ", x);
 		fflush(stdout);
 		fgets(tmpstr, 256, stdin);
 		res = sscanf(tmpstr, "%lf",&x);
 
-		printf("Enter Y [+-yy.yy; (%d deg)] > ", y);
+		printf("Enter Y [+-yy.yy; (%g deg)] > ", y);
 		fflush(stdout);
 		fgets(tmpstr, 256, stdin);
 		res = sscanf(tmpstr, "%lf",&y);
@@ -302,24 +300,24 @@ int realtimeMode(){
 	fgets(tmpstr, 256, stdin);
 	res = sscanf(tmpstr, "%d",&offsetCoordinate);
 
-	printf("Enter X Offset [xxx.xx; (%d deg)] > ", xOffset);
+	printf("Enter X Offset [xxx.xx; (%g deg)] > ", xOffset);
 	fflush(stdout);
 	fgets(tmpstr, 256, stdin);
 	res = sscanf(tmpstr, "%lf",&xOffset);
 
-	printf("Enter Y Offset [+-yy.yy; (%d deg)] > ", yOffset);
+	printf("Enter Y Offset [+-yy.yy; (%g deg)] > ", yOffset);
 	fflush(stdout);
 	fgets(tmpstr, 256, stdin);
 	res = sscanf(tmpstr, "%lf",&yOffset);
 
 	double ddAz = 0;//[deg]
 	double ddEl = 0;//[deg]
-	printf("Enter ddAz of Pointing Offset [+-x.xxxx; (%d deg)] > ", ddAz);
+	printf("Enter ddAz of Pointing Offset [+-x.xxxx; (%g deg)] > ", ddAz);
 	fflush(stdout);
 	fgets(tmpstr, 256, stdin);
 	res = sscanf(tmpstr, "%lf",&ddAz);
 
-	printf("Enter ddEl of Pointing Offset [+-y.yyyy; (%d deg)] > ", ddEl);
+	printf("Enter ddEl of Pointing Offset [+-y.yyyy; (%g deg)] > ", ddEl);
 	fflush(stdout);
 	fgets(tmpstr, 256, stdin);
 	res = sscanf(tmpstr, "%lf",&ddEl);
@@ -338,7 +336,7 @@ int realtimeMode(){
 
 	glacier_CelestialObjectClass_t* celestialObject = glacier_CelestialObjectInit();
 	glacier_CelestialObjectSetSource(celestialObject, object);
-	glacier_CelestialObjectSetCoordinate(celestialObject, coordinate, x, y);
+	glacier_CelestialObjectSetCoordinate(celestialObject, coordinate, toRadian(x), toRadian(y));
 	glacier_CelestialObjectSetEpoch(celestialObject, epoch);
 
 	double microsecondOffset = 0;

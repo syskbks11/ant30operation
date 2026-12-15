@@ -26,8 +26,10 @@ all:
 	mkdir -p ../tcs01/bin
 	mkdir -p ../tcs01/log/ant30
 	cp motor_rpcomfit/test_penmotor ../tcs01/bin/
-	cp weather/test_penweather ../tcs01/bin/
-	cp weather/srv_penweather ../tcs01/bin/
+#	cp weather/test_penweather ../tcs01/bin/
+#	cp weather/srv_penweather ../tcs01/bin/
+	cp powermeter_rpcomfit/srv_penpowermeter ../tcs01/bin/
+	cp powermeter_rpcomfit/cln_powermeter ../tcs01/bin/
 	cp signalG/signalGTest ../tcs01/bin/
 	cp signalG/srvSignalG ../tcs01/bin/
 	cp ./ant30/tkb32 ../tcs01/bin/ant30

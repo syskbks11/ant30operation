@@ -841,7 +841,7 @@ create_winTkb32clGUI (void* _p)
 
   labSAHardwareStatus =
     gtk_label_new (_
-		   ("Status\nRSkyTime [sec]  OnOffTime [sec]\nExec code\nError code\nTsys [K]\nTotal Power [dBm]"));
+			   ("Status\nRSkyTime [sec]  OnOffTime [sec]\nExec code\nError code\nTsys [K]\nTotal Power [dBm]\nPower Meter [dBm]"));
   gtk_widget_show (labSAHardwareStatus);
   gtk_table_attach (GTK_TABLE (tableDevice), labSAHardwareStatus, 3, 4, 14,
 		    15, (GtkAttachOptions) (GTK_FILL),

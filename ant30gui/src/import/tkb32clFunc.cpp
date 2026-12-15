@@ -40,6 +40,8 @@ typedef struct sParamTkb32cl{
   ObservationStatus observationStatus;
   bool hasLoadWeatherTracking;
   LoadWeatherTracking loadWeatherTracking;
+  bool hasPowerMeter;
+  PowerMeterStatus powerMeter;
 }tParamTkb32cl;
 
 static tParamTkb32cl p;
@@ -159,7 +161,7 @@ static int requestStatus(int flags){
   p.req->size = size;
   p.req->reqVer = TKB32_REQ_VER;
   p.req->reqFlg = 0;//Status
-  p.req->data = flags;
+  *reinterpret_cast<unsigned char*>(&p.req->data) = static_cast<unsigned char>(flags);
   ret = tkb32clPortReq(p.req);
   uM1("tkb32clFuncReqStatus(); tkb32clPortReq(); return %d", ret);
   if(ret){
@@ -186,11 +188,12 @@ int tkb32clFuncReqStatus(){
   p.hasWeatherOverrides = false;
   p.hasObservationStatus = false;
   p.hasLoadWeatherTracking = false;
+  p.hasPowerMeter = false;
 
   int ret = requestStatus(TKB32_STATUS_LOAD_TEMPERATURE | TKB32_STATUS_WEATHER |
                           TKB32_STATUS_ENVIRONMENT_DEFAULTS | TKB32_STATUS_INDEPENDENT_TEMPERATURES |
                           TKB32_STATUS_INDEPENDENT_WEATHER | TKB32_STATUS_OBSERVATION |
-                          TKB32_STATUS_LOAD_WEATHER_TRACKING);
+                          TKB32_STATUS_LOAD_WEATHER_TRACKING | TKB32_STATUS_POWER_METER);
   if(ret){
     return ret;
   }
@@ -207,7 +210,9 @@ int tkb32clFuncReqStatus(){
   const size_t overridesOffset = defaultsOffset + sizeof(p.loadTemperatures) + sizeof(p.weatherDefaults);
   const size_t observationOffset = overridesOffset + sizeof(p.weatherOverrides);
   const size_t trackingOffset = observationOffset + sizeof(p.observationStatus);
-  p.hasLoadWeatherTracking = replySize == trackingOffset + sizeof(p.loadWeatherTracking);
+  const size_t powerMeterOffset = trackingOffset + sizeof(p.loadWeatherTracking);
+  p.hasPowerMeter = replySize == powerMeterOffset + sizeof(p.powerMeter);
+  p.hasLoadWeatherTracking = replySize == powerMeterOffset || p.hasPowerMeter;
   p.hasObservationStatus = replySize == trackingOffset || p.hasLoadWeatherTracking;
   p.hasWeatherOverrides = replySize == observationOffset || p.hasObservationStatus;
   p.hasEnvironmentDefaults = replySize == overridesOffset || p.hasWeatherOverrides;
@@ -234,6 +239,9 @@ int tkb32clFuncReqStatus(){
   }
   if(p.hasLoadWeatherTracking){
     memcpy(&p.loadWeatherTracking, (const unsigned char*)p.ans + trackingOffset, sizeof(p.loadWeatherTracking));
+  }
+  if(p.hasPowerMeter){
+    memcpy(&p.powerMeter, (const unsigned char*)p.ans + powerMeterOffset, sizeof(p.powerMeter));
   }
   const tAnsState* s = &p.stat;
   char tmp[10240];
@@ -555,6 +563,10 @@ int tkb32clFuncReqEnd(){
 
 const tAnsState* tkb32clFuncGetAnsData(){
   return (const tAnsState*)&p.stat;
+}
+
+const PowerMeterStatus* tkb32clFuncGetPowerMeter(){
+  return p.hasPowerMeter ? &p.powerMeter : NULL;
 }
 
 /* 090616 moved to tkb32clPort.cpp

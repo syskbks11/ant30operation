@@ -27,6 +27,7 @@
 #include "acu.h"
 #include "chop.h"
 #include "loadTemperature.h"
+#include "powerMeter.h"
 #include "fe.h"
 #include "if.h"
 //#include "calc2.h"
@@ -630,7 +631,8 @@ int getAnsData(unsigned char** ans, int *ansSize){
     uM("getAnsData(); get data");
     uM1("getAnsData(); pParser.req->reqFlg=%d", pParser.req->reqFlg)
     // uM1("20231030; ansflg = %d", pParser.ans->ansFlg);
-    const int statusFlags = pParser.req->size == offsetof(tReq, data) + 1 ? pParser.req->data : 0;
+    const int statusFlags = pParser.req->size == offsetof(tReq, data) + 1 ?
+                            static_cast<unsigned char>(pParser.req->data) : 0;
     const bool includeLoadTemperature = statusFlags & TKB32_STATUS_LOAD_TEMPERATURE;
     const bool includeWeather = statusFlags & TKB32_STATUS_WEATHER;
     const size_t weatherOffset = headSize + sizeof((*p).stat) +
@@ -644,7 +646,9 @@ int getAnsData(unsigned char** ans, int *ansSize){
     const bool includeObservation = statusFlags & TKB32_STATUS_OBSERVATION;
     const size_t trackingOffset = observationOffset + (includeObservation ? sizeof(ObservationStatus) : 0);
     const bool includeTracking = statusFlags & TKB32_STATUS_LOAD_WEATHER_TRACKING;
-    size = trackingOffset + (includeTracking ? sizeof(load.tracking) : 0);
+    const size_t powerMeterOffset = trackingOffset + (includeTracking ? sizeof(load.tracking) : 0);
+    const bool includePowerMeter = statusFlags & TKB32_STATUS_POWER_METER;
+    size = powerMeterOffset + (includePowerMeter ? sizeof(PowerMeterStatus) : 0);
     pParser.ans = (tAns*)new unsigned char[size];
     pParser.ans->size = size;
     pParser.ans->ansFlg = 0;
@@ -684,6 +688,10 @@ int getAnsData(unsigned char** ans, int *ansSize){
     }
     if(includeTracking){
       memcpy((unsigned char*)pParser.ans + trackingOffset, &load.tracking, sizeof(load.tracking));
+    }
+    if(includePowerMeter){
+      const PowerMeterStatus power = powerMeterGetStatus();
+      memcpy((unsigned char*)pParser.ans + powerMeterOffset, &power, sizeof(power));
     }
   }
   else if(pParser.req->reqFlg == TKB32_REQ_SET_LOAD_TEMPERATURE ||

@@ -10,6 +10,7 @@
 #include "../../../package/ant30/loadTemperatureProtocol.h"
 #include "../../../package/ant30/weatherSettingsProtocol.h"
 #include "../../../package/ant30/observationStatusProtocol.h"
+#include "../../../package/ant30/powerMeterProtocol.h"
 
 #ifdef __cplusplus
 extern "C"{
@@ -59,6 +60,7 @@ extern "C"{
   int tkb32clFuncReqSaStart(int OnOffR);
   int tkb32clFuncReqSaStop();
   const tAnsState* tkb32clFuncGetAnsData();
+  const PowerMeterStatus* tkb32clFuncGetPowerMeter();
   
   //!Obs関連
   const ObservationStatus* tkb32clFuncGetObservationStatus();

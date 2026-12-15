@@ -242,12 +242,24 @@ int idle_func_winTkb32clGUI(void* _p){
   gtk_text_buffer_set_text (gtk_text_view_get_buffer (GTK_TEXT_VIEW (p->txtIf2)), _(tmp), -1);
 
   /* SA Hardware */
-  sprintf(tmp, "%s\n%s %s\n%s\n%s\n%e\n%e",
+  const PowerMeterStatus* power = tkb32clFuncGetPowerMeter();
+  gchar powerText[64];
+  if(power && power->state == POWER_METER_MEASURED){
+    g_snprintf(powerText, sizeof(powerText), "%.2f", power->dbm);
+  }
+  else if(power && power->state == POWER_METER_HELD){
+    g_snprintf(powerText, sizeof(powerText), "%.2f (%s)", power->dbm, _("Held"));
+  }
+  else{
+    g_strlcpy(powerText, power && power->state == POWER_METER_DISABLED ?
+              _("Disabled") : _("Unavailable"), sizeof(powerText));
+  }
+  sprintf(tmp, "%s\n%s %s\n%s\n%s\n%e\n%e\n%s",
     errnoStr(s->saacqState),
     confGetStr("RSkyTime"), confGetStr("OnOffTime"),
     errnoSaacqExe(s->saacqExe),
     errnoSaacqErr(s->saacqErr),
-    s->saacqTsys, s->saacqTotPow);
+    s->saacqTsys, s->saacqTotPow, powerText);
   gtk_text_buffer_set_text (gtk_text_view_get_buffer (GTK_TEXT_VIEW (p->txtSaacq)), _(tmp), -1);
 
   //if(p->show){

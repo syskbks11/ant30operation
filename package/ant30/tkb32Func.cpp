@@ -31,6 +31,7 @@
 #include "acu.h"
 #include "chop.h"
 #include "loadTemperature.h"
+#include "powerMeter.h"
 #include "fe.h"
 #include "if.h"
 #include "calcBoth.h"
@@ -239,6 +240,7 @@ int init(){
   }
 
   //! モニタリングスレッド起動
+  powerMeterInit();
   p.thrdUpdateRun = 1;
   int state = pthread_create(&p.thrdUpdateId, NULL, thrdUpdate, NULL);
   if(state != 0){
@@ -263,6 +265,7 @@ int end(){
 
   isEndInvoked = 1;
 
+  powerMeterEnd();
   obsStop();
   if(p.thrdUpdateRun == 1){
     p.thrdUpdateRun = 0;

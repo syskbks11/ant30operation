@@ -1376,7 +1376,8 @@ Real 2ndLoFreq [GHz] Amp [dBm]</property>
 Exec code
 Error code
 Tsys [K]
-Total Power [dBm/Hz]</property>
+Total Power [dBm/Hz]
+Power Meter [dBm]</property>
 	      <property name="use_underline">False</property>
 	      <property name="use_markup">False</property>
 	      <property name="justify">GTK_JUSTIFY_LEFT</property>
