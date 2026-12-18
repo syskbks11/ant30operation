@@ -14,6 +14,16 @@
 
 @SET_MAKE@
 
+# Run the recipes from the directory containing this Makefile.
+makefile_path := $(realpath $(lastword $(MAKEFILE_LIST)))
+makefile_dir := $(patsubst %/,%,$(dir $(makefile_path)))
+ifneq ($(CURDIR),$(makefile_dir))
+.PHONY: $(or $(MAKECMDGOALS),all) build-in-makefile-dir
+$(or $(MAKECMDGOALS),all): build-in-makefile-dir
+build-in-makefile-dir:
+	$(MAKE) -C "$(makefile_dir)" -f "$(notdir $(makefile_path))" $(MAKECMDGOALS)
+else
+
 srcdir = @srcdir@
 top_srcdir = @top_srcdir@
 VPATH = @srcdir@
@@ -540,3 +550,5 @@ clean-local:
 # Tell versions [3.59,3.63) of GNU make to not export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
 .NOEXPORT:
+
+endif
