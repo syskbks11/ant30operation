@@ -1,0 +1,29 @@
+C---------------------------------------------------------------------C
+C                                                                     C
+C      TABLE OF ASTRONOMICAL CONSTANT : IERS STANDARDS ( 1990 )       C
+C                                                                     C
+C  DVLLGT : 光速[m/sec]                                               C
+C  DMRLPE : 月／地球質量比                                            C
+C  DASUNT : １天文単位[m]                                             C
+C  DGSHGS : 太陽重力定数(=重力定数×太陽質量)[m**3/sec*2]             C
+C  DSLMSS : 太陽質量[Kg]                                              C
+C  DMRPPS : 太陽／惑星質量比  水星、金星、地球、火星、木星、土星、    C
+C                             天王星、海王星、冥王星                  C
+C  DVLERT : 地球回転角速度[rad/sec]                                   C
+C                                                                     C
+C---------------------------------------------------------------------C
+C                                  * LIGHT VELOCITY                   *
+      COMMON / XIERST /   DVLLGT,                                      
+C                                  * MASS RATIO : MOON / EARTH        *
+     +                    DMRLPE,                                      
+C                                  * ASTRONOMICAL UNIT                *
+     +                    DASUNT,                                     
+C                                  * HELIOCENTRIC GRAVITY CONSTANT    *
+     +                    DGSHGS,                                     
+C                                  * SOLAR MASS                       *
+     +                    DSLMSS,                                      
+C                                  * MASS RATIO : SUN / PLANET        *
+     +                    DMRPPS(9),                                  
+C                                  * VELOCITY OF EARTH'S ROTATION     *
+     +                    DVLERT                                     
+C                                                                       

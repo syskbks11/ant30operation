@@ -1,0 +1,42 @@
+C---------------------------------------------------------------------C 
+C                                                                     C 
+C     INFORMATION TABLE FOR TIME SCALES & EARTH ROTATION              C 
+C
+C  DCORPR : UT1-TAI
+C  DNPLXY : 極運動　Ｘ成分、Ｙ成分
+C  DPDATE : エポックの暦日
+C  DCENTR : J2000からのユリウス世紀
+C  DJDTAI : TAIでのＭＪＤ
+C  DTDBJD : TDBでのＭＪＤ
+C  DJDTAI : グリニッジ視恒星時
+C  DXLAST : ローカル視恒星時
+C  ILEAPT : TAI-UTC[sec]                                              C
+C  IPMSEC : 
+C  ICTOTA : 
+C  ICEPOC ;
+C  JPDAYS : 通算日[day]                                               C
+C                                                                     C 
+C---------------------------------------------------------------------C 
+C                                  * UT1-TAI                          * 
+      COMMON  / XTMERT /   DCORPR,                                      
+C                                  * POLAR MOTION                     * 
+     +                     DNPLXY(2),                                   
+C                                  * CALENDER DATE OF AN EPOCH        * 
+     +                     DPDATE,                                      
+C                                  * JULIAN CENTURIES FROM J2000      * 
+     +                     DCENTR(2),                                   
+C                                  * MJD IN TAI & TDB                 * 
+     +                     DJDTAI,   DTDBJD,                            
+C                                  * SIDEREAL TIME : GAST & LAST      * 
+     +                     DXGAST,    DXLAST,                           
+C                                  * TAI-UTC         : LEAP SECOND    * 
+     +                     ILEAPT,                                      
+C                                  * INTEGRATED MILLI-SECONDS FROM OH * 
+     +                     IPMSEC,                                      
+C                                  * TOTAL CALCULATIONS IN A SCAN     * 
+     +                     ICTOTA,                                      
+C                                  * CALCULATION COUNTER IN A SCAN    * 
+     +                     ICEPOC,                                      
+C                                  * INTEGRATED DAYS FROM JANUARY 1   * 
+     +                     JPDAYS                                       
+C                                                                       

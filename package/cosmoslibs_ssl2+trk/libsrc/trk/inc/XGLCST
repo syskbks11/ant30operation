@@ -1,0 +1,43 @@
+C---------------------------------------------------------------------C 
+C                                                                     C 
+C      GALACTIC STANDARDS : J2000 & B1950                             C 
+C                                                                     C 
+C  DSMTJ2 : 太陽系の運動方向Ｊ２０００年分点[rad]                     C
+C             赤緯、赤経                                              C
+C  DSMTB1 : 太陽系の運動方向Ｂ１９５０年分点[rad]                     C
+C             赤緯、赤経                                              C
+C  DGNPRA : 銀河北極の赤経[rad]                                       C
+C             Ｊ２０００年分点、Ｂ１９５０年分点                      C
+C  DGNPDE : 銀河北極の赤緯[rad]                                       C
+C             Ｊ２０００年分点、Ｂ１９５０年分点                      C
+C  DGNCRA : 銀河中心の赤経[rad]                                       C
+C             Ｊ２０００年分点、Ｂ１９５０年分点                      C
+C  DGNCDE : 銀河中心の赤緯[rad]                                       C
+C             Ｊ２０００年分点、Ｂ１９５０年分点                      C
+C  DGANGL : 銀河赤道の対赤道昇交点角[rad]                             C
+C             Ｊ２０００年分点、Ｂ１９５０年分点                      C
+C  DGANRA : 銀河赤道の対赤道昇交点角[rad]                             C
+C             Ｊ２０００年分点、Ｂ１９５０年分点                      C
+C  DWQINC : 銀河赤道の対赤道傾斜角[rad]                               C
+C             Ｊ２０００年分点、Ｂ１９５０年分点                      C
+C                                                                     C
+C---------------------------------------------------------------------C 
+C                                  * SOLAR MOTION (RA,DEC) : J2000    * 
+      COMMON  / XGLCST /   DSMTJ2(2),                                   
+C                                  * SOLAR MOTION (RA,DEC) : B1950    * 
+     +                     DSMTB1(2),                                   
+C                                  * GALACTIC NORTH POLE : RA         * 
+     +                     DGNPRA(2),                                   
+C                                  * GALACTIC NORTH POLE : DEC        * 
+     +                     DGNPDE(2),                                   
+C                                  * GALACTIC CENTER : RA             * 
+     +                     DGCTRA(2),                                   
+C                                  * GALACTIC CENTER : DEC            * 
+     +                     DGCTDE(2),                                   
+C                                  * ASCENDING NODE : GALACTIC LON.   * 
+     +                     DGANGL(2),                                   
+C                                  * ASCENDING NODE : RA              * 
+     +                     DGANRA(2),                                   
+C                                  * INCLINATION OF GALAC. EQUATER    * 
+     +                     DWQINC(2)                                    
+C                                                                       

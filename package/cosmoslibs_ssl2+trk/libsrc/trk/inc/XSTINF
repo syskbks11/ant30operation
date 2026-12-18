@@ -1,0 +1,40 @@
+C---------------------------------------------------------------------C 
+C                                                                     C 
+C     INFORMATION TABLE OF STELLAR APPERANT POSITION                  C 
+C                                                                     C 
+C---------------------------------------------------------------------C 
+C                                       * MAP CENTER ( RA , DEC )     * 
+      COMMON  / XSTINF /   DXFNPS(2),                                   
+C                                       * MAP CENTER ( L , B )        * 
+     +                     DXFNLB(2),                                   
+C                                       * OBSERVING POS. ( RA , DEC ) * 
+     +                     DXOBPS(2),                                   
+C                                       * OBSERVING POS. ( L , B )    * 
+     +                     DXOBLB(2),                                   
+C                                       * POSITION VECTOR AT J2000    * 
+     +                     DXSTPS(3),                                   
+C                                       * GEOCENTRIC APP. POS. VEC.   * 
+     +                     DGCAPS(3),                                   
+C                                       * THE SAME BUT IN RA, DEC     * 
+     +                     DAPSRD(3),                                   
+C                                       * TOPOCENTRIC APP. POS. VEC.  * 
+     +                     DXTCPS(3,6),                                 
+C                                       * THE SAME BUT IN AZ, EL      * 
+     +                     DAPSAE(2,6),                                 
+C                                       * THE SAME BUT IN RA, DEC, H  * 
+     +                     DICTRD(3),                                   
+C                                       * ATMOSPHERIC REFRACTION COR. * 
+     +                     DARFCR(3,5),                                 
+C                                       * THE SAME BUT IN AZ, EL      * 
+     +                     DARFAE(2,5),                                 
+C                                       * THE SAME BUT IN RA, DEC     * 
+     +                     DXTCRD(2,5),                                 
+C                                       * INSTRUMENTAL ERROR CORRECTED* 
+     +                     DISTCR(2,5),                                 
+C                                       * XY INCLINATOR FEED BACK     * 
+     +                     DXYCRT(2),                                   
+C                                       * COLLIMATOR NON-LINEARITY    * 
+     +                     DCLCRT(2),                                   
+C                                       * RADIAL VELOCITY             * 
+     +                     DSTRVL                                       
+C                                                                       

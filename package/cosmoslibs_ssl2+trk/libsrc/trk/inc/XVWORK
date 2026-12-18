@@ -1,0 +1,28 @@
+C---------------------------------------------------------------------C 
+C                                                                     C 
+C     WORKING AREA FOR THE ASTRONOMICAL CALCULATIONS                  C 
+C                                                                     C 
+C---------------------------------------------------------------------C 
+C                                  * PLANETARY GEOCENTRIC DISTANCE    * 
+      COMMON  / XVWORK /   DPLDIS,                                      
+C                                  * PLANETARY GEOCENTRIC POSITION    * 
+     +                     DPLUNT(3),                                   
+C                                  * PROPER MOT. & ANN. PARALLAX COR. * 
+     +                     DPRPMT(3),                                   
+C                                  * LIGHT DEFLECTION CORRECTED       * 
+     +                     DLTDFL(3),                                   
+C                                  * ANNUAL ABERRATION CORRECTED      * 
+     +                     DANABR(3),                                   
+C                                  * PRECESSION AND NUTATION CORRECTED* 
+     +                     DPRNUT(3),                                   
+C                                  * GEOCENTRIC PARALLAX CORRECTED    * 
+     +                     DGCPRL(3),                                   
+C                                  * DIURNAL ABERRATION CORRECTED     * 
+     +                     DDIUAB(3),                                   
+C                                  * TOPOCENTRIC APPERANT POSITION    * 
+     +                     DHOLAP(3),                                   
+C                                  * IN HORIZENTAL COORDINATE         * 
+     +                     DAZELW(2),                                   
+C                                  * ATMOSPHERIC REFRACTION CORRECTED * 
+     +                     DARFWK(2)                                    
+C                                                                       

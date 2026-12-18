@@ -1,0 +1,28 @@
+C---------------------------------------------------------------------C 
+C                                                                     C
+C     PROPER MOTION AND ANNUAL PARALLAX                               C 
+C                                                                     C
+C  DPROPM : 固有運動（赤経[timesec/century]）                         C
+C                   （赤緯[arcsec/century]）                          C
+C  DANPRL : 年周視差（[arcsec]）                                      C
+C  DRVELC : 視線速度（[Km/sec]）                                      C
+C  DPROPM : 補正後固有運動（赤経[timesec/century]）                   C
+C                   （赤緯[arcsec/century]）                          C
+C  DANPRL : 補正後年周視差（[arcsec]）                                C
+C  DRVELC : 補正後視線速度（[Km/sec]）                                C
+C                                                                     C
+C---------------------------------------------------------------------C 
+C                                       * PROPER MOTION               * 
+C                                       * SEC/CENTURY, ARCSEC/CENTURY * 
+      COMMON  / XDUMMY /   DPROPM(2),                                   
+C                                       * ANNUAL PARALLAX ( ARCSEC )  * 
+     +                     DANPRL,                                      
+C                                       * RADIAL VELOCITY ( KM / S )  * 
+     +                     DRVELC,                                      
+C                                       * PROPER MOTION CORRRECTED    * 
+     +                     DPRPCR(2),                                   
+C                                       * ANNUAL PARALLAX CORRRECTED  * 
+     +                     DANCRC,                                      
+C                                       * RADIAL VELOCITY CORRRECTED  * 
+     +                     DVELCR                                       
+C                                                                       

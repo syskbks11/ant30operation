@@ -3,6 +3,7 @@
 !*.*
 !*Makefile
 !/LICENSE
+!/package/cosmoslibs_ssl2+trk/libsrc/trk/inc/*
 *~
 *.a
 *.o

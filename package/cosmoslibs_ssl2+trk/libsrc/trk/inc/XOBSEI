@@ -1,0 +1,16 @@
+C---------------------------------------------------------------------C
+C                                                                     C
+C      OBSERVERS POSTION ON THE EARTH : 10M                           C
+C                                                                     C
+C  DVLBIP : アンテナ位置ベクトル（ｘ，ｙ，ｚ）                        C
+C  DGDINF : アンテナ位置（経度、緯度）                                C
+C  JANTNO : アンテナ数                                                C
+C                                                                     C
+C---------------------------------------------------------------------C
+C                                  * POSITION VECTORS                 *
+      COMMON  / XOBSPS /   DVLBIP(3,6),                                
+C                                  * LONGITUDE AND LATITUDE           *
+     +                     DGDINF(2,6),                                
+C                                  * NUMBER OF ANTENNAS               *
+     +                     JANTNO                                     
+C                

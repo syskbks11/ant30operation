@@ -1,0 +1,16 @@
+C---------------------------------------------------------------------*
+C     ANTENNA CONTROLLING INFORMATION TABLE                           *
+C---------------------------------------------------------------------*
+C  DTMRHC :
+C  RTLMAZ : 方位角の最大値、最小値
+C  RTLMEL : 仰角の最大値、最小値
+C  JTATST :
+C                                       * MAIN-REFLECTOR AZ & EL      *
+      COMMON  /XANTCN/   DTMRHC(2,6),                                  
+C                                       * AZ LIMIT IN DEGREE          *
+     +                   RTLMAZ(2,6),                                  
+C                                       * EL LIMIT IN DEGREE          *
+     +                   RTLMEL(2,6),                                  
+C                                       * STATION NUMBER ( REAL )     *
+     +                   JTATST(6)                                     
+C                                                                      

@@ -1,0 +1,37 @@
+C---------------------------------------------------------------------* 00010000
+C     REMOTE SEND & RECEIVE TASK INFORMATION TABLE                    * 00020000
+C---------------------------------------------------------------------* 00030000
+C                                       * ERROR MAX COUNT             * 00040000
+      COMMON  /XTREMT/   IERRMX,                                        00050000
+C                                       * SEND TASK RETURN CODE       * 00060000
+     +                   IRSRCD,                                        00070000
+C                                       * RECEIVE TASK RETURN CODE    * 00080000
+     +                   IRRRCD,                                        00090000
+C                                       * COMMAND SEND EVENT VAR.     * 00100000
+     +                   ERCSND,                                        00110000
+C                                       * SEND TASK EVENT VAR.        * 00120000
+     +                   ERMTSD,                                        00130000
+C                                       * RECEIVE TASK EVENT VAR.     * 00140000
+     +                   ERMTRV,                                        00150000
+C                                       * ATTACH END POST EVENT       * 00160009
+     +                   ERTPST,                                        00170003
+C                                       * SEND TASK TCB ADDRESS       * 00180006
+     +                   PRMTSD,                                        00190008
+C                                       * RECEIVE TASK TCB ADDRESS    * 00200000
+     +                   PRMTRV,                                        00210000
+C                                       * SEND TASK END FLAG          * 00220000
+     +                   JRSEND,                                        00230000
+C                                       * COMMAND ACCEPT FLAG         * 00240002
+     +                   JROKFG,                                        00250002
+C                                       * DEVICE ID.                  * 00260000
+     +                   JDEVID(2,40),                                  00270000
+C                                       * DEVICE COMMAND SEND FLAG    * 00280000
+     +                   JRSDFG(40),                                    00290000
+C                                       * DEVICE STATUS CHECK FLAG    * 00300000
+     +                   JSTSFG(40),                                    00310000
+C                                       * SYSTEM ACTIVE MODE          * 00320004
+     +                   CSMODE,                                        00330004
+C                                       * DEVICE GPIB COMMAND DATA    * 00340004
+     +                   CGPCMD(40)                                     00350004
+C                                       * DEFINE CHARACTER            * 00360000
+      CHARACTER          CGPCMD*100,CSMODE*4                            00370004

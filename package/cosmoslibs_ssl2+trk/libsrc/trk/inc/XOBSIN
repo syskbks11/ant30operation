@@ -1,0 +1,14 @@
+C---------------------------------------------------------------------C 
+C                                                                     C 
+C     OBSERVER'S INFORMATION TABLE                                    C 
+C                                                                     C 
+C---------------------------------------------------------------------C 
+C                                      * GEOCENTRIC DISTANCE          * 
+      COMMON  / XOBSIN /   DGCDIS,                                      
+C                                      * LON. & LAT. ( CORRECTED )    * 
+     +                     DLONAT(2),                                   
+C                                      * POSITION VECTOR AT AN EPOCH  * 
+     +                     DORTRU(3),                                   
+C                                      * VELOCITY VECTOR              * 
+     +                     DOGCVL(3)                                    
+C                                                                       

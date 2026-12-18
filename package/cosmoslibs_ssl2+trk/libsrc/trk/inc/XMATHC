@@ -1,0 +1,25 @@
+C---------------------------------------------------------------------C 
+C                                                                     C 
+C      MATHIMATICAL CONSTANTS                                         C 
+C                                                                     C 
+C  DPIVAL : π                                                        C
+C  DRCPPI : １／π                                                    C
+C  DHLFPI : π／２                                                    C
+C  DTWOPI : ２×π                                                    C
+C  DTHQPI : ３×π／２                                                C
+C  DFVQPI : ５×π／２                                                C
+C                                                                     C 
+C---------------------------------------------------------------------C 
+C                                  * THE CIRCULAR CONSTANT : PI       * 
+      COMMON  / XMATHC /   DPIVAL,                                      
+C                                  * 1 / PI                           * 
+     +                     DRCPPI,                                      
+C                                  * 1 / 2 PI                         * 
+     +                     DHLFPI,                                      
+C                                  * 2 PI                             * 
+     +                     DTWOPI,                                      
+C                                  * 3 / 2 PI                         * 
+     +                     DTHQPI,                                      
+C                                  * 5 / 2 PI                         * 
+     +                     DFVQPI                                       
+C                                                                       

@@ -1,0 +1,54 @@
+C---------------------------------------------------------------------*
+C     ANTENNA TRACKING INFORMATION TABLE ( FILE ACCESS TASK )         *
+C---------------------------------------------------------------------*
+C                                       * MJD IN UTC                  *
+      COMMON  /XTANTR/   DTMUJD,
+C                                       * UT1-TAI ( PREDICTION )      *
+     +                   DTERPR,                                      
+C                                       * UT1-TAI ( DETERMINED )      *
+     +                   DTERDT,                                      
+C                                       * POLAR MOTION ( X , Y )      *
+     +                   DTERPM(2),                                   
+C                                       * DATE OF EPH DATA ( TDB MJD )*
+     +                   DTSTJD(8),                                   
+C                                       * EPH DATA OF ALL PLANETS     *
+     +                   DTPLPS(8,3,10),                              
+C                                       * PHASE CENTER                *
+     +                   DTIZCT(3),                                   
+C                                       * POSITION VECTOR OF ANTENNAS *
+     +                   DTATCR(3,6),                                 
+C                                       * POINTING CORRECTION COEFF.  *
+     +                   DTIZPC(9,6),                                 
+C                                       * DELAY OFFSET                *
+     +                   DTDLOF(6)                                    
+C                                       * MJD IN TAI (DOPPLER EFFECT) *
+      COMMON  /XTANTR/   DTFRTM,                                      
+C                                       * DETECTED FREQUENCY          *
+     +                   DTFRCR,                                      
+C                                       * WEATHER CONDITION           *
+     +                   DTWTRP(3),                                   
+C                                       * LIMIT ANGLE ( AZ )          *
+     +                   RTAZLM(2,6),                                 
+C                                       * LIMIT ANGLE ( EL )          *
+     +                   RTELLM(2,6),                                 
+C                                       * RETURN CODE                 *
+     +                   ITMRCD,                                      
+C                                       * ATTACH END POST EVENT       *
+     +                   ETMPST,                                     
+C                                       * EVENT VARIABLE              *
+     +                   ETEVNT,                                    
+C                                       * TASK EVENT VARIABLE         *
+     +                   ETMEPH,                                   
+C                                       * TCB ADDRESS                 *
+     +                   PTMEPH,                                  
+C                                       * DATA SETTING FLAG           *
+     +                   JTFLST(8),                              
+C                                       * FILE SPECIFICATION FLAG     *
+     +                   JTIFSP(8),                             
+C                                       * EPH OBJECT SPECIFICATION    *
+     +                   JTOBST,                               
+C                                       * STATION NUMBER              *
+     +                   JTSTUS(6),                           
+C                                       * END FLAG                    *
+     +                   JTMEND                              
+C                                                           

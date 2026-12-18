@@ -1,0 +1,14 @@
+C---------------------------------------------------------------------C 
+C                                                                     C 
+C     PRECESSION AND NUTATION PARAMETERS, AND ROTATION MATRIX         C 
+C                                                                     C 
+C---------------------------------------------------------------------C 
+C                                  * NUTATION IN LONGITUDE            * 
+      COMMON  / XPRCNT /   DNTLON,                                      
+C                                  * NUTATION IN OBLIQUITY            * 
+     +                     DNTOBL,                                      
+C                                  * MEAN OBLIQUITY                   * 
+     +                     DMNOBL,                                      
+C                                  * ROTATION MATRIX                  * 
+     +                     DPRNMT(3,3)                                  
+C                                                                       

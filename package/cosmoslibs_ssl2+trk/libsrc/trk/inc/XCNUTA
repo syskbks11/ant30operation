@@ -1,0 +1,12 @@
+C---------------------------------------------------------------------C 
+C                                                                     C 
+C     COEFFICIENTS OF NUTATION PARAMETERS ( IAU1980 NUTATION THEORY ) C 
+C                                                                     C 
+C---------------------------------------------------------------------C 
+C                                  * NUTATION COEFFICIENTS            * 
+      COMMON  / XCNUTA /   DCFNUT(9,106),                               
+C                                  * MEAN OBLIQUITY                   * 
+     +                     DCFMNO(4),                                   
+C                                  * BROWN'S FUNDAMENTAL ARGUMENTS    * 
+     +                     DCFBRW(4,5)                                  
+C                                                                       

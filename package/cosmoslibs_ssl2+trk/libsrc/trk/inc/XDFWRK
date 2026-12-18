@@ -1,0 +1,28 @@
+C---------------------------------------------------------------------C
+C                                                                     C
+C     WORKING AREA FOR TRACKING DELAY & FRINGE                        C
+C                                                                     C
+C  DBASEL(3,6) : ベースラインベクトル                                 C
+C  DBASEV(3,6) : ベースライン速度ベクトル                             C
+C  DALPHA(6)   :                                                      C
+C  DFBETA(6)   :                                                      C
+C  DFRGFR(6,2) :                                                      C
+C  DFRIPH(6,2) :                                                      C
+C  IGMDLY(6)   :                                                      C
+C                                                                     C
+C---------------------------------------------------------------------C
+C                                       * RELATIVE POSITIONS          *
+      COMMON  / XDFWRK /   DBASEL(3,6),                               
+C                                       * BASE LINE VECTORS           *
+     +                     DBASEV(3,6),                               
+C                                       * PHASE : ALPHA               *
+     +                     DALPHA(6),                                 
+C                                       * PHASE : BETA                *
+     +                     DFBETA(6),                                
+C                                       * FRINGE RATE                 *
+     +                     DFRGFR(6,2),                             
+C                                       * INITIAL PHASE               *
+     +                     DFRIPH(6,2),                            
+C                                       * GEOMETRICAL DELAY           *
+     +                     IGMDLY(6)                              
+C                                                                

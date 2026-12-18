@@ -1,0 +1,12 @@
+C-----------------------------------  COSMOS PARAMTER DEFAULT TABLE --
+      IMPLICIT REAL*8      (A)
+      IMPLICIT CHARACTER*1 (C)
+      IMPLICIT REAL*8      (D)
+      IMPLICIT INTEGER*4   (E)
+      IMPLICIT INTEGER*4   (I)
+      IMPLICIT INTEGER*2   (J)
+      IMPLICIT LOGICAL*4   (L)
+      IMPLICIT INTEGER*4   (P)
+      IMPLICIT REAL*4      (R)
+C-----------------------------------  COSMOS PARAMTER DEFAULT TABLE ---
+C

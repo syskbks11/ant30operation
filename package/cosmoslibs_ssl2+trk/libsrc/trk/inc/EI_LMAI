@@ -1,0 +1,39 @@
+C---------------------------------------------------------------------*
+C     MAIN PROGRAM USED VARIABLE                                      *
+C---------------------------------------------------------------------*
+C                                       * SHEET EXECUTION TIME        *
+      COMMON  /XLMAIN/   DEXTIM,                                      
+C                                       * DELAY TIME                  *
+     +                   DELTAT,                                     
+C                                       * WAIT TIME                   *
+     +                   DWAITM,                                      
+C                                       * MAIN PROGRAM MESSAGE ID.    *
+     +                   IMID00,                                      
+C                                       * PROCESS END FLAG            *
+     +                   JENEND,                                      
+C                                       * EXECUTION CONTROL FLAG      *
+     +                   JEXCNF,                                      
+C                                       * SHEET READ FLAG             *
+     +                   JSHRDF,                                      
+C                                       * SCHEDULER POST FLAG         *
+     +                   JSCPOF(4),                                   
+C                                       * BACKEND LOOKOUT FLAG        *
+     +                   JBLOKF,                                      
+C                                       * ANTENNA LOOKOUT FLAG        *
+     +                   JALOKF,                                      
+C                                       * REMOTE  LOOKOUT FLAG        *
+     +                   JRLOKF,                                      
+C                                       * TIME    LOOKOUT FLAG        *
+     +                   JTLOKF,                                      
+C                                       * ATTACH FLAG ( OBSERVE )     *
+     +                   JATTF1,                                      
+C                                       * ATTACH FLAG ( TIME/EPH )    *
+     +                   JATTF2,                                      
+C                                       * ATTACH FLAG ( ANTENNA PROG )*
+     +                   JATTF3,                                      
+C                                       * ATTACH FLAG ( ANTENNA REAL )*
+     +                   JATTF4,                                      
+C                                       * ATTACH FLAG ( REMOTE SEND ) *
+     +                   JATTF5,                                      
+C                                       * ATTACH FLAG ( REMOTE RECV ) *
+     +                   JATTF6                                       

@@ -1,0 +1,25 @@
+C---------------------------------------------------------------------C 
+C                                                                     C 
+C      CONSTANTS FOR UNIT CONVERSION                                  C 
+C                                                                     C 
+C  DHSRAD : 時角１秒［ｒａｄ］                                        C
+C  DACRAD : １秒角［ｒａｄ］                                          C
+C  DRNDEG : １ラジアン［ｄｅｇ］                                      C
+C  DRADDH : １ラジアン［時角の時］                                    C
+C  DRNHMN : １ラジアン［時角の分］                                    C
+C  DRNHSC : １ラジアン［時角の秒］                                    C
+C                                                                     C 
+C---------------------------------------------------------------------C 
+C                                           * RADIANS OF 1 SECOND     * 
+      COMMON  / XUNTCV /   DHSRAD,                                      
+C                                           * RADIANS OF 1 ARCSEC     * 
+     +                     DACRAD,                                      
+C                                           * DEGREES OF 1 RADIAN     * 
+     +                     DRNDEG,                                      
+C                                           * HOURS OF 1 RADIAN       * 
+     +                     DRADDH,                                      
+C                                           * MINUITS OF 1 RADIAN     * 
+     +                     DRNHMN,                                      
+C                                           * SECONDS OF 1 RADIAN     * 
+     +                     DRNHSC                                       
+C                                                                       

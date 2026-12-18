@@ -1,0 +1,36 @@
+C---------------------------------------------------------------------C 
+C     EPHEMERIS CALCULATIONS' INFORMATION                             C 
+C---------------------------------------------------------------------C 
+C                                       * ARGUMENT POINTS ( BAR )     * 
+      COMMON  / XEPHEM /   DBARAG(8,3,3),                               
+C                                       * ARGUMENT POINTS ( HEL )     * 
+     +                     DHELAG(8,3,2),                               
+C                                       * INTERPOLATION COEFF. (BAR ) * 
+     +                     DINTBR(8,3,3),                               
+C                                       * INTERPOLATION COEFF. (HEL ) * 
+     +                     DINTHL(8,3,2),                               
+C                                       * NODE ( BAR )                * 
+     +                     DBRNOD(6,3,3),                               
+C                                       * NODE ( HEL )                * 
+     +                     DHLNOD(6,3,2),                               
+C                                       * ORBITAL ELEMENTS ( J2000 )  * 
+     +                     DORBJ2(6),                                   
+C                                       * SOLAR POSITION ( BAR )      * 
+     +                     DSLPOS(3),                                   
+C                                       * EARTH'S POSITION ( BAR )    * 
+     +                     DOPBAR(3),                                   
+C                                       * EARTH'S POSITION ( HEL )    * 
+     +                     DOPHEL(3),                                   
+C                                       * PLANETARY POSITION ( BAR )  * 
+     +                     DPLPOS(3),                                   
+C                                       * PLANETARY POSITION ( HEL )  * 
+     +                     DPLHCP(3),                                   
+C                                       * PLANETARY POSITION ( GEO )  * 
+     +                     DPLGEP(3),                                   
+C                                       * EARTH'S VELOCITY ( BAR )    * 
+     +                     DOPBVL(3),                                   
+C                                       * PLANETARY VELOCITY ( BAR )  * 
+     +                     DPLBVL(3),                                   
+C                                       * EMISSION TIME ( MJD IN TDB )* 
+     +                     DXEMTM                                       
+C                                                                       

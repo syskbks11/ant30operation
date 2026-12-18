@@ -1,0 +1,59 @@
+C---------------------------------------------------------------------*
+C     ANTENNA TRACKING INFORMATION TABLE                              *
+C---------------------------------------------------------------------*
+C
+C  DTSCPS : スキャンオフセット
+C  DTSTAS : スキャン開始時刻
+C  DTSCTM : １スキャンを実行する時間
+C  DTIFFR : 中間周波数[Hz]
+C  DTMLPA : 周波数変換係数
+C  DTMLPB : 周波数変換係数
+C  RTMNOF : 遅延オフセット
+C  RTFROF : フリンジ周波数のオフセット
+
+
+C                                       * SCAN OFFSET ( 6 ANTENNAS )  *
+      COMMON  /XLANTR/   DTSCPS(2,2,6),                                
+C                                       * SCAN STARTING TIME          *
+     +                   DTSTAS,                                       
+C                                       * TOTAL TIME OF A SCAN        *
+     +                   DTSCTM,                                       
+C                                       * IF FREQUENCY                *
+     +                   DTIFFR,                                       
+C                                       * MULTIPLES FOR DSB OBS.      *
+     +                   DTMLPA,    DTMLPB,                            
+C                                       * MANNUAL DELAY OFFSET        *
+     +                   RTMNOF(6),                                    
+C                                       * FRINGE FREQUENCY OFFSET     *
+     +                   RTFROF(6,2),                                  
+C                                       * NUMBER OF COMMUNICATION FALT*
+     +                   ITLOST,                                       
+C                                       * JST ( MILLI-SECONDS )       *
+     +                   ITOBTM,                                       
+C                                       * DATA SETTING FLAG           *
+     +                   JTSSTF,    JTDSTF,                            
+C                                       * END FLAG                    *
+     +                   JTSDNF,    JTDDFA,    JTDDFB                 
+C                                       * TRACKING MODE               *
+      COMMON  /XLANTR/   JTATMD,    JTDFMD,    JTFLMD,                 
+C                                       * INTEGRATED DAYS ( JST )     *
+     +                   JTOBDT,                                       
+C                                       * OBSERVATION ID              *
+     +                   JTOBID,                                       
+C                                       * COORDINATE OF SCAN OFFSET   *
+     +                   JTSCCR,                                       
+C                                       * TIME INTERVAL ( FLUKE )     *
+     +                   JTFLTI,                                       
+C                                       * TIME INTERVAL ( DLY & FRG ) *
+     +                   JTDFTI,                                       
+C                                       * DIRECTION OF FRG ROTATION   *
+     +                   JTFRRD(2),                                    
+C                                       * AZIMUTH SELECTION FLAG      *
+     +                   JTAZRG,                                       
+C                                       * AZIMUTH OFFSET ( ON ! OFF ) *
+     +                   JTAZOF(6)                                    
+C                                       * OBSERVING BAND ( GHZ )      *
+C     +                   CTBAND                                        
+C                                                                      
+C      CHARACTER CTBAND*4                                               
+C                                                                      
