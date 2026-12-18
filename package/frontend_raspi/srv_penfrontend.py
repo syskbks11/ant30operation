@@ -10,6 +10,8 @@ import socketserver
 import termios
 import threading
 import time
+from datetime import datetime
+from pathlib import Path
 
 from penfrontend import (
     PORT, TEMPERATURE_CHANNELS, SerialPort, State, channels, encode,
@@ -17,9 +19,29 @@ from penfrontend import (
 )
 
 
+def save_sample(directory, index, channel, value, previous):
+    timestamp = datetime.now()
+    date = timestamp.strftime("%Y%m%d")
+    if index == TEMPERATURE_CHANNELS:
+        name, column, formatted = "vacgauge", "pressure[Pa]", f"{value:.6e}"
+    else:
+        name, column, formatted = "lakeshore", "temperature[K]", f"{value:.2f}"
+    key = (date, formatted)
+    if previous.get(index) == key:
+        return
+    path = directory / f"penguin-{name}-{date}.log"
+    with path.open("a", encoding="ascii") as log:
+        if log.tell() == 0:
+            log.write(f"#date channel {column}\n")
+        stamp = timestamp.strftime("%Y%m%d%H%M%S.%f")
+        log.write(f"{stamp} {channel} {formatted}\n")
+    previous[index] = key
+
+
 class Monitor:
     def __init__(self, args):
         self.interval = args.interval
+        self.log_dir = args.log_dir
         self.lock = threading.Lock()
         self.stop = threading.Event()
         self.readings = [(State.DISABLED, 0.0)] * (TEMPERATURE_CHANNELS + 1)
@@ -38,7 +60,7 @@ class Monitor:
         with self.lock:
             return list(self.readings)
 
-    def sample(self, serial, read, jobs, once):
+    def sample(self, serial, read, jobs, once, previous_log):
         for index, channel in jobs:
             if self.stop.is_set():
                 break
@@ -56,12 +78,18 @@ class Monitor:
             else:
                 with self.lock:
                     self.readings[index] = (State.MEASURED, value)
+                if self.log_dir is not None and not once:
+                    try:
+                        save_sample(self.log_dir, index, channel, value, previous_log)
+                    except OSError as error:
+                        logging.warning("Frontend log failed: %s", error)
 
     def run_device(self, serial, read, jobs, once=False):
+        previous_log = {}
         try:
             while not self.stop.is_set():
                 start = time.monotonic()
-                self.sample(serial, read, jobs, once)
+                self.sample(serial, read, jobs, once, previous_log)
                 if once:
                     break
                 self.stop.wait(max(0, self.interval - (time.monotonic() - start)))
@@ -91,6 +119,7 @@ def main():
     parser.add_argument("--bind", type=ipaddress.IPv4Address, default="0.0.0.0")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--interval", type=float, default=1.0)
+    parser.add_argument("--log-dir", type=Path, help="Write daily frontend logs to this directory")
     parser.add_argument("--read-once", action="store_true")
     args = parser.parse_args()
     if not (args.lakeshore or args.vacgauge):
@@ -112,6 +141,8 @@ def main():
         return int(any(state == State.UNAVAILABLE for state, _ in readings))
 
     try:
+        if args.log_dir is not None:
+            args.log_dir.mkdir(parents=True, exist_ok=True)
         with FrontendServer((str(args.bind), args.port), FrontendHandler) as server:
             server.monitor = monitor
             workers = []

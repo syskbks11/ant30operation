@@ -20,6 +20,16 @@ python3 srv_penfrontend.py --lakeshore /dev/ttyUSB0 --vacgauge /dev/ttyUSB1
 python3 cln_penfrontend.py raspberrypi.local
 ```
 
+## 計測ログの保存先
+
+サーバー起動時に `--log-dir` を指定すると、ラズパイ上のそのディレクトリに日別ログを追記します。相対パスはサーバーを起動したディレクトリが基準です。
+
+```sh
+python3 srv_penfrontend.py --lakeshore /dev/ttyUSB0 --vacgauge /dev/ttyUSB1 --log-dir ~/logger/frontend-log
+```
+
+`weather-bme280` と同じ日別ファイル、ヘッダー付きの空白区切り、ラズパイのローカル時刻 `YYYYMMDDHHMMSS.ffffff` を使います。`penguin-lakeshore-YYYYMMDD.log` の列は日時、チャンネル、温度 [K] です。`penguin-vacgauge-YYYYMMDD.log` の列は日時、チャンネル、圧力 [Pa] です。各日の初回取得と、各チャンネルの値が表示桁で変わったときに記録します。ログ記録は通常のサーバー起動時に `--log-dir` を指定した場合に有効です。
+
 ## ant30 から接続
 
 `package/frontend_rpcomfit` と同じ `PENFRONTEND1` 形式なので、現在の `ant30` の実行ファイルと GUI をそのまま使えます。`FeUse 1` で、`FeIp` と `FePort` に設定済みの接続先でラズパイを稼働できる場合は設定もそのまま使えます。接続先が異なる場合の設定例です。
