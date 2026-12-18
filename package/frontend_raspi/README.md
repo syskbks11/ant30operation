@@ -1,6 +1,6 @@
 # frontend_raspi
 
-Lake Shore 温度計と Pfeiffer 真空計を Raspberry Pi OS 上で読み取り、TCP で最新の値を返します。このディレクトリをラズパイにコピーして使えます。Python 3.9 以降の標準ライブラリで動作します。
+Lake Shore 温度計と Pfeiffer 真空計を Raspberry Pi OS 上で読み取り、TCP で最新の値を返します。このディレクトリをラズパイにコピーして使えます。Python 3.7 以降の標準ライブラリで動作します。
 
 計測器は USB–RS-232 アダプター経由で接続し、ラズパイ上の `/dev/serial/by-id/...` を指定します。読み書きできるユーザーで起動してください。Lake Shore は既定で Ch1〜3 を 9600 baud・7O1 で読みます。Pfeiffer は既定で Ch1 を 9600 baud・8N1 で読み、`UNI` で読み取った単位を基に Pa に換算します。実機のボーレートと通信設定を合わせてください。[Lake Shore 218 マニュアル](https://www.lakeshore.com/docs/default-source/product-downloads/manuals/218_manual.pdf#page=73) [Pfeiffer TPG 261 マニュアル](https://www.idealvac.com/files/ManualsII/Pfeiffer_Single_Gauge_TPG261.pdf#page=69)
 

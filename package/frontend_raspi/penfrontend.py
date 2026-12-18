@@ -92,7 +92,9 @@ class SerialPort:
             if not byte:
                 raise OSError("serial port disconnected")
             if byte == b"\n":
-                return bytes(data).removesuffix(b"\r")
+                if data.endswith(b"\r"):
+                    del data[-1]
+                return bytes(data)
             data.extend(byte)
         raise OSError("serial response is too long")
 
