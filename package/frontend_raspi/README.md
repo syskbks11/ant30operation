@@ -30,6 +30,20 @@ python3 srv_penfrontend.py --lakeshore /dev/ttyUSB0 --vacgauge /dev/ttyUSB1 --lo
 
 `weather-bme280` と同じ日別ファイル、ヘッダー付きの空白区切り、ラズパイのローカル時刻 `YYYYMMDDHHMMSS.ffffff` を使います。`penguin-lakeshore-YYYYMMDD.log` の列は日時、チャンネル、温度 [K] です。`penguin-vacgauge-YYYYMMDD.log` の列は日時、チャンネル、圧力 [Pa] です。各日の初回取得と、各チャンネルの値が表示桁で変わったときに記録します。ログ記録は通常のサーバー起動時に `--log-dir` を指定した場合に有効です。
 
+## 稼働中の Lake Shore ロガーから配信
+
+`srv_penfrontend_logreader.py` は、既存ロガーの `YYYY/MM/YYYYMMDD_lakeshore.raw` を読み取り、最新行を同じ `PENFRONTEND1` 形式で返します。パスの既定はこのスクリプトから見て `../data/thermo` です。
+
+```sh
+cd ~/logger/frontend_raspi
+python3 srv_penfrontend_logreader.py --read-once
+python3 srv_penfrontend_logreader.py --log-dir ../data/thermo
+```
+
+日付が変わると新しい日付のファイルを読み始めます。特定のファイルを指定して確認する場合は `--log-file` を使います。既定では1秒ごとに確認し、最後の測定の Unix 時刻が45秒より古ければ値を `Held` として配信します。`--interval` と `--max-age` で変更できます。
+
+ログの `ch0[K]`〜`ch7[K]` は配信上の Ch1〜Ch8 に対応します。配信チャンネルを絞る場合は、たとえばログの `ch1[K]` に対して `--channels 2` を指定します。真空圧の欄は無効です。既定ポートは TCP `10104` です。直接計測版と同時に動かす場合は `--port` で別ポートを指定してください。
+
 ## ant30 から接続
 
 `package/frontend_rpcomfit` と同じ `PENFRONTEND1` 形式なので、現在の `ant30` の実行ファイルと GUI をそのまま使えます。`FeUse 1` で、`FeIp` と `FePort` に設定済みの接続先でラズパイを稼働できる場合は設定もそのまま使えます。接続先が異なる場合の設定例です。
