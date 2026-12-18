@@ -513,13 +513,14 @@ const ObservationStatus* tkb32clFuncGetObservationStatus(){
   return p.hasObservationStatus ? &p.observationStatus : NULL;
 }
 
-int tkb32clFuncReqStartFiniteObs(int* result){
+int tkb32clFuncReqStartObsWithStatus(int finite, int* result){
   if(!p.hasObservationStatus){
     return -1;
   }
   char reply;
   bool acknowledged = false;
-  const int code = _tkb32clFuncReqObs(p.req, TKB32_REQ_START_FINITE_OBSERVATION, &p.ans, &reply, &acknowledged);
+  const int request = finite ? TKB32_REQ_START_FINITE_OBSERVATION : 3;
+  const int code = _tkb32clFuncReqObs(p.req, request, &p.ans, &reply, &acknowledged);
   if(!acknowledged){
     return code;
   }

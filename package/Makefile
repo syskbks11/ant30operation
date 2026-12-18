@@ -30,13 +30,15 @@ all:
 	mkdir -p ../tcs01/log/ant30
 	cp motor_rpcomfit/test_penmotor ../tcs01/bin/
 #	cp weather/test_penweather ../tcs01/bin/
-#	cp weather/srv_penweather ../tcs01/bin/
+	cp weather/srv_penweather ../tcs01/bin/
 	cp powermeter_rpcomfit/srv_penpowermeter ../tcs01/bin/
 	cp powermeter_rpcomfit/cln_powermeter ../tcs01/bin/
 	cp frontend_rpcomfit/srv_penfrontend frontend_rpcomfit/cln_penfrontend frontend_rpcomfit/test_penfrontend ../tcs01/bin/
 	cp signalG/signalGTest ../tcs01/bin/
 	cp signalG/srvSignalG ../tcs01/bin/
 	cp ./ant30/tkb32 ../tcs01/bin/ant30
+	install -m 0755 ./ant30/start_server.sh ../tcs01/bin/start_server
+	install -m 0755 ./ant30/stop_server.sh ../tcs01/bin/stop_server
 	cp ./ant30/makeSch ../tcs01/bin/makeSch
 	cp 32bit ../tcs01/bin/32bit
 	rm -rf ../tcs01/bin/64bit
@@ -73,7 +75,10 @@ clean:
 	mkdir -p ../tcs01/bin
 	mkdir -p ../tcs01/log/ant30
 	cp motor_rpcomfit/test_penmotor ../tcs01/bin/test_penmotor
+	cp weather/srv_penweather signalG/srvSignalG ../tcs01/bin/
 	cp ./ant30/tkb32 ../tcs01/bin/ant30
+	install -m 0755 ./ant30/start_server.sh ../tcs01/bin/start_server
+	install -m 0755 ./ant30/stop_server.sh ../tcs01/bin/stop_server
 	cp ./ant30/makeSch ../tcs01/bin/makeSch
 	cp 64bit ../tcs01/bin/64bit
 	rm -rf ../tcs01/bin/32bit

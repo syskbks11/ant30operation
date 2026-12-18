@@ -2,9 +2,11 @@
 !*/
 !*.*
 !*Makefile
+!/LICENSE
 *~
 *.a
 *.o
 .*
 */.*
 *.log
+/tcs01/bin/
