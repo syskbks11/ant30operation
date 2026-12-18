@@ -198,8 +198,9 @@ PKG_CONFIG_LIBDIR ?= $(gtk_pkgconfig_dir):/usr/share/pkgconfig
 endif
 endif
 GTK_PKG_CONFIG = $(if $(PKG_CONFIG_LIBDIR),PKG_CONFIG_LIBDIR="$(PKG_CONFIG_LIBDIR)") $(PKG_CONFIG)
-PACKAGE_CFLAGS = $(shell $(GTK_PKG_CONFIG) --cflags gtk+-2.0)
-PACKAGE_LIBS = $(shell $(GTK_PKG_CONFIG) --libs gtk+-2.0)
+gtk_check := $(filter undefined,$(origin PACKAGE_CFLAGS) $(origin PACKAGE_LIBS))
+PACKAGE_CFLAGS ?= $(shell $(GTK_PKG_CONFIG) --silence-errors --cflags gtk+-2.0)
+PACKAGE_LIBS ?= $(shell $(GTK_PKG_CONFIG) --silence-errors --libs gtk+-2.0)
 
 INCLUDES = \
 	-DPACKAGE_PREFIX=\""$(prefix)"\" \
@@ -225,6 +226,17 @@ TCS_BIN_DIR = $(abspath $(top_srcdir)/../tcs01/bin)
 
 tkb32clgui_LDADD = $(PACKAGE_LIBS) $(INTLLIBS) $(GUI_LIBTKB)
 all: all-am
+
+ifneq ($(gtk_check),)
+.PHONY: check-gtk
+$(filter-out $(ant30ctl_OBJECTS),$(tkb32clgui_OBJECTS)) tkb32clgui$(EXEEXT): | check-gtk
+check-gtk:
+	@$(GTK_PKG_CONFIG) --print-errors --exists gtk+-2.0 || { \
+		printf '%s\n' 'Install the GTK 2 development package for the target ABI (32-bit by default).' \
+			'For a custom GTK installation, set PKG_CONFIG_PATH to the directory containing gtk+-2.0.pc.' >&2; \
+		exit 1; \
+	}
+endif
 
 .SUFFIXES:
 .SUFFIXES: .c .cpp .o .obj

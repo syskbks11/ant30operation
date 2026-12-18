@@ -138,7 +138,7 @@ def main():
     source.add_argument("--log-file", type=Path, help="Read a specific Lake Shore .raw file")
     parser.add_argument("--channels", type=channels, default=tuple(range(1, TEMPERATURE_CHANNELS + 1)),
                         help="PENFRONTEND1 channels 1–8 (log columns ch0–ch7)")
-    parser.add_argument("--bind", type=ipaddress.IPv4Address, default="0.0.0.0")
+    parser.add_argument("--bind", type=ipaddress.IPv4Address, default="192.168.11.33")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--interval", type=float, default=1.0, help="Log polling interval in seconds")
     parser.add_argument("--max-age", type=float, default=45.0, help="Maximum sample age in seconds before Held")

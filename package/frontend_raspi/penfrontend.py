@@ -7,7 +7,7 @@ import termios
 import time
 from enum import IntEnum
 
-PORT = 10104
+PORT = 10003
 TEMPERATURE_CHANNELS = 8
 PROTOCOL = b"PENFRONTEND1"
 

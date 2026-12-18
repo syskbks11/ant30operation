@@ -116,7 +116,7 @@ def main():
     parser.add_argument("--vacgauge", metavar="DEVICE")
     parser.add_argument("--channels", type=channels, default=(1, 2, 3))
     parser.add_argument("--gauge-channel", type=int, choices=(1, 2), default=1)
-    parser.add_argument("--bind", type=ipaddress.IPv4Address, default="0.0.0.0")
+    parser.add_argument("--bind", type=ipaddress.IPv4Address, default="192.168.11.33")
     parser.add_argument("--port", type=int, default=PORT)
     parser.add_argument("--interval", type=float, default=1.0)
     parser.add_argument("--log-dir", type=Path, help="Write daily frontend logs to this directory")
