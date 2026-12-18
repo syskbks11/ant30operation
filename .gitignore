@@ -10,3 +10,4 @@
 */.*
 *.log
 /tcs01/bin/
+/tcs01/log/

@@ -1,0 +1,33 @@
+# frontend_raspi
+
+Lake Shore 温度計と Pfeiffer 真空計を Raspberry Pi OS 上で読み取り、TCP で最新の値を返します。このディレクトリをラズパイにコピーして使えます。Python 3.9 以降の標準ライブラリで動作します。
+
+計測器は USB–RS-232 アダプター経由で接続し、ラズパイ上の `/dev/serial/by-id/...` を指定します。読み書きできるユーザーで起動してください。Lake Shore は既定で Ch1〜3 を 9600 baud・7O1 で読みます。Pfeiffer は既定で Ch1 を 9600 baud・8N1 で読み、`UNI` で読み取った単位を基に Pa に換算します。実機のボーレートと通信設定を合わせてください。[Lake Shore 218 マニュアル](https://www.lakeshore.com/docs/default-source/product-downloads/manuals/218_manual.pdf#page=73) [Pfeiffer TPG 261 マニュアル](https://www.idealvac.com/files/ManualsII/Pfeiffer_Single_Gauge_TPG261.pdf#page=69)
+
+## ラズパイで起動
+
+```sh
+cd ~/frontend_raspi
+python3 srv_penfrontend.py --lakeshore /dev/ttyUSB0 --vacgauge /dev/ttyUSB1 --read-once
+python3 srv_penfrontend.py --lakeshore /dev/ttyUSB0 --vacgauge /dev/ttyUSB1
+```
+
+片方だけ使う場合は対応するオプションだけ指定します。Lake Shore は `--channels 1,2,3,5,6`、Pfeiffer は `--gauge-channel 2` でチャンネルを変更できます。
+
+サーバーは既定で全 IPv4 インターフェースの TCP `10104` で待ち受け、両機器をそれぞれ約1秒間隔で読みます。変更には `--bind`、`--port`、`--interval` を使います。接続ごとにメモリ上の最新スナップショットを返します。読み取りが途切れた項目は直近の正常値を `Held` として返し、初回取得前は取得不能を返します。正常値を再取得すると更新を再開します。
+
+```sh
+python3 cln_penfrontend.py raspberrypi.local
+```
+
+## ant30 から接続
+
+`package/frontend_rpcomfit` と同じ `PENFRONTEND1` 形式なので、現在の `ant30` の実行ファイルと GUI をそのまま使えます。`FeUse 1` で、`FeIp` と `FePort` に設定済みの接続先でラズパイを稼働できる場合は設定もそのまま使えます。接続先が異なる場合の設定例です。
+
+```ini
+FeUse  1
+FeIp   192.168.1.50
+FePort 10104
+```
+
+既存の `FePort` が `10003` なら、ラズパイ側に `--port 10003` を指定してポート設定を合わせられます。
