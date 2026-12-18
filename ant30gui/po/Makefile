@@ -19,6 +19,16 @@ VERSION = 0.1
 SHELL = /bin/sh
 
 
+# Run the recipes from the directory containing this Makefile.
+makefile_path := $(realpath $(lastword $(MAKEFILE_LIST)))
+makefile_dir := $(patsubst %/,%,$(dir $(makefile_path)))
+ifneq ($(CURDIR),$(makefile_dir))
+.PHONY: $(or $(MAKECMDGOALS),all) build-in-makefile-dir
+$(or $(MAKECMDGOALS),all): build-in-makefile-dir
+build-in-makefile-dir:
+	$(MAKE) -C "$(makefile_dir)" -f "$(notdir $(makefile_path))" $(MAKECMDGOALS)
+else
+
 srcdir = .
 top_srcdir = ..
 
@@ -33,16 +43,16 @@ gnulocaledir = $(datadir)/locale
 gettextsrcdir = $(datadir)/glib-2.0/gettext/po
 subdir = po
 
-INSTALL = /usr/bin/install -c
+INSTALL = install -c
 INSTALL_DATA = ${INSTALL} -m 644
 MKINSTALLDIRS = $(top_srcdir)/.//mkinstalldirs
 
 CC = gcc
 GENCAT = @GENCAT@
-GMSGFMT = /usr/bin/msgfmt
-MSGFMT = /usr/bin/msgfmt
+GMSGFMT = msgfmt
+MSGFMT = msgfmt
 MSGFMT_OPTS = -c
-XGETTEXT = /usr/bin/xgettext
+XGETTEXT = xgettext
 MSGMERGE = msgmerge
 
 DEFS = -DHAVE_CONFIG_H
@@ -265,11 +275,8 @@ POTFILES: POTFILES.in
 	    && chmod a-w $@-t \
 	    && mv $@-t $@ )
 
-Makefile: Makefile.in.in ../config.status POTFILES
-	cd .. \
-	  && CONFIG_FILES=$(subdir)/$@.in CONFIG_HEADERS= \
-	       $(SHELL) ./config.status
-
 # Tell versions [3.59,3.63) of GNU make not to export all variables.
 # Otherwise a system limit (for SysV at least) may be exceeded.
 .NOEXPORT:
+
+endif

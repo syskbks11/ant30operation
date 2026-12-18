@@ -36,6 +36,7 @@ enum IfSetting {
 struct Options {
   bool observe = false;
   bool verbose = false;
+  bool finite = false;
   std::string config = "../etc/tkb32cl.conf";
   std::string table, host, port;
   std::string group, project;
@@ -67,6 +68,7 @@ static void usage(){
     "\nConnection options: --config FILE  --host HOST  --port PORT\n"
     "                    --io-timeout SECONDS (reply timeout, default 60)  --verbose\n"
     "\nObservation options (unspecified overrides retain their current settings):\n"
+    "  --finite (start with request 10; default: request 3)\n"
     "  --group NAME  --project NAME\n"
     "  --load-temp VALUE|auto       --box-temp VALUE|auto       [°C]\n"
     "  --air-temp VALUE|auto                                    [°C]\n"
@@ -121,6 +123,13 @@ static Options parse(int argc, char** argv){
     const std::string key = argv[i];
     if(key == "--verbose"){
       options.verbose = true;
+      continue;
+    }
+    if(key == "--finite"){
+      if(!options.observe){
+        throw std::runtime_error("--finite requires observe");
+      }
+      options.finite = true;
       continue;
     }
     if(key.size() < 2 || key.compare(0, 2, "--") != 0){
@@ -536,7 +545,7 @@ static int observe(const Options& options){
   }
 
   int start;
-  if(tkb32clFuncReqStartFiniteObs(&start) != 0){
+  if(tkb32clFuncReqStartObsWithStatus(options.finite, &start) != 0){
     throw std::runtime_error("Could not confirm the Start reply. Check ant30 status before retrying.");
   }
   if(start != 0){

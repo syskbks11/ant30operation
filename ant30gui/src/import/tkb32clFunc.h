@@ -64,7 +64,7 @@ extern "C"{
   
   //!Obs関連
   const ObservationStatus* tkb32clFuncGetObservationStatus();
-  int tkb32clFuncReqStartFiniteObs(int* result);
+  int tkb32clFuncReqStartObsWithStatus(int finite, int* result);
   int tkb32clFuncReqStartObs();
   int tkb32clFuncReqStopObs();
   int tkb32clFuncReqEnd();
