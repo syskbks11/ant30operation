@@ -4,13 +4,13 @@
 #include <cstring>
 
 int main(int argc, char** argv){
-  if(argc >= 2 && strcmp(argv[1], "--help") == 0){
-    puts("Usage: cln_penfrontend [SERVER_IP [PORT]]");
+  if(argc == 2 && strcmp(argv[1], "--help") == 0){
+    puts("Usage: cln_penfrontend [SERVER_IPV4] (TCP 10104)");
     return 0;
   }
   sockaddr_in server;
-  if(argc > 3 || !frontend::address(argc >= 2 ? argv[1] : "127.0.0.1", argc == 3 ? argv[2] : nullptr, server)){
-    fputs("Usage: cln_penfrontend [SERVER_IP [PORT]]\n", stderr);
+  if(argc > 2 || !frontend::address(argc == 2 ? argv[1] : "127.0.0.1", nullptr, server)){
+    fputs("Usage: cln_penfrontend [SERVER_IPV4] (TCP 10104)\n", stderr);
     return 2;
   }
   frontend::Snapshot snapshot;

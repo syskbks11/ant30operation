@@ -45,17 +45,17 @@ static void usage(FILE* output){
 	        static_cast<unsigned>(signalgenControlPort));
 }
 
-static int listenLoopback(unsigned short port, int flags = 0){
+static int listenTcp(unsigned short port, uint32_t bindAddress, int flags = 0){
 	const int listener = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC | flags, 0);
 	const int reuse = 1;
 	sockaddr_in address = {};
 	address.sin_family = AF_INET;
-	address.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+	address.sin_addr.s_addr = htonl(bindAddress);
 	address.sin_port = htons(port);
 	if(listener < 0 || setsockopt(listener, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse)) != 0 ||
 	   bind(listener, reinterpret_cast<const sockaddr*>(&address), sizeof(address)) != 0 ||
 	   listen(listener, 4) != 0){
-		perror("Signal generator loopback listen");
+		perror("Signal generator TCP listen");
 		if(listener >= 0){
 			close(listener);
 		}
@@ -83,9 +83,9 @@ static bool sendReply(int client, const void* data, size_t size){
 class StatusServer {
 public:
 	StatusServer(const SignalgenStatus& initial, unsigned short controlPort) : status(initial){
-		listener = listenLoopback(signalgenStatusPort, SOCK_NONBLOCK);
+		listener = listenTcp(signalgenStatusPort, initial.simulated ? INADDR_LOOPBACK : INADDR_ANY, SOCK_NONBLOCK);
 		if(listener < 0){
-			fprintf(stderr, "Signal generator status port 127.0.0.1:%u is unavailable.\n",
+			fprintf(stderr, "Signal generator TCP status port %u is unavailable.\n",
 			        static_cast<unsigned>(signalgenStatusPort));
 		}
 
@@ -263,7 +263,7 @@ static void updateParameter(double& previous, double current, const char* parame
 }
 
 static int serveTest(unsigned short port){
-	const int listener = listenLoopback(port);
+	const int listener = listenTcp(port, INADDR_LOOPBACK);
 	if(listener < 0){
 		return 1;
 	}

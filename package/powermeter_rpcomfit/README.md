@@ -9,21 +9,21 @@ RP-COM (FIT) に接続したパワーメーターの `FETC?` 応答を dBm と�
 | `test_penpower` | RP-COM に直接接続し、1回測定して dBm を表示して終了します。測定ログは作りません。 |
 | `libpenguin_power.a` | RP-COM 経由でパワーメーターを読むドライバーです。 |
 
-次の例では RP-COM の IPv4 アドレスを `192.168.11.3`、デバイス ID を `1`、気象・フロントエンド用のポートとは別の待受ポートを `10103` としています。
+次の例では RP-COM の IPv4 アドレスを `192.168.11.3`、デバイス ID を `5` としています。
 
 ```sh
 make
-./test_penpower 192.168.11.3 1
-./srv_penpowermeter 192.168.11.3 1 10103
+./test_penpower 192.168.11.3 5
+./srv_penpowermeter 192.168.11.3 5
 ```
 
 別端末でサーバーへ問い合わせます。別ホストから実行する場合は、サーバーの IPv4 アドレスを指定します。
 
 ```sh
-./cln_powermeter 127.0.0.1 10103
+./cln_powermeter 127.0.0.1
 ```
 
-サーバーとクライアントの既定ポートは旧 `srv_powermeter` と同じ TCP `10003` です。サーバーは旧プロトコルの32ビット形式と64ビット形式の両方に応答します。
+`cln_powermeter` は、サーバーの既定ポートと同じ TCP `10003` に接続します。サーバーを別ポートで起動した場合は `ant30.conf` に接続先を設定し、`cln_telemetry powermeter` を使います。サーバーは旧プロトコルの32ビット形式と64ビット形式の両方に応答します。
 
 測定ログは `srv_penpowermeter` 実行ファイルの場所を基準に `../log/powermeter/penguin-powermeter-YYYYMMDD.log` へ追記します。たとえば `tcs01/bin` にインストールした場合の保存先は `tcs01/log/powermeter/` です。サーバーのローカル時刻で日付を切り替え、正常に取得した値を日時 `YYYYMMDDHHMMSS.mmm` と電力 `[dBm]` の2列で記録します。
 
@@ -33,7 +33,7 @@ make
 
 ```ini
 PowerMeterIp    127.0.0.1
-PowerMeterPort  10103
+PowerMeterPort  10003
 ```
 
 `PowerMeterIp` 未設定時は監視を無効とします。再ビルドした `ant30` と `tkb32clgui` を起動すると、GUI の **Power Meter [dBm]** に値が表示されます。通信やセンサー読み取りが途切れると、最後の正常値を **Held** と表示し、復旧後は新しい値を表示します。

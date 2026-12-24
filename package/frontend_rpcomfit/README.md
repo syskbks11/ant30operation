@@ -30,13 +30,13 @@ cd package/frontend_rpcomfit
 別の端末から確認します。
 
 ```sh
-./cln_penfrontend 127.0.0.1 10104
+./cln_penfrontend 127.0.0.1
 ```
 
 温度計だけの場合は `--lakeshore IP DEVICE`、真空計だけの場合は `--vacgauge IP DEVICE` を指定します。温度は既定で Ch1〜3 を読み、`--channels 1,2,3,5,6` で変更できます。真空計は既定で Ch1 を読み、`--gauge-channel 2` で変更できます。Pfeiffer の `UNI` を読み、設定単位を Pa に換算します。計測器の測定値取得には Lake Shore の `KRDG?`、Pfeiffer の `PR1` または `PR2` を使います。
 [Pfeiffer TPG 261 通信仕様](https://www.idealvac.com/files/ManualsII/Pfeiffer_Single_Gauge_TPG261.pdf#page=69)
 
-サーバーの既定はループバック IPv4、TCP `10104`、取得間隔1秒です。別ホストから接続する場合は `--bind` にサーバー側の IPv4 アドレスを指定します。ポートは `--port`、取得間隔は `--interval` で変更できます。単体テストもポートを開閉するため、同じ RP-COM ポートでサーバーを起動していない状態で実行してください。
+サーバーの既定はループバック IPv4、TCP `10104`、取得間隔1秒です。`cln_penfrontend` は TCP `10104` に接続します。別ホストから接続する場合は、サーバーの `--bind` とクライアントの第1引数にサーバー側の IPv4 アドレスを指定します。サーバーを `--port` で別ポートに設定した場合は `ant30.conf` と `cln_telemetry frontend` を使います。取得間隔は `--interval` で変更できます。単体テストもポートを開閉するため、同じ RP-COM ポートでサーバーを起動していない状態で実行してください。
 
 CSV は既定で `frontend-log/` 内に保存します。既存の親ディレクトリ内の別の場所を使う場合は `--log-dir`、記録せずに配信する場合は `--no-log` を指定します。`lakeshore.csv` は UTC 時刻・チャンネル・温度 [K]、`vacgauge.csv` は UTC 時刻・チャンネル・圧力 [Pa] の順です。初回取得前は取得不能、取得後に異常が起きると直近値を `Held` として配信します。CSV には正常に取得した値だけが入ります。
 

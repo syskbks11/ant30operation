@@ -11,6 +11,8 @@
 #include <pthread.h>
 #include "../libtkb/src/libtkb.h"
 
+#define PENWEATHER_PORT 10102
+
 #ifdef __cplusplus
 extern "C"{
 #endif

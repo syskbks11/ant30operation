@@ -47,6 +47,7 @@ all:
 install-device-tools:
 	install -d $(BIN_DIR)
 	install -m 0755 $(DEVICE_TOOLS) $(BIN_DIR)/
+	ln -sfn cln_penweather $(BIN_DIR)/cln_weather
 	ln -sfn srv_signalgen $(BIN_DIR)/srvSignalG
 	ln -sfn test_signalgen $(BIN_DIR)/signalGTest
 

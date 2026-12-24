@@ -1,145 +1,45 @@
-#ifndef INCLUDE_GUARD_UUID_4634e9ec_525f_48a6_8740_64f3d3cf2dee
-#define INCLUDE_GUARD_UUID_4634e9ec_525f_48a6_8740_64f3d3cf2dee
-/*!
-  \file cln_penweather.cpp
-  \author S.Honda
-  \date 2024.09.28
-  \brief client program of weather monitoring for ant30 sub-mm telecscope
-*/
+#include "../ant30/weatherClient.h"
 
-#include <time.h>
-#include <string.h>
-#include "data_penweather.h"
-#include "../libtkb/src/libtkb.h"
+#include <arpa/inet.h>
+#include <cstdio>
+#include <cstring>
+#include <string>
 
-#define SRVIP "127.0.0.1"
-#define SRVPORT 10102
-
-#define ABS_ZERO 273.15 // [degC] --> [K]
-
-static int is_init = 0;
-static netClass_t* net = NULL;
-
-int init();
-int end();
-int repeat();
-int _netInit();
-int _netMain();
-
-/*! ¥fn int init()
-  ¥brief 最初に呼び出す。
-  ¥retval 0 成功
-  ¥retval 0以外 エラーコード
-*/
-int init(){
-  if(is_init){
-    end();
+int main(int argc, char** argv){
+  const char* program = std::strrchr(argv[0], '/');
+  program = program ? program + 1 : argv[0];
+  const bool help = argc == 2 && std::strcmp(argv[1], "--help") == 0;
+  const char* host = argc == 2 ? argv[1] : "127.0.0.1";
+  in_addr address;
+  if(help || argc > 2 || inet_pton(AF_INET, host, &address) != 1){
+    std::fprintf(help ? stdout : stderr, "Usage: %s [SERVER_IPV4] (TCP %d)\n", program, PENWEATHER_PORT);
+    return help ? 0 : 2;
   }
-  is_init = 0;
-  // memset(&p, 0, sizeof(p));
-  net = NULL;
-  _netInit();
-  is_init = 1;
-  return 0;
-}
 
-/*! ¥fn int end()
-  ¥brief 終了時に呼び出す。
-  ¥retval 0 成功
-*/
-int end() {
-  if(net){
-    netclEnd(net);
-    net = NULL;
-  }
-  return 0;
-}
-
-
-/*! ¥fn int repeat()
-  ¥brief 繰り返し処理部
-  ¥retval 0 成功
-  ¥retval 0以外 エラーコード
-*/
-int repeat() {
-  int ret = _netMain();
-  if(ret) return ret;
-  return 0;
-}
-
-int _netInit() {
-  char ip[256];  //!< 制御プログラムのIP
-  int port;      //!< 制御プログラムのPort
-
-  sprintf(ip, "%s", SRVIP);
-  port = SRVPORT;
-  net = netclInit(ip, port);
-
-  return 0;//normal end
-}
-
-/*! ¥fn int _netMain()
-  ¥brief 制御プログラムとのネットワーク通信処理
-  ¥retval 0 成功
-  ¥retval 0以外 エラーコード
-*/
-int _netMain(){
-  int req = 0;
-  int ret;
-  tDatWeath datWeath;
-
-  ret = netclWrite(net, (const unsigned char*)&req, sizeof(req));
-  if (ret < 0) {
-    uM1("_net(); per network error = %d", ret);
-    return -1;
-  }
-  else if (ret != sizeof(req)) {
-    uM1("_net(); per send size error = %d", ret);
-    return -2;
-  }
-  ret = netclRead(net, (unsigned char*)&datWeath, sizeof(tDatWeath));
-  if (ret < 0) {
-    uM1("_net(); per network error = %d", ret);
-    return 1;
-  }
-  if (ret != sizeof(datWeath)) {
-    uM1("_net(); per receive size error = %d", ret);
+  weather::Client client;
+  const auto port = std::to_string(PENWEATHER_PORT);
+  if(!client.configure(host, port.c_str())){
+    std::fputs("Weather: invalid server endpoint.\n", stderr);
     return 2;
   }
-
-  printf("%s: temperature = %5.1lf degC, humidity = %5.1lf %, pressure = %5.1lf hPa, water = %5.1lf hPa\n",
-         tmGetTimeStr(tmFromUnixTime(datWeath.time),0),
-         datWeath.temp-ABS_ZERO, datWeath.humid, datWeath.press, datWeath.water);
-  return 0;
-}
-
-int main(int argc, char* argv[]) {
-  printf("This software is \"weather/test\", a test program for getting environment sensor values from network.\n");
-  printf("Type \"help\" for more information. \n");
-  init();
-  while (1) {
-    char cmd[256];
-    printf("weather/test> ");
-    scanf("%s", cmd);
-    if (strcmp(cmd, "help") == 0) {
-      printf("help : show this help\n");
-      printf("v    : show sensor values\n");
-      printf("exit : exit this program\n");
-    }
-    else if (strcmp(cmd, "exit") == 0) {
-      break;
-    }
-    else if (strcmp(cmd, "v") == 0) {
-      repeat();
-    }
-    else {
-      printf("Unknown command: %s\n", cmd);
-    }
+  tDatWeath sample;
+  switch(client.query(0, sample)){
+    case weather::Result::NetworkError:
+      std::fprintf(stderr, "Weather: could not get a response from %s:%s.\n", host, port.c_str());
+      return 1;
+    case weather::Result::IncompleteExchange:
+      std::fputs("Weather: incomplete request or reply.\n", stderr);
+      return 1;
+    case weather::Result::InvalidSample:
+      std::fprintf(stderr, "Weather: measurement unavailable (status=%d).\n", sample.status);
+      return 1;
+    case weather::Result::Measured:
+      std::printf("Temperature %.2f C  Humidity %.2f %%\n"
+                  "Pressure %.2f hPa  Water vapor %.2f hPa\n"
+                  "Wind direction %d deg  Mean wind %.2f m/s  Peak wind %.2f m/s\n",
+                  sample.temp - 273.15, sample.humid, sample.press, sample.water,
+                  sample.direct, sample.windVel, sample.windVelMax);
+      return 0;
   }
-
-  return 0;
-
+  return 1;
 }
-
-#endif
-

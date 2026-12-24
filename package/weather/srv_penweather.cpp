@@ -27,7 +27,6 @@
 #define LOGFILE "../log/weather/penguin-weather-%s.log" // %s = "YYYYMMDD"
 #define LOCKFILE "/tmp/.penguin-weather.lock"
 #define HEADER "date  temperature[K]  humidity%  water[hPa]  pressure[hPa]  windDirec  windVel  windVelmax  statusCode"
-#define SRVPORT 10102
 #define ABS_ZERO 273.15 // [degC] --> [K]
 
 static netServerClass_t* net = NULL;
@@ -328,9 +327,9 @@ int main(int argc, char* argv[]){
     return -1;
   }
 
-  net = netsvInit(SRVPORT);
+  net = netsvInit(PENWEATHER_PORT);
   if(net==NULL){
-    uM1("main(); netsvInit(srvPort=%d) returns NULL",SRVPORT);
+    uM1("main(); netsvInit(srvPort=%d) returns NULL",PENWEATHER_PORT);
     uEnd();
     return -1;
   }
