@@ -164,6 +164,7 @@ void penguin_power_fitopen(penguin_power_t* ppenpwr){
         return;
     }
   FitClose(ppenpwr->pctrl);
+  ppenpwr->pctrl->strmoff = 0;
   // FIT encodes 8 data bits, no parity, and 1 stop bit as 0, 0, 0.
   FitOpen(ppenpwr->pctrl, 9600, 0, 0, 0);
 }

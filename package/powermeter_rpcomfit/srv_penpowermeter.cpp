@@ -1,6 +1,7 @@
 #include "penguin_power.h"
 #include "powermeterWire.h"
 
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <csignal>
@@ -88,10 +89,22 @@ int main(int argc, char** argv){
   std::atomic<bool> stopSampling{false};
   std::atomic<double> latest{powerMeterInvalid};
   bool firstSample = true;
+  bool reopenMeter = false;
+  using Clock = std::chrono::steady_clock;
+  // As in the ACU, query the open serial port more often than its 1 s lifetime.
+  constexpr auto sampleInterval = std::chrono::milliseconds(500);
+  constexpr auto logInterval = std::chrono::seconds(1);
+  auto nextSample = Clock::now();
+  auto nextLog = nextSample;
   const auto sample = [&]{
+    if(reopenMeter){
+      penguin_power_fitopen(meter);
+    }
     double dbm;
     const char* error = nullptr;
-    const bool measured = penguin_power_read(meter, dbm, &error) && powerMeterValid(dbm);
+    const bool received = penguin_power_read(meter, dbm, &error);
+    reopenMeter = !received;
+    const bool measured = received && powerMeterValid(dbm);
     const bool wasMeasured = powerMeterValid(latest.exchange(measured ? dbm : powerMeterInvalid));
     if(firstSample || measured != wasMeasured){
       if(measured){
@@ -102,8 +115,9 @@ int main(int argc, char** argv){
       }
     }
     firstSample = false;
-    if(measured){
+    if(measured && nextSample >= nextLog){
       logMeasurement(logDirectory, dbm);
+      nextLog = nextSample + logInterval;
     }
   };
 
@@ -111,7 +125,8 @@ int main(int argc, char** argv){
   sample();
   std::thread sampler([&]{
     while(!stopSampling){
-      std::this_thread::sleep_for(std::chrono::seconds(1));
+      nextSample = std::max(nextSample + sampleInterval, Clock::now());
+      std::this_thread::sleep_until(nextSample);
       if(!stopSampling){
         sample();
       }
