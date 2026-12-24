@@ -46,6 +46,7 @@ typedef struct sNetParam{
   int sock;
   struct sockaddr_in sockadd;
   timeval waitTimeRead;
+  timeval waitTimeConnect;
 }tNetParam;
 
 static int _netclConnect(tNetParam* param);
@@ -69,7 +70,7 @@ tNetParam* netclInit(const char* serverName, const int serverPort){
 }
 
 /*! \fn void* netclInitWithTimeOut(const char* serverName, const int serverPort, const double t)
-  \brief タイムアウトつきで初期化を行う。
+  \brief 接続と受信のタイムアウトつきで初期化を行う。
   \param[in] serverName 接続先サーバのホストネームまたはIP
   \param[in] serverPort 接続先サーバのポート
   \param[in] t タイムアウト時間 sec
@@ -102,6 +103,7 @@ tNetParam* netclInitWithTimeOut(const char* serverName, const int serverPort, co
   param->waitTimeRead.tv_usec = 0; //!< 待ち時間usec
   if(t >= 0){
     netclSetTimeOut(param, t);
+    param->waitTimeConnect = param->waitTimeRead;
     //    netclSetTimeOut((void*)param, t);
   }
 
@@ -251,12 +253,6 @@ int netclWrite(tNetParam* _param, const unsigned char* buf, const size_t bufSize
       uM2("netclWrite(); Reconnect %s:%d", param->srvName, param->srvPort);
     }
     else{
-#ifdef WIN32
-      closesocket(param->sock);
-#else
-      close(param->sock);
-#endif
-      param->sock=-1;
       return -2;
     }
   }
@@ -318,12 +314,6 @@ int netclRead(tNetParam* _param, unsigned char* buf, size_t bufSize){
       uM2("netclRead(); Reconnect %s:%d", param->srvName, param->srvPort);
     }
     else{
-#ifdef WIN32
-      closesocket(param->sock);
-#else
-      close(param->sock);
-#endif
-      param->sock=-1;
       return -2;
     }
   }
@@ -387,6 +377,15 @@ int _netclConnect(tNetParam* param){
     //uM("_netclConnect(); Socket open error!!\n");
     return -1;
   }
+  const auto fail = [param](int result){
+#ifdef WIN32
+    closesocket(param->sock);
+#else
+    close(param->sock);
+#endif
+    param->sock = -1;
+    return result;
+  };
   //サーバのIPを取得
   param->hostEntry=gethostbyname(param->srvName);
   if(param->hostEntry == NULL){
@@ -394,28 +393,39 @@ int _netclConnect(tNetParam* param){
     param->hostEntry=gethostbyaddr((char*)&addr, 4, AF_INET);
     if(param->hostEntry==NULL){
       //uM1("_netclConnect(); Not found serverName [%s]\n", param->srvName);
-#ifdef WIN32
-      closesocket(param->sock);
-#else
-      close(param->sock);
-#endif
-      return -2;
+      return fail(-2);
     }
   }
   memset(&param->sockadd, 0, sizeof(param->sockadd));
   param->sockadd.sin_family=AF_INET;
   param->sockadd.sin_port=htons(param->srvPort);
   param->sockadd.sin_addr=*((struct in_addr*)*param->hostEntry->h_addr_list);
+#ifndef WIN32
+  // Linux applies SO_SNDTIMEO to connect(). Limit only the connection attempt.
+  const auto& timeout = param->waitTimeConnect;
+  const bool hasDeadline = timeout.tv_sec > 0 || timeout.tv_usec > 0;
+  if(hasDeadline && setsockopt(param->sock, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout)) < 0){
+    uM1("_netclConnect(); could not set connect timeout: %s", strerror(errno));
+    return fail(-3);
+  }
+#endif
   //サーバに接続
   if(connect(param->sock, (struct sockaddr*)&param->sockadd, sizeof(param->sockadd))==-1){
-   perror("connect() failed");
-   uM3("_netclConnect(); Connection %s:%d, errno: %d error!!\n", param->srvName, param->srvPort, errno);
-#ifdef WIN32
-    closesocket(param->sock);
-#else
-    close(param->sock);
+    int error = errno;
+#ifndef WIN32
+    if(hasDeadline && error == EINPROGRESS){
+      error = ETIMEDOUT;
+    }
 #endif
-    return -3;
+    uM3("_netclConnect(); Connection %s:%d failed: %s", param->srvName, param->srvPort, strerror(error));
+    return fail(-3);
   }
+#ifndef WIN32
+  const timeval noTimeout = {};
+  if(hasDeadline && setsockopt(param->sock, SOL_SOCKET, SO_SNDTIMEO, &noTimeout, sizeof(noTimeout)) < 0){
+    uM1("_netclConnect(); could not clear connect timeout: %s", strerror(errno));
+    return fail(-3);
+  }
+#endif
   return 0;
 }

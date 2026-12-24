@@ -255,7 +255,11 @@ int _chopNetInit(){
   }
 
   // init net
-  netChop = netclInit(chopIp, chopPort);
+  uM2("chopInit(); connecting to %s:%d", chopIp, chopPort);
+  netChop = netclInitWithTimeOut(chopIp, chopPort, 3.0);
+  if(netChop){
+    netclSetTimeOut(netChop, -1);
+  }
 
   return 0;
 }

@@ -130,7 +130,7 @@ int ifInit(){
   //char cerr[256];
 	char if1ip[256];      //!< 1stIF IP
 	char if2ip[256];      //!< 2ndIF IP
-	int  if1port, if2port;
+	int if1port = 0, if2port = 0;
   memset(&p, 0, sizeof(p));
   start = 0;
 
@@ -184,18 +184,22 @@ int ifInit(){
 	}
   
 	if(controlBoardGet1stIF() == CONTROL_BOARD_USE_FULL){//090611 in
-    p.net1 = netclInit(if1ip, if1port);
+    uM2("ifInit(); connecting to IF1 at %s:%d", if1ip, if1port);
+    p.net1 = netclInitWithTimeOut(if1ip, if1port, 3.0);
     if(p.net1 == NULL){
-      uM("ifInit(); netclInit(); if2 error");
+      uM("ifInit(); netclInit(); IF1 error");
       return IF_NET_ERR;
     }
+    netclSetTimeOut(p.net1, -1);
   }
 	if(controlBoardGet2ndIF() == CONTROL_BOARD_USE_FULL){//090611 in
-    p.net2 = netclInit(if2ip, if2port);
+    uM2("ifInit(); connecting to IF2 at %s:%d", if2ip, if2port);
+    p.net2 = netclInitWithTimeOut(if2ip, if2port, 3.0);
     if(p.net2 == NULL){
-      uM("ifInit(); netclInit(); if2 error");
+      uM("ifInit(); netclInit(); IF2 error");
       return IF_NET_ERR;
     }
+    netclSetTimeOut(p.net2, -1);
   }
   p.vtm = tmInit();
 

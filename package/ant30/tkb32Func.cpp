@@ -206,6 +206,7 @@ int init(){
     uM("init(); tmInit(); error!!");
     return 2;
   }
+  uM("init(); initializing weather");
   ret = weathInit();
   if(ret){
     uM1("init(); weathInit(); ret = %d", ret);
@@ -218,23 +219,28 @@ int init(){
      return 2;
      }
   */
+  uM("init(); initializing chopper");
   ret = chopInit();
   if(ret){
     uM1("init(); chopInit(); ret = %d", ret);
     return 2;
   }
+  uM("init(); initializing frontend");
   ret = feInit();
   if(ret){
     uM1("init(); feInit(); ret = %d", ret);
     return 2;
   }
+  uM("init(); initializing IF");
   ret = ifInit();
   if(ret){
     uM1("init(); ifInit(); ret = %d", ret);
     return 2;
   }
   // Tracking initialization replaces the shared configuration.
+  uM("init(); initializing power meter");
   powerMeterInit();
+  uM("init(); initializing tracking");
   ret = trkInit();//090831 in
   if(ret){
     uM1("init(); trkInit(); ret = %d", ret);
