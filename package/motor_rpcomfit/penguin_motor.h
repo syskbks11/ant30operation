@@ -54,7 +54,7 @@ int penguin_motor_servOff(penguin_motor_t* ppenmtr);
 #define penguin_motor_setVelocity(x,v)       (penguin_motor_setCommand((x),"VF",(v)))
 
 int penguin_motor_getPulse(penguin_motor_t* motor);
-// Query PMON on an already-configured RP-COM channel without changing its settings.
+// Open the RP-COM serial channel, query PMON, and close the channel.
 bool penguin_motor_probePulse(const char* ipaddress, unsigned deviceid, int& pulse);
 #define penguin_motor_getVelocity(x)         (penguin_motor_sendrecvData_int((x), "VMON"))
 #define penguin_motor_getNominalVelocity(x)  (penguin_motor_sendrecvData_int((x), "VF"))

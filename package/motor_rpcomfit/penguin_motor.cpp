@@ -371,7 +371,10 @@ bool penguin_motor_probePulse(const char* ipaddress, unsigned deviceid, int& pul
   if(control.socket < 0){
     return false;
   }
+  penguin_motor_t motor = {&control, 0, 0};
+  penguin_motor_fitopen(&motor);
   const bool received = readPulse(control, pulse);
+  penguin_motor_fitclose(&motor);
   SocketClose(&control);
   return received;
 }

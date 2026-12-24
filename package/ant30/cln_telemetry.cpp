@@ -187,7 +187,7 @@ void usage(FILE* output){
              "Defaults: all, ../etc/ant30.conf (run from tcs01/bin).\n"
              "Stop ant30 before running device checks.\n"
              "Queries the configured endpoints even when WeathUse or FeUse is disabled.\n"
-             "Motor position queries require an already-configured RP-COM serial channel.\n",
+             "Motor checks open each RP-COM serial channel and send only a position query.\n",
              output);
 }
 
