@@ -221,8 +221,12 @@ int _acuInitRS232c(){
   _azcurrentPulse=0;
   _elcurrentPulse=0;
 #else
-  pACU.azMotor = penguin_motor_init("192.168.11.3", 1, AZ_MAXPULSE,AZ_MINPULSE);
-  pACU.elMotor = penguin_motor_init("192.168.11.3", 2, EL_MAXPULSE,EL_MINPULSE);
+  const char* motorIp = confGetStr("MotorIp");
+  if(!motorIp){
+    motorIp = penguinMotorDefaultIp;
+  }
+  pACU.azMotor = penguin_motor_init(motorIp, penguinMotorAzDevice, AZ_MAXPULSE, AZ_MINPULSE);
+  pACU.elMotor = penguin_motor_init(motorIp, penguinMotorElDevice, EL_MAXPULSE, EL_MINPULSE);
   if(!pACU.azMotor){
     uM1("Az motor (devID=%d) cannot initialized",1);
     return -1;

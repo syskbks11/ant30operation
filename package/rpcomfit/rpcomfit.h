@@ -35,7 +35,7 @@ typedef struct _RPCOMFIT_CTRL {
   unsigned int strmoff;
 }rpcomfitctrl;
 
-void SocketOpen(rpcomfitctrl* ctrl, char* ip_address);
+void SocketOpen(rpcomfitctrl* ctrl, const char* ip_address);
 void SocketClose(rpcomfitctrl* ctrl);
 
 void FitOpen(rpcomfitctrl* ctrl, DWORD baudrate, WORD data_bit, WORD parity_bit, WORD stop_bit);

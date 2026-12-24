@@ -1,6 +1,8 @@
 #include "../libvxi11/vxi11_user.h"
 
 #include "penguin_signalG.h"
+#include <cctype>
+#include <cmath>
 
 #define BUF_LEN 100000
 
@@ -117,31 +119,47 @@ void penguin_signalG_setFrequency(double value){
 //	printf("penguin_signalG_setFrequency(%f) not implemented yet.\n", value);
 }
 
-void penguin_signalG_setPower(double value){
+int penguin_signalG_setPower(double value){
 	char tmp[256];
 //	printf("penguin_signalG_setPower(%f) implemented?\n", value);
 	sprintf(tmp, "POW:AMPL %.2e dBm", value);
-	penguin_signalG_send_command(tmp);
+	return penguin_signalG_send_command(tmp);
 
 //	printf("penguin_signalG_setPower(%f) not implemented yet.\n", value);
 }
 
-double penguin_signalG_getFrequency(){
-//        printf("penguin_signalG_getFrequency()");
-	long int ret = penguin_signalG_send_and_receive("FREQ:CW?");
-	if(ret == 0)
-		return 0.0;
-	return strtod(p.message, NULL);
-}
-double penguin_signalG_getPower(){
-//        printf("penguin_signalG_getPower()");
-	int ret = penguin_signalG_send_and_receive("POW:AMPL?");
-	if(ret == 0)
-		return 0.0;
-	return strtod(p.message, NULL);
+bool penguin_signalG_queryNumber(const char* cmd, double& value){
+	const long size = penguin_signalG_send_and_receive(cmd);
+	if(size <= 0 || size > static_cast<long>(sizeof(p.message))){
+		return false;
+	}
+	char text[sizeof(p.message) + 1] = {};
+	memcpy(text, p.message, size);
+	char* end;
+	const double number = strtod(text, &end);
+	if(end == text || !std::isfinite(number)){
+		return false;
+	}
+	while(isspace(static_cast<unsigned char>(*end))){
+		++end;
+	}
+	if(*end != '\0'){
+		return false;
+	}
+	value = number;
+	return true;
 }
 
-void penguin_signalG_setOutput(int isOn){
+double penguin_signalG_getFrequency(){
+	double value;
+	return penguin_signalG_queryNumber("FREQ:CW?", value) ? value : 0.0;
+}
+double penguin_signalG_getPower(){
+	double value;
+	return penguin_signalG_queryNumber("POW:AMPL?", value) ? value : 0.0;
+}
+
+int penguin_signalG_setOutput(int isOn){
 	char tmp[256];
 	printf("penguin_signalG_setOutput(%d) implemented?\n", isOn);
 	if(isOn){
@@ -149,7 +167,7 @@ void penguin_signalG_setOutput(int isOn){
 	}else{
 		sprintf(tmp, "OUTP:STAT OFF");
 	}
-	penguin_signalG_send_command(tmp);
+	return penguin_signalG_send_command(tmp);
 
 //	printf("penguin_signalG_setPower(%f) not implemented yet.\n", value);
 }
@@ -166,11 +184,13 @@ long penguin_signalG_send_and_receive(const char* cmd){
         return -1;
     }
 	if (strstr(cmd, "?") == 0) {
-		printf("penguin_singalG_send_and_receive(), command(%s) is not query!\n");
+		printf("penguin_signalG_send_and_receive(): command is not a query: %s\n", cmd);
 		return -1;
 	}
 
-	penguin_signalG_send_command(cmd);
+	if(penguin_signalG_send_command(cmd) < 0){
+		return -1;
+	}
 
 	long bytes_returned = vxi11_receive(p.clink, p.message, 256);
 	if (bytes_returned == -15) {

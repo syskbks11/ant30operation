@@ -17,6 +17,7 @@
 
 #include "configuration.h"
 #include "compileDate.h"
+#include "deviceAccess.h"
 #include "tkb32Func.h"
 #include "tkb32Parser.h"
 #include "tkb32Protocol.h"
@@ -67,6 +68,9 @@ int main(int argc, char* argv[]){
   ret = _manageOtherTkb32Process((argc == 2 && strcmp(argv[1], "-k") == 0)? 1: 0);
   if(ret){
     return ret;
+  }
+  if(!reserveDeviceAccess("ant30 or cln_telemetry is already using the device access lock.")){
+    return 1;
   }
 
   /* 081125 out

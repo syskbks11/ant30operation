@@ -11,6 +11,10 @@
 
 #define PULSE_360DEG 11840000 // HA770
 
+constexpr char penguinMotorDefaultIp[] = "192.168.11.3";
+constexpr unsigned penguinMotorAzDevice = 1;
+constexpr unsigned penguinMotorElDevice = 2;
+
 /* object */
 typedef struct penguin_motor_s{
   rpcomfitctrl* pctrl;
@@ -18,7 +22,7 @@ typedef struct penguin_motor_s{
   int negativeSoftLimit;
 } penguin_motor_t;
 
-penguin_motor_t* penguin_motor_init(char* ipaddress, const unsigned int deviceid, int positiveSoftLimit, int negativeSoftLimit);
+penguin_motor_t* penguin_motor_init(const char* ipaddress, const unsigned int deviceid, int positiveSoftLimit, int negativeSoftLimit);
 void penguin_motor_fitopen(penguin_motor_t* ppenmtr);
 void penguin_motor_fitclose(penguin_motor_t* ppenmtr);
 int penguin_motor_initconf(penguin_motor_t* ppenmtr);
@@ -49,7 +53,9 @@ int penguin_motor_servOff(penguin_motor_t* ppenmtr);
 
 #define penguin_motor_setVelocity(x,v)       (penguin_motor_setCommand((x),"VF",(v)))
 
-#define penguin_motor_getPulse(x)            (penguin_motor_sendrecvData_int((x), "PMON"))
+int penguin_motor_getPulse(penguin_motor_t* motor);
+// Query PMON on an already-configured RP-COM channel without changing its settings.
+bool penguin_motor_probePulse(const char* ipaddress, unsigned deviceid, int& pulse);
 #define penguin_motor_getVelocity(x)         (penguin_motor_sendrecvData_int((x), "VMON"))
 #define penguin_motor_getNominalVelocity(x)  (penguin_motor_sendrecvData_int((x), "VF"))
 #define penguin_motor_getIOState(x)          (penguin_motor_sendrecvData_hexint((x), "IO"))

@@ -5,13 +5,36 @@
 #include <chrono>
 #include <csignal>
 #include <cstdio>
+#include <filesystem>
 #include <poll.h>
+#include <sys/file.h>
 #include <thread>
 
 static volatile sig_atomic_t exitRequested;
 
 static void stopServer(int){
   exitRequested = 1;
+}
+
+static void logMeasurement(const std::filesystem::path& directory, double dbm){
+  char timestamp[32];
+  get_current_time(timestamp, sizeof(timestamp));
+  const auto path = directory / ("penguin-powermeter-" + std::string(timestamp, 8) + ".log");
+  FILE* file = fopen(path.c_str(), "a");
+  if(!file){
+    fprintf(stderr, "Could not open power meter log %s: %s\n", path.c_str(), strerror(errno));
+    return;
+  }
+
+  bool saved = false;
+  if(flock(fileno(file), LOCK_EX) == 0 && fseek(file, 0, SEEK_END) == 0){
+    const long size = ftell(file);
+    saved = size >= 0 && (size > 0 || fputs("#date power[dBm]\n", file) >= 0) &&
+            fprintf(file, "%s %.6f\n", timestamp, dbm) >= 0;
+  }
+  if(fclose(file) != 0 || !saved){
+    fprintf(stderr, "Could not append power meter measurement to %s\n", path.c_str());
+  }
 }
 
 int main(int argc, char** argv){
@@ -28,6 +51,21 @@ int main(int argc, char** argv){
     fprintf(stderr, "Invalid bind address or port.\n");
     return 1;
   }
+
+  std::error_code logError;
+  const auto executable = std::filesystem::read_symlink("/proc/self/exe", logError);
+  if(logError){
+    fprintf(stderr, "Could not determine the server executable path: %s\n", logError.message().c_str());
+    return 1;
+  }
+  const auto logDirectory = executable.parent_path().parent_path() / "log" / "powermeter";
+  std::filesystem::create_directories(logDirectory, logError);
+  if(logError){
+    fprintf(stderr, "Could not create power meter log directory %s: %s\n",
+            logDirectory.c_str(), logError.message().c_str());
+    return 1;
+  }
+
   const int listener = socket(AF_INET, SOCK_STREAM | SOCK_NONBLOCK | SOCK_CLOEXEC, 0);
   const int reuse = 1;
   if(listener < 0 ||
@@ -52,12 +90,17 @@ int main(int argc, char** argv){
   std::thread sampler([&]{
     while(!stopSampling){
       double dbm;
-      latest.store(penguin_power_read(meter, dbm) && powerMeterValid(dbm) ? dbm : powerMeterInvalid);
+      const bool measured = penguin_power_read(meter, dbm) && powerMeterValid(dbm);
+      latest.store(measured ? dbm : powerMeterInvalid);
+      if(measured){
+        logMeasurement(logDirectory, dbm);
+      }
       std::this_thread::sleep_for(std::chrono::seconds(1));
     }
   });
 
   printf("Power meter listening on TCP %u\n", ntohs(address.sin_port));
+  printf("Power meter logs: %s\n", logDirectory.c_str());
   fflush(stdout);
   while(!exitRequested){
     pollfd descriptor = {listener, POLLIN, 0};

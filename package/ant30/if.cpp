@@ -26,6 +26,7 @@
 #include "ifCalcBoth.h"
 #include "controlBoard.h"
 #include "../signalG/penguin_signalG.h" //20250121
+#include "../signalG/if1Protocol.h"
 
 /* Constants used in ifRepeat() */
 static const double _LO1_FREQ_THRESH = 1.0e-6; //!< 許容誤差[GHz]
@@ -34,12 +35,6 @@ static const double _LO1_ATT_THRESH = 0.01;      //!< 許容誤差[dB]
 static const double _LO1_ATT2_THRESH = 0.01;      //!< 許容誤差[dB]  //20240810
 static const double _LO2_FREQ_THRESH = 1.0e-9; //!< 許容誤差[GHz]
 static const double _LO2_AMP_THRESH = 0.01;    //!< 許容誤差[dB]
-
-//! 1stIFへのリクエスト構造体
-typedef struct sReqIf1{
-	double lo1freq;    //!< 1st Local Frequency [GHz]
-	double lo1amp;     //!< 1st Local Amplitude [dBm] ant30.confで設定。固定値
-}tReqIf1;
 
 //! 2ndIFへのリクエスト構造体 ant30.confで設定。固定値
 typedef struct sReqIf2{
@@ -50,13 +45,6 @@ typedef struct sReqIf2{
     double att3;      //!< CO 2nd IF Step Att [-dB] V_pol //20241126
     double att4;      //!< CI 2nd IF Step Att [-dB] V_pol //20241126
 }tReqIf2;
-
-//! 1stIFからの応答構造体
-typedef struct sAnsIf1{
-  double ansLo1Freq;    //!< [GHz]
-  double ansLo1Amp;     //!< [dBm]
-}tAnsIf1;
-
 
 //! 2ndIFからの応答構造体 Lo2Freq, Lo2Ampは固定値なので制御しない。ここにステップアッテネーターを追加
 typedef struct sAnsIf2{

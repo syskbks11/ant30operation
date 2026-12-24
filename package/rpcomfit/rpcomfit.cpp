@@ -40,7 +40,7 @@
 
 char dammyWord[FIT_WORDSIZE];
 
-void SocketOpen(rpcomfitctrl* pctrl, char* ip_address){
+void SocketOpen(rpcomfitctrl* pctrl, const char* ip_address){
   pctrl->socket = socket( AF_INET, SOCK_DGRAM, 0 );
   struct timeval tv;
   tv.tv_sec = 1;

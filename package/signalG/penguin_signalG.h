@@ -16,10 +16,11 @@ int penguin_signalG_end();
 
 /* high level API */
 void penguin_signalG_setFrequency(double frequency);
-void penguin_signalG_setPower(double power);
-void penguin_signalG_setOutput(int isOn);
+int penguin_signalG_setPower(double power);
+int penguin_signalG_setOutput(int isOn);
 double penguin_signalG_getFrequency();
 double penguin_signalG_getPower();
+bool penguin_signalG_queryNumber(const char* cmd, double& value);
 
 /* medium level API */
 int penguin_signalG_send_and_receive_int(const char* cmd);

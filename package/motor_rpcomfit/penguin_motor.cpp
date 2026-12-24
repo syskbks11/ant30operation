@@ -13,6 +13,7 @@
 #include <stdint.h> // for uint8_t
 #include <netinet/in.h> // sockaddr_in
 #include <arpa/inet.h> // inet_addr
+#include <limits.h>
 
 #include "penguin_motor.h"
 #include <rpcomfit.h>
@@ -28,7 +29,7 @@ char tmpstr[MTR_BUFFSIZE];
 char cmdWord[FIT_WORDSIZE];
 
 // initialization for FitProt
-penguin_motor_t* penguin_motor_init(char* ipaddress, const unsigned int deviceid, int positiveSoftLimit, int negativeSoftLimit){
+penguin_motor_t* penguin_motor_init(const char* ipaddress, const unsigned int deviceid, int positiveSoftLimit, int negativeSoftLimit){
 
   penguin_motor_t* ret = (penguin_motor_t*)malloc(sizeof(penguin_motor_t));
   ret->pctrl = (rpcomfitctrl*)malloc(sizeof(rpcomfitctrl));
@@ -299,6 +300,80 @@ void penguin_motor_setPulse(penguin_motor_t* ppenmtr, int value){
     penguin_motor_setCommand(ppenmtr,"P",ppenmtr->negativeSoftLimit);
   else
     penguin_motor_setCommand(ppenmtr,"P",value);
+}
+
+namespace {
+bool readPulse(rpcomfitctrl& control, int& pulse){
+  constexpr char command[] = "\x02PMON\x04";
+  if(DataSendVerbose(&control, command, 1, 0) != 0){
+    return false;
+  }
+
+  constexpr size_t overhead = sizeof(SVHEAD) + sizeof(STRMHEAD);
+  unsigned char datagram[FIT_BUFFSIZE];
+  sockaddr_in sender = {};
+  socklen_t senderSize = sizeof(sender);
+  const ssize_t count = recvfrom(control.socket, datagram, sizeof(datagram), 0,
+                                 reinterpret_cast<sockaddr*>(&sender), &senderSize);
+  if(count < static_cast<ssize_t>(overhead) || sender.sin_addr.s_addr != control.socketin.sin_addr.s_addr){
+    return false;
+  }
+
+  SVHEAD header;
+  STRMHEAD stream;
+  memcpy(&header, datagram, sizeof(header));
+  memcpy(&stream, datagram + sizeof(header), sizeof(stream));
+  constexpr size_t replyPrefix = sizeof(command) - 1;
+  if(header.wSVHId != SV_ID || header.wSVHStatus != SV_OK ||
+     (header.bSVHCommand & SV_COMMAND_MASK) != SV_DATA_STREAM ||
+     stream.wSTRMSize <= replyPrefix || stream.wSTRMSize > static_cast<size_t>(count) - overhead){
+    return false;
+  }
+
+  const char* payload = reinterpret_cast<const char*>(datagram + overhead);
+  // PMON replies carry a six-byte command prefix before the decimal position.
+  if(memcmp(payload, command, replyPrefix - 1) != 0){
+    return false;
+  }
+  char number[FIT_BUFFSIZE + 1] = {};
+  memcpy(number, payload + replyPrefix, stream.wSTRMSize - replyPrefix);
+  char* end;
+  errno = 0;
+  const long position = strtol(number, &end, 10);
+  if(end == number || errno == ERANGE || position < INT_MIN || position > INT_MAX){
+    return false;
+  }
+  while(*end && (isspace(static_cast<unsigned char>(*end)) || *end == TRAILER)){
+    ++end;
+  }
+  if(end != number + stream.wSTRMSize - replyPrefix){
+    return false;
+  }
+
+  pulse = static_cast<int>(position);
+  return true;
+}
+}
+
+int penguin_motor_getPulse(penguin_motor_t* motor){
+  int pulse;
+  return readPulse(*motor->pctrl, pulse) ? pulse : -999;
+}
+
+bool penguin_motor_probePulse(const char* ipaddress, unsigned deviceid, int& pulse){
+  in_addr address;
+  if(!ipaddress || inet_pton(AF_INET, ipaddress, &address) != 1 || deviceid < 1 || deviceid > 7){
+    return false;
+  }
+  rpcomfitctrl control = {};
+  control.deviceid = deviceid;
+  SocketOpen(&control, ipaddress);
+  if(control.socket < 0){
+    return false;
+  }
+  const bool received = readPulse(control, pulse);
+  SocketClose(&control);
+  return received;
 }
 
 int penguin_motor_servOn(penguin_motor_t* ppenmtr){

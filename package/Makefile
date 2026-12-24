@@ -1,8 +1,14 @@
 # 32bit コンパイル用の共通フラグ
 CFLAGS=-m32
 LDFLAGS=-m32
+BIN_DIR = ../tcs01/bin
+DEVICE_TOOLS = motor_rpcomfit/test_penmotor \
+	weather/cln_penweather \
+	powermeter_rpcomfit/srv_penpowermeter powermeter_rpcomfit/cln_powermeter powermeter_rpcomfit/test_penpower \
+	frontend_rpcomfit/srv_penfrontend frontend_rpcomfit/cln_penfrontend frontend_rpcomfit/test_penfrontend \
+	signalG/srv_signalgen signalG/cln_signalgen signalG/test_signalgen signalG/vxi11Test
 
-.PHONY: all 32bit 64bit clean
+.PHONY: all 32bit 64bit clean install-device-tools
 all:
 	make 32bit
 
@@ -28,20 +34,21 @@ all:
 	touch 32bit
 	mkdir -p ../tcs01/bin
 	mkdir -p ../tcs01/log/ant30
-	cp motor_rpcomfit/test_penmotor ../tcs01/bin/
 #	cp weather/test_penweather ../tcs01/bin/
-	cp weather/srv_penweather ../tcs01/bin/
-	cp powermeter_rpcomfit/srv_penpowermeter ../tcs01/bin/
-	cp powermeter_rpcomfit/cln_powermeter ../tcs01/bin/
-	cp frontend_rpcomfit/srv_penfrontend frontend_rpcomfit/cln_penfrontend frontend_rpcomfit/test_penfrontend ../tcs01/bin/
-	cp signalG/signalGTest ../tcs01/bin/
-	cp signalG/srvSignalG ../tcs01/bin/
+#	cp weather/srv_penweather ../tcs01/bin/
+	$(MAKE) install-device-tools
 	cp ./ant30/tkb32 ../tcs01/bin/ant30
 	install -m 0755 ./ant30/start_server.sh ../tcs01/bin/start_server
 	install -m 0755 ./ant30/stop_server.sh ../tcs01/bin/stop_server
-	cp ./ant30/makeSch ../tcs01/bin/makeSch
+	cp ./ant30/makeSch ./ant30/cln_telemetry ../tcs01/bin/
 	cp 32bit ../tcs01/bin/32bit
 	rm -rf ../tcs01/bin/64bit
+
+install-device-tools:
+	install -d $(BIN_DIR)
+	install -m 0755 $(DEVICE_TOOLS) $(BIN_DIR)/
+	ln -sfn srv_signalgen $(BIN_DIR)/srvSignalG
+	ln -sfn test_signalgen $(BIN_DIR)/signalGTest
 
 clean:
 	make -C libtkb/ clean
@@ -66,19 +73,22 @@ clean:
 	CFLAGS=-m64 LDFLAGS=-m64 make -C tracking/
 	CFLAGS=-m64 LDFLAGS=-m64 make -C weather/
 	CFLAGS=-m64 LDFLAGS=-m64 make -C signalG/
+	CFLAGS=-m64 LDFLAGS=-m64 make -C signalG/ test
 	CFLAGS=-m64 LDFLAGS=-m64 make -C rpcomfit/
 	CFLAGS=-m64 LDFLAGS=-m64 make -C motor_rpcomfit/
 	CFLAGS=-m64 LDFLAGS=-m64 make -C motor_rpcomfit/ test
+	make -C powermeter_rpcomfit/
+	make -C frontend_rpcomfit/
 	CFLAGS=-m64 LDFLAGS=-m64 make -C ant30/
 	rm -f 32bit
 	touch 64bit
 	mkdir -p ../tcs01/bin
 	mkdir -p ../tcs01/log/ant30
-	cp motor_rpcomfit/test_penmotor ../tcs01/bin/test_penmotor
-	cp weather/srv_penweather signalG/srvSignalG ../tcs01/bin/
+	cp weather/srv_penweather ../tcs01/bin/
+	$(MAKE) install-device-tools
 	cp ./ant30/tkb32 ../tcs01/bin/ant30
 	install -m 0755 ./ant30/start_server.sh ../tcs01/bin/start_server
 	install -m 0755 ./ant30/stop_server.sh ../tcs01/bin/stop_server
-	cp ./ant30/makeSch ../tcs01/bin/makeSch
+	cp ./ant30/makeSch ./ant30/cln_telemetry ../tcs01/bin/
 	cp 64bit ../tcs01/bin/64bit
 	rm -rf ../tcs01/bin/32bit

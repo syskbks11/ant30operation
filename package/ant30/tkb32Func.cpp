@@ -233,6 +233,8 @@ int init(){
     uM1("init(); ifInit(); ret = %d", ret);
     return 2;
   }
+  // Tracking initialization replaces the shared configuration.
+  powerMeterInit();
   ret = trkInit();//090831 in
   if(ret){
     uM1("init(); trkInit(); ret = %d", ret);
@@ -240,7 +242,6 @@ int init(){
   }
 
   //! モニタリングスレッド起動
-  powerMeterInit();
   p.thrdUpdateRun = 1;
   int state = pthread_create(&p.thrdUpdateId, NULL, thrdUpdate, NULL);
   if(state != 0){
