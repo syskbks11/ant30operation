@@ -189,7 +189,7 @@ private:
 	std::thread worker;
 };
 
-static std::filesystem::path parameterLogDirectory(){
+static std::filesystem::path logRootDirectory(){
 	std::error_code error;
 	const auto executable = std::filesystem::read_symlink("/proc/self/exe", error);
 	if(error){
@@ -203,6 +203,27 @@ static std::filesystem::path parameterLogDirectory(){
 		        directory.c_str(), error.message().c_str());
 	}
 	return directory;
+}
+
+static std::filesystem::path serverLogPrefix(const std::filesystem::path& logRoot){
+	if(logRoot.empty()){
+		return {};
+	}
+	const auto directory = logRoot / "signalG";
+	const auto prefix = directory / "signalG";
+	// uInit appends the timestamp and extension in a 256-byte buffer.
+	if(prefix.native().size() + sizeof("-YYYYMMDDHHMMSS.log") > 256){
+		fprintf(stderr, "Signal generator log path is too long: %s\n", prefix.c_str());
+		return {};
+	}
+	std::error_code error;
+	std::filesystem::create_directories(directory, error);
+	if(error){
+		fprintf(stderr, "Could not create signal generator log directory %s: %s\n",
+		        directory.c_str(), error.message().c_str());
+		return {};
+	}
+	return prefix;
 }
 
 static void logParameter(const std::filesystem::path& directory, const char* parameter, double value){
@@ -378,8 +399,11 @@ int main(int argc, char* argv[]){
 		puts("Hardware mode with RF output disabled on client connection.");
 	}
 
-	const auto logDirectory = parameterLogDirectory();
-	uInit("../log/srvSignalG/srvSignalS");
+	const auto logDirectory = logRootDirectory();
+	const auto logPrefix = serverLogPrefix(logDirectory);
+	if(!logPrefix.empty()){
+		uInit(logPrefix.c_str());
+	}
 	uM2("This program is Compiled at %s %s", __DATE__, __TIME__);
 	uM1("output mode is %d", outputMode);
 	int ret = penguin_signalG_init();
@@ -396,7 +420,9 @@ int main(int argc, char* argv[]){
 		perror("Signal generator control listen");
 		return 1;
 	}
-	uEnd();
+	if(uFp()){
+		uEnd();
+	}
 
 	SignalgenStatus status;
 	StatusServer monitor(status, signalgenControlPort);
@@ -407,7 +433,9 @@ int main(int argc, char* argv[]){
 		if(netsvWaiting(net) < 0){
 			continue;
 		}
-		uInit("../log/signalG/srvSignalG");
+		if(!logPrefix.empty()){
+			uInit(logPrefix.c_str());
+		}
 		if(penguin_signalG_setOutput(outputMode) == 0){
 			updateParameter(status.rfCommand, outputMode, "rf_command", logDirectory);
 		}
@@ -457,6 +485,8 @@ int main(int argc, char* argv[]){
 			}
 		}
 		netsvDisconnect(net);
-		uEnd();
+		if(uFp()){
+			uEnd();
+		}
 	}
 }

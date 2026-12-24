@@ -39,8 +39,6 @@ penguin_power_t* penguin_power_init(char* ipaddress, const unsigned int deviceid
     }
 
   ret->pctrl->deviceid = deviceid;
-  printf("RPCOM device %s (deviceid = %d) opened as a penguin_powermeter.\n", ipaddress, ret->pctrl->deviceid);
-
   SocketOpen(ret->pctrl, ipaddress);
   if(ret->pctrl->socket < 0){
     free(ret->pctrl);
@@ -48,6 +46,8 @@ penguin_power_t* penguin_power_init(char* ipaddress, const unsigned int deviceid
     return NULL;
   }
   penguin_power_fitopen(ret);
+  printf("Power meter RP-COM target %s (device ID %u, 9600 8N1).\n",
+         ipaddress, deviceid);
 
   return ret;
 
@@ -128,7 +128,8 @@ void penguin_power_fitopen(penguin_power_t* ppenpwr){
         return;
     }
   FitClose(ppenpwr->pctrl);
-  FitOpen(ppenpwr->pctrl, 9600, 8, 0, 1); //9600 bps, データビット8, パリティなし, ストップビット1
+  // FIT encodes 8 data bits, no parity, and 1 stop bit as 0, 0, 0.
+  FitOpen(ppenpwr->pctrl, 9600, 0, 0, 0);
 }
 
 void penguin_power_fitclose(penguin_power_t* ppenpwr){

@@ -40,4 +40,8 @@ PowerMeterPort  10103
 
 ant30 ホストでは、`ant30` 本体を停止した状態で `tcs01/bin` の `./cln_telemetry powermeter` を実行できます。`ant30.conf` の同じ接続先に問い合わせて dBm を表示します。
 
+`srv_penpowermeter` の第1引数には RP-COM 本体の IP を指定します。`PowerMeterIp` には `srv_penpowermeter` を実行しているホストの IP を指定します。同じホストなら `127.0.0.1` を使用し、`PowerMeterPort` はサーバーの待受ポートに合わせます。
+
+クライアントが `measurement unavailable` を返した場合は、サーバーは応答していますが測定値を取得できていません。同じデバイス ID を使うサーバーを停止してから、`./test_penpower RPCOM_IPV4 DEVICE_ID` で RP-COM から直接読み取れるか確認します。このテストはシリアルポートを開閉します。
+
 監視値は `ant30` のメモリに保持します。日別ログは `srv_penpowermeter` 側に保存されます。
