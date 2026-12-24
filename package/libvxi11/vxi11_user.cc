@@ -287,10 +287,10 @@ int	device_no=-1;
 		else {
                         printf("[DEBUG] Creating new client for IP: %s\n", ip);
 			ret = vxi11_open_device(ip, &(clink->client), &(clink->link), device);
+			if(ret != 0) return ret;
 			strncpy(VXI11_IP_ADDRESS[VXI11_DEVICE_NO],ip,20);
 			VXI11_CLIENT_ADDRESS[VXI11_DEVICE_NO] = clink->client;
 			VXI11_LINK_COUNT[VXI11_DEVICE_NO]=1;
-			printf("Open function, could not find ip address %s.\n",ip);
 //			printf("So now, VXI11_IP_ADDRESS[%d]=%s,\n",VXI11_DEVICE_NO,VXI11_IP_ADDRESS[VXI11_DEVICE_NO]);
 //			printf("VXI11_CLIENT_ADDRESS[%d]=%ld,\n",VXI11_DEVICE_NO,VXI11_CLIENT_ADDRESS[VXI11_DEVICE_NO]);
 //			printf("          clink->client=%ld,\n",clink->client);
@@ -304,6 +304,7 @@ int	device_no=-1;
 		 * (not a new client). Add one to the link count */
 		clink->client = VXI11_CLIENT_ADDRESS[device_no];
 		ret = vxi11_open_link(ip, &(clink->client), &(clink->link), device);
+		if(ret != 0) return ret;
 //		printf("Found an ip address, copying client from VXI11_CLIENT_ADDRESS[%d]\n",device_no);
 		VXI11_LINK_COUNT[device_no]++;
 //		printf("Have just incremented VXI11_LINK_COUNT[%d], it's now %d\n",device_no,VXI11_LINK_COUNT[device_no]);
@@ -588,7 +589,12 @@ int	vxi11_open_device(const char *ip, CLIENT **client, VXI11_LINK **link, char *
 		return -1;
 		}
 
-	return vxi11_open_link(ip, client, link, device);
+	const int result = vxi11_open_link(ip, client, link, device);
+	if(result != 0){
+		clnt_destroy(*client);
+		*client = NULL;
+	}
+	return result;
 	}
 
 int	vxi11_open_link(const char *ip, CLIENT **client, VXI11_LINK **link, char *device) {
@@ -602,11 +608,23 @@ Create_LinkParms link_parms;
 	link_parms.device	= device;
 
         *link = (Create_LinkResp *) calloc(1, sizeof(Create_LinkResp));
+	if(*link == NULL){
+		return -1;
+	}
 
 	if (create_link_1(&link_parms, *link, *client) != RPC_SUCCESS) {
 		clnt_perror(*client, ip);
+		free(*link);
+		*link = NULL;
 		return -2;
 		}
+	if((*link)->error != 0){
+		const auto error = (*link)->error;
+		fprintf(stderr, "VXI-11 create_link failed for %s (%s): device error %ld\n", ip, device, error);
+		free(*link);
+		*link = NULL;
+		return -static_cast<int>(error);
+	}
 	return 0;
 	}
 

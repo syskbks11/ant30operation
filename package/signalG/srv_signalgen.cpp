@@ -413,6 +413,22 @@ int main(int argc, char* argv[]){
 	}
 	if(penguin_signalG_send_command("*RST") == 0){
 		logParameter(logDirectory, "reset", 1.0);
+	}else{
+		uM("SMB100A reset command failed.");
+	}
+
+	SignalgenStatus status;
+	double frequencyHz;
+	if(penguin_signalG_queryNumber("FREQ:CW?", frequencyHz)){
+		status.frequencyGHz = frequencyHz / 1.0e9;
+		uM1("Initial SMB100A frequency: %.10f GHz", status.frequencyGHz);
+	}else{
+		uM("Could not read the initial SMB100A frequency (FREQ:CW?).");
+	}
+	if(penguin_signalG_queryNumber("POW:AMPL?", status.powerDbm)){
+		uM1("Initial SMB100A power: %.2f dBm", status.powerDbm);
+	}else{
+		uM("Could not read the initial SMB100A power (POW:AMPL?).");
 	}
 
 	net = netsvInit(signalgenControlPort);
@@ -424,7 +440,6 @@ int main(int argc, char* argv[]){
 		uEnd();
 	}
 
-	SignalgenStatus status;
 	StatusServer monitor(status, signalgenControlPort);
 	double reqLoFreq = 0;
 	double reqLoAmp = 0;
