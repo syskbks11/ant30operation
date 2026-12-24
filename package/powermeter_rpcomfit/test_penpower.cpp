@@ -14,10 +14,11 @@ int main(int argc, char** argv){
   }
 
   double dbm;
-  const bool measured = penguin_power_read(meter, dbm);
+  const char* error = nullptr;
+  const bool measured = penguin_power_read(meter, dbm, &error);
   penguin_power_end(meter);
   if(!measured){
-    fprintf(stderr, "Power meter measurement unavailable.\n");
+    fprintf(stderr, "Power meter measurement unavailable: %s.\n", error);
     return 1;
   }
   printf("%.2f dBm\n", dbm);

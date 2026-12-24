@@ -25,7 +25,7 @@ int penguin_power_end(penguin_power_t* ppenpwr);
 //int penguin_power_sendrecvData(penguin_power_t* ppenpwr, const char* const cmd, char* buffer);
 
 void get_current_time(char *buffer, int size);
-bool penguin_power_read(penguin_power_t* meter, double& dbm);
+bool penguin_power_read(penguin_power_t* meter, double& dbm, const char** error = nullptr);
 float get_power(penguin_power_t* ppenpwr);
 unsigned int penguin_power_device_id(const char* value);
 

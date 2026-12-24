@@ -87,15 +87,34 @@ int main(int argc, char** argv){
   std::signal(SIGTERM, stopServer);
   std::atomic<bool> stopSampling{false};
   std::atomic<double> latest{powerMeterInvalid};
+  bool firstSample = true;
+  const auto sample = [&]{
+    double dbm;
+    const char* error = nullptr;
+    const bool measured = penguin_power_read(meter, dbm, &error) && powerMeterValid(dbm);
+    const bool wasMeasured = powerMeterValid(latest.exchange(measured ? dbm : powerMeterInvalid));
+    if(firstSample || measured != wasMeasured){
+      if(measured){
+        fprintf(stderr, "Power meter measurement received: %.2f dBm.\n", dbm);
+      }else{
+        fprintf(stderr, "Power meter measurement unavailable: %s.\n",
+                error ? error : "instrument returned the unavailable value");
+      }
+    }
+    firstSample = false;
+    if(measured){
+      logMeasurement(logDirectory, dbm);
+    }
+  };
+
+  // Attempt a reading before advertising the TCP service as ready.
+  sample();
   std::thread sampler([&]{
     while(!stopSampling){
-      double dbm;
-      const bool measured = penguin_power_read(meter, dbm) && powerMeterValid(dbm);
-      latest.store(measured ? dbm : powerMeterInvalid);
-      if(measured){
-        logMeasurement(logDirectory, dbm);
-      }
       std::this_thread::sleep_for(std::chrono::seconds(1));
+      if(!stopSampling){
+        sample();
+      }
     }
   });
 

@@ -1,4 +1,6 @@
+#include <chrono>
 #include <cmath>
+#include <poll.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -59,50 +61,84 @@ unsigned int penguin_power_device_id(const char* value){
   return *end == '\0' && id >= 1 && id <= 7 ? static_cast<unsigned int>(id) : 0;
 }
 
-bool penguin_power_read(penguin_power_t* meter, double& dbm){
-  if(!meter || !meter->pctrl){
+bool penguin_power_read(penguin_power_t* meter, double& dbm, const char** error){
+  const auto fail = [error](const char* message){
+    if(error){
+      *error = message;
+    }
     return false;
+  };
+  if(!meter || !meter->pctrl){
+    return fail("RP-COM socket is unavailable");
   }
   auto* control = meter->pctrl;
   if(DataSendVerbose(control, "FETC?\r\n", 1, 0) != 0){
-    return false;
+    return fail("could not send FETC? to RP-COM");
   }
 
+  using Clock = std::chrono::steady_clock;
+  const auto deadline = Clock::now() + std::chrono::seconds(1);
   constexpr size_t headerSize = sizeof(SVHEAD) + sizeof(STRMHEAD);
-  unsigned char datagram[FIT_BUFFSIZE];
-  sockaddr_in sender = {};
-  socklen_t senderSize = sizeof(sender);
-  const ssize_t count = recvfrom(control->socket, datagram, sizeof(datagram), 0,
-                                 reinterpret_cast<sockaddr*>(&sender), &senderSize);
-  if(count < static_cast<ssize_t>(headerSize) ||
-     sender.sin_addr.s_addr != control->socketin.sin_addr.s_addr){
-    return false;
-  }
-  SVHEAD header;
-  STRMHEAD stream;
-  memcpy(&header, datagram, sizeof(header));
-  memcpy(&stream, datagram + sizeof(header), sizeof(stream));
-  if(header.wSVHId != SV_ID || header.wSVHStatus != SV_OK ||
-     (header.bSVHCommand & SV_COMMAND_MASK) != SV_DATA_STREAM ||
-     stream.wSTRMSize == 0 || stream.wSTRMSize > static_cast<size_t>(count) - headerSize){
-    return false;
-  }
+  const char* reason = "timed out waiting for an RP-COM reply to FETC?";
+  for(;;){
+    const auto remaining = std::chrono::ceil<std::chrono::milliseconds>(deadline - Clock::now());
+    if(remaining.count() <= 0){
+      return fail(reason);
+    }
+    pollfd descriptor = {control->socket, POLLIN, 0};
+    const int ready = poll(&descriptor, 1, static_cast<int>(remaining.count()));
+    if(ready < 0 && errno == EINTR){
+      continue;
+    }
+    if(ready == 0){
+      return fail(reason);
+    }
+    if(ready < 0 || !(descriptor.revents & POLLIN)){
+      return fail("RP-COM socket is not readable");
+    }
+    unsigned char datagram[FIT_BUFFSIZE];
+    sockaddr_in sender = {};
+    socklen_t senderSize = sizeof(sender);
+    const ssize_t count = recvfrom(control->socket, datagram, sizeof(datagram), MSG_DONTWAIT,
+                                   reinterpret_cast<sockaddr*>(&sender), &senderSize);
+    if(count < 0){
+      if(errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK){
+        continue;
+      }
+      return fail("could not receive data from RP-COM");
+    }
+    if(sender.sin_addr.s_addr != control->socketin.sin_addr.s_addr){
+      continue;
+    }
+    reason = "received RP-COM packets without a valid measurement stream";
+    if(count < static_cast<ssize_t>(headerSize)){
+      continue;
+    }
+    SVHEAD header;
+    STRMHEAD stream;
+    memcpy(&header, datagram, sizeof(header));
+    memcpy(&stream, datagram + sizeof(header), sizeof(stream));
+    if(header.wSVHId != SV_ID || header.wSVHStatus != SV_OK ||
+       (header.bSVHCommand & SV_COMMAND_MASK) != SV_DATA_STREAM ||
+       stream.wSTRMSize == 0 || stream.wSTRMSize > static_cast<size_t>(count) - headerSize){
+      continue;
+    }
 
-  char response[FIT_BUFFSIZE + 1] = {};
-  memcpy(response, datagram + headerSize, stream.wSTRMSize);
-  char* end;
-  const double value = strtod(response, &end);
-  if(end == response || !std::isfinite(value)){
-    return false;
+    char response[FIT_BUFFSIZE + 1] = {};
+    memcpy(response, datagram + headerSize, stream.wSTRMSize);
+    char* end;
+    const double value = strtod(response, &end);
+    if(end != response && std::isfinite(value)){
+      while(isspace(static_cast<unsigned char>(*end))){
+        ++end;
+      }
+      if(*end == '\0'){
+        dbm = value;
+        return true;
+      }
+    }
+    reason = "RP-COM measurement stream did not contain a numeric FETC? reply";
   }
-  while(isspace(static_cast<unsigned char>(*end))){
-    ++end;
-  }
-  if(*end != '\0'){
-    return false;
-  }
-  dbm = value;
-  return true;
 }
 
 float get_power(penguin_power_t* meter){
