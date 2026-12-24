@@ -54,6 +54,8 @@ FeIp   192.168.11.33
 FePort 10003
 ```
 
+ant30 ホストの `tcs01/bin` では、`./cln_penfrontend 192.168.11.33` で TCP `10003` の測定値を確認できます。
+
 別のラズパイで使う場合は、そのラズパイの IPv4 アドレスをサーバーの `--bind` と `ant30.conf` の `FeIp` に指定します。
 
 ant30 ホストでは、`ant30` 本体を停止した状態で `tcs01/bin` の `./cln_telemetry frontend` を実行できます。`ant30.conf` の `FeIp` と `FePort` を使い、本体と同じ通信関数で問い合わせます。`FeUse 0` でも確認できます。`unavailable` はそのチャンネルの初回取得前または取得失敗、`Held` は最後に取得した値です。ログ読み取り版は Lake Shore の温度を配信し、真空圧は空欄になります。ラズパイ側から確認するときは先述の `cln_penfrontend.py` を使えます。
