@@ -21,7 +21,7 @@
 #include "import/tkb32clFunc.h"
 const char dir[] = "../etc";
 
-static int _setParameterCore(const char* grpName, const char* obsrName, const char* obsFile, char* msg);//090803 in
+static int _setParameterCore(const tParamGUI* p, const char* grpName, const char* obsrName, const char* obsFile, char* msg);
 static int _sourceTrackingCore(const char* obsFlag, const char* raH, const char* raM, const char* raS, const char* decH, const char* decM, const char* decS, char* msg);//090803 in
 
 
@@ -37,7 +37,7 @@ on_btnSetParameter_clicked (GtkButton * button, gpointer user_data)
   int i;
   int ret;
 
-	ret = _setParameterCore(gtk_entry_get_text(GTK_ENTRY(p->entGroupName)), gtk_entry_get_text(GTK_ENTRY(p->entProjectName)), gtk_entry_get_text(GTK_ENTRY(p->entObsFileName)), tmp);//090803 in
+	ret = _setParameterCore(p, gtk_entry_get_text(GTK_ENTRY(p->entGroupName)), gtk_entry_get_text(GTK_ENTRY(p->entProjectName)), gtk_entry_get_text(GTK_ENTRY(p->entObsFileName)), tmp);//090803 in
 	if(ret){
 		dialog_ok(tmp);
 		if(ret != 8){
@@ -115,7 +115,7 @@ on_btnSetParameter_clicked (GtkButton * button, gpointer user_data)
   callbacksSubViewParam(p);
 }
 
-int _setParameterCore(const char* grpName, const char* obsrName, const char* obsFile, char* msg){
+static int _setParameterCore(const tParamGUI* p, const char* grpName, const char* obsrName, const char* obsFile, char* msg){
   char tmp[1024];
 //  char msg[1024];
   int i;
@@ -189,13 +189,23 @@ int _setParameterCore(const char* grpName, const char* obsrName, const char* obs
   sprintf(tmp, "ObsTable %s.obs", obsFile);
   confAddStr(tmp);
 
+  g_snprintf(tmp, sizeof(tmp), "%s %s", LO1_FREQUENCY_MODE_KEY, lo1FrequencyModeName(p->lo1Mode));
+  confAddStr(tmp);
+  if(p->lo1Mode != LO1_DEVICE){
+    const double ghz = p->lo1Mode == LO1_FIXED ? p->fixedSgGHz : p->manualLo1GHz;
+    gchar value[G_ASCII_DTOSTR_BUF_SIZE];
+    g_ascii_dtostr(value, sizeof(value), ghz);
+    g_snprintf(tmp, sizeof(tmp), "%s %s", MANUAL_LO1_FREQUENCY_KEY, value);
+    confAddStr(tmp);
+  }
+
   //! パラメータを表示＆記録
   printf("Initialize Parameters.");
   confPrint();
 
   ret = tkb32clFuncReqInit();
   if(ret){
-	sprintf(tmp, "Reject init");
+	sprintf(msg, "Reject init");
 //    dialog_ok("Reject init");
 	return 8;
   }
@@ -1257,20 +1267,62 @@ void
 on_btn1stIFGHz_clicked (GtkButton * button, gpointer user_data)
 {
   tParamGUI* p = (tParamGUI*)user_data;
-  const gchar* tmp;
-  double freq;
-  int ret;
+  GtkWidget* dialog = gtk_dialog_new_with_buttons(_("Signal generator frequency"), GTK_WINDOW(p->winTkb32clGUI),
+                                                  GTK_DIALOG_MODAL | GTK_DIALOG_DESTROY_WITH_PARENT,
+                                                  GTK_STOCK_CANCEL, GTK_RESPONSE_CANCEL,
+                                                  GTK_STOCK_APPLY, GTK_RESPONSE_ACCEPT, NULL);
+  gtk_dialog_set_default_response(GTK_DIALOG(dialog), GTK_RESPONSE_ACCEPT);
+  GtkWidget* content = gtk_dialog_get_content_area(GTK_DIALOG(dialog));
+  gtk_container_set_border_width(GTK_CONTAINER(content), 10);
+  gtk_box_set_spacing(GTK_BOX(content), 6);
 
-  tmp = gtk_entry_get_text(GTK_ENTRY(p->ent1stIFGHz));
-  if(tmp[0] == '\0'){
-    return;
+  GtkWidget* table = gtk_table_new(3, 2, FALSE);
+  gtk_table_set_row_spacings(GTK_TABLE(table), 6);
+  gtk_table_set_col_spacings(GTK_TABLE(table), 8);
+  gtk_box_pack_start(GTK_BOX(content), table, FALSE, FALSE, 0);
+  GtkWidget* modes[LO1_INVALID];
+  modes[LO1_DEVICE] = gtk_radio_button_new_with_label(NULL, _("DeviceTable Lo1 with Doppler tracking"));
+  modes[LO1_MANUAL_DOPPLER] = gtk_radio_button_new_with_label_from_widget(GTK_RADIO_BUTTON(modes[LO1_DEVICE]),
+                                                                        _("Manual Lo1 with Doppler tracking [GHz]"));
+  modes[LO1_FIXED] = gtk_radio_button_new_with_label_from_widget(GTK_RADIO_BUTTON(modes[LO1_DEVICE]),
+                                                               _("Fixed SG output frequency [GHz]"));
+  GtkWidget* entries[LO1_INVALID] = {NULL, gtk_entry_new(), gtk_entry_new()};
+  double* frequencies[LO1_INVALID] = {NULL, &p->manualLo1GHz, &p->fixedSgGHz};
+  gtk_toggle_button_set_active(GTK_TOGGLE_BUTTON(modes[p->lo1Mode]), TRUE);
+  for(int i = LO1_DEVICE; i < LO1_INVALID; ++i){
+    gtk_table_attach_defaults(GTK_TABLE(table), modes[i], 0, 1, i, i + 1);
+    if(entries[i]){
+      gtk_entry_set_width_chars(GTK_ENTRY(entries[i]), 14);
+      gtk_entry_set_activates_default(GTK_ENTRY(entries[i]), TRUE);
+      gtk_table_attach_defaults(GTK_TABLE(table), entries[i], 1, 2, i, i + 1);
+      if(*frequencies[i] > 0){
+        set_entry_number(entries[i], *frequencies[i]);
+      }
+      g_signal_connect(modes[i], "toggled", G_CALLBACK(manual_input_toggled), entries[i]);
+      manual_input_toggled(GTK_TOGGLE_BUTTON(modes[i]), entries[i]);
+    }
   }
-  freq = atof(tmp);
 
-  ret = dialog_check("Do you really send the request ?");
-  if(ret){
-    tkb32clFuncReqSetLo1Freq(freq);
+  GtkWidget* message = gtk_label_new(_("Use Set Parameter to apply this to the next observation."));
+  gtk_misc_set_alignment(GTK_MISC(message), 0, 0.5);
+  gtk_box_pack_start(GTK_BOX(content), message, FALSE, FALSE, 0);
+  gtk_widget_show_all(dialog);
+  while(gtk_dialog_run(GTK_DIALOG(dialog)) == GTK_RESPONSE_ACCEPT){
+    const Lo1FrequencyMode mode = gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(modes[LO1_FIXED])) ? LO1_FIXED :
+      gtk_toggle_button_get_active(GTK_TOGGLE_BUTTON(modes[LO1_MANUAL_DOPPLER])) ? LO1_MANUAL_DOPPLER : LO1_DEVICE;
+    if(mode != LO1_DEVICE){
+      double ghz;
+      if(!read_number(entries[mode], &ghz) || !validLo1Frequency(mode, ghz)){
+        gtk_label_set_text(GTK_LABEL(message), _("Enter a positive frequency in GHz."));
+        gtk_widget_grab_focus(entries[mode]);
+        continue;
+      }
+      *frequencies[mode] = ghz;
+    }
+    p->lo1Mode = mode;
+    break;
   }
+  gtk_widget_destroy(dialog);
 }
 
 

@@ -983,9 +983,6 @@ void setParam(){
     pCalc.sourceDefinition = atoi(confGetVal());
   if(confSetKey("Frame"))
     pCalc.sourceFrame = atoi(confGetVal());
-// 20240814 今回トラッキングをかけるのは1st Local
-  if(confSetKey("Lo1"))
-    pCalc.trackingFrequency = atof(confGetVal()) * 1.0e9; //!< 静止トラッキング周波数 [Hz]
 
 }
 
@@ -1015,7 +1012,7 @@ double calc2GetVRAD(){
   ¥retval 0 成功
   ¥retval 0以外 エラーコード
 */
-int calc2IfCal(){
+int calc2IfCal(double restFrequencyHz){
   std::unique_lock<std::mutex> trackingLock(trackingCalculationMutex);
   int res = penguin_tracking_setCurrentTime(pCalc.TrkTimeOffset);
   if(res){
@@ -1033,7 +1030,8 @@ int calc2IfCal(){
   glacier_CelestialObjectSetDefinition(celestialObject, pCalc.sourceDefinition);
 
   penguin_tracking_setObjectForVelocity(celestialObject);
-  penguin_tracking_setRestFrequencyForVelocity(pCalc.trackingFrequency);
+  pCalc.trackingFrequency = restFrequencyHz;
+  penguin_tracking_setRestFrequencyForVelocity(restFrequencyHz);
 
   /* no need.
      penguin_tracking_setScanOffset(pCalc.scanOffset);

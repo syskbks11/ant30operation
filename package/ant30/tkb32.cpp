@@ -116,7 +116,7 @@ int main(int argc, char* argv[]){
   uM1("This program is Compiled at %s", COMPILE_DATE);
   confInit();
   confAddFile("../etc/ant30.conf");
-  loadEnvironmentDefaults("../etc/ant30_phaseC0.conf");
+  const double initialLo1PowerDbm = loadStartupDefaults("../etc/ant30_phaseC0.conf");
   //  confAddFile("../etc/tkb32.conf");
   confPrint();
 
@@ -142,7 +142,7 @@ int main(int argc, char* argv[]){
     return -1;
   }
 
-  ret = init();
+  ret = init(initialLo1PowerDbm);
   if(ret){
     uM("MAIN__(); init(); error!!");
     end();

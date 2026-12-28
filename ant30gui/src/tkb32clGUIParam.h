@@ -2,6 +2,7 @@
 #define __TKB32CLGUIPARAM_H__
 
 #include <gtk/gtk.h>
+#include "../../package/ant30/lo1FrequencySettings.h"
 
 typedef struct sParamGUI{
   int argc;
@@ -33,7 +34,6 @@ typedef struct sParamGUI{
   GtkWidget* entObsYDeg;
   GtkWidget* entObsYMin;
   GtkWidget* entObsYSec;
-  GtkWidget* ent1stIFGHz;
   GtkWidget* ent1stIFdBm;
   GtkWidget* ent1stIFdB;
   GtkWidget* ent2ndIFGHz;
@@ -41,6 +41,9 @@ typedef struct sParamGUI{
   GtkWidget* entSASec;
   double posoff0;
   double posoff1;
+  Lo1FrequencyMode lo1Mode;
+  double manualLo1GHz;
+  double fixedSgGHz;
 
   /* winAllParam */
   GtkWidget* winAllStatus;

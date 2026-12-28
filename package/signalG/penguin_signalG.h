@@ -15,7 +15,7 @@ int penguin_signalG_end();
 
 
 /* high level API */
-void penguin_signalG_setFrequency(double frequency);
+int penguin_signalG_setFrequency(double frequency);
 int penguin_signalG_setPower(double power);
 int penguin_signalG_setOutput(int isOn);
 double penguin_signalG_getFrequency();

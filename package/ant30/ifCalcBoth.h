@@ -20,7 +20,7 @@ extern "C"{
 int calc2Init();
 int calc2Start();
 void calc2End();
-int calc2IfCal();
+int calc2IfCal(double restFrequencyHz);
 void calc2PrintResults();
 double calc2GetXoutDflkfq();
 

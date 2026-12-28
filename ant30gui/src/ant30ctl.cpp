@@ -14,6 +14,7 @@
 #include "libtkb.h"
 #include "import/tkb32clFunc.h"
 #include "import/tkb32clPort.h"
+#include "../../package/ant30/lo1FrequencySettings.h"
 
 static constexpr double kelvinOffset = 273.15;
 static volatile sig_atomic_t receivedSignal;
@@ -37,6 +38,8 @@ struct Options {
   bool observe = false;
   bool verbose = false;
   bool finite = false;
+  bool lo1ModeSpecified = false;
+  Lo1FrequencyMode lo1Mode = LO1_DEVICE;
   std::string config = "../etc/tkb32cl.conf";
   std::string table, host, port;
   std::string group, project;
@@ -75,7 +78,11 @@ static void usage(){
     "  --pressure VALUE|auto        --water-pressure VALUE|auto [hPa]\n"
     "  --wind-direction VALUE|auto                             [deg, 0 calm, 360 north]\n"
     "  --wind-avg VALUE|auto        --wind-max VALUE|auto        [m/s]\n"
-    "  --lo1-freq GHz  --lo1-amp dBm  --lo1-att dB\n"
+    "  --lo1-mode device|manual-doppler|fixed\n"
+    "  --lo1-freq GHz (Lo1 before Doppler correction, or SG output in fixed mode)\n"
+    "      device uses DeviceTable Lo1 by default. Both manual modes require --lo1-freq.\n"
+    "      --lo1-freq alone selects manual-doppler.\n"
+    "  --lo1-amp dBm  --lo1-att dB\n"
     "  --lo2-freq GHz  --lo2-amp dBm\n"
     "  --az-offset ARCSEC  --el-offset ARCSEC\n"
     "  --onoff-time SECONDS  --rsky-time SECONDS (integer)\n"
@@ -164,6 +171,13 @@ static Options parse(int argc, char** argv){
     else if(key == "--project"){
       options.project = value;
     }
+    else if(key == "--lo1-mode"){
+      options.lo1ModeSpecified = true;
+      options.lo1Mode = parseLo1FrequencyMode(value);
+      if(options.lo1Mode == LO1_INVALID){
+        throw std::runtime_error("--lo1-mode requires device, manual-doppler or fixed");
+      }
+    }
     else if(assignNamed(options.temperatures, temperatureOptions, key, value, true) ||
             assignNamed(options.weather, weatherOptions, key, value, true) ||
             assignNamed(options.ifSettings, ifOptions, key, value, false)){
@@ -198,8 +212,16 @@ static Options parse(int argc, char** argv){
       throw std::runtime_error("Temperatures must be above -273.15 °C");
     }
   }
-  if(options.ifSettings[LO1_FREQUENCY].specified && options.ifSettings[LO1_FREQUENCY].value <= 0){
-    throw std::runtime_error("--lo1-freq must be positive");
+  const auto& frequency = options.ifSettings[LO1_FREQUENCY];
+  if(frequency.specified && !options.lo1ModeSpecified){
+    options.lo1Mode = LO1_MANUAL_DOPPLER;
+    options.lo1ModeSpecified = true;
+  }
+  if(options.lo1Mode == LO1_DEVICE && frequency.specified){
+    throw std::runtime_error("Omit --lo1-freq when using --lo1-mode device");
+  }
+  if(options.lo1Mode != LO1_DEVICE && (!frequency.specified || !validLo1Frequency(options.lo1Mode, frequency.value))){
+    throw std::runtime_error("The selected --lo1-mode requires a positive --lo1-freq in GHz");
   }
   if(options.ifSettings[LO1_ATTENUATION].specified && options.ifSettings[LO1_ATTENUATION].value > 0){
     throw std::runtime_error("--lo1-att must be zero or negative");
@@ -262,8 +284,11 @@ static void loadObservation(const Options& options){
   if(options.rSkyTime.specified){
     setConfig("RSkyTime", std::to_string(static_cast<int>(options.rSkyTime.value)));
   }
-  if(options.ifSettings[LO1_FREQUENCY].specified){
-    setConfig("ManualLo1FrequencyGHz", options.ifSettings[LO1_FREQUENCY].value);
+  if(options.lo1ModeSpecified){
+    setConfig(LO1_FREQUENCY_MODE_KEY, lo1FrequencyModeName(options.lo1Mode));
+    if(options.lo1Mode != LO1_DEVICE){
+      setConfig(MANUAL_LO1_FREQUENCY_KEY, options.ifSettings[LO1_FREQUENCY].value);
+    }
   }
   if(options.ifSettings[LO1_AMPLITUDE].specified){
     setConfig("Lo1Amp", options.ifSettings[LO1_AMPLITUDE].value);

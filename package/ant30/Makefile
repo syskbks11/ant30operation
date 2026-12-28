@@ -26,7 +26,7 @@ INCLUDES = -I../cosmoslibs_ssl2+trk/inc \
 # Object files and target
 TELEMETRY_OBJS = weatherClient.o frontendWire.o powermeterWire.o
 MOTOR_LIBS = ../motor_rpcomfit/libpenguinmotor.a ../rpcomfit/librpcomfit.a
-OBJS = fitprot.o errno.o weath.o acu.o celestialObject.o scanTable.o instrument.o calcBoth.o trk.o chop.o loadTemperature.o powerMeter.o fe.o $(TELEMETRY_OBJS) if.o be.o tkb32Func.o controlBoard.o tkb32Parser.o tkb32.o
+OBJS = fitprot.o errno.o weath.o acu.o celestialObject.o scanTable.o instrument.o calcBoth.o trk.o chop.o loadTemperature.o powerMeter.o fe.o $(TELEMETRY_OBJS) signalgenStatus.o if.o be.o tkb32Func.o controlBoard.o tkb32Parser.o tkb32.o
 TARGET = tkb32
 MAKESCH = makeSch
 TELEMETRY = cln_telemetry
@@ -43,13 +43,16 @@ loadTemperature.o weath.o be.o tkb32Func.o tkb32Parser.o: loadTemperature.h load
 powerMeter.o tkb32Func.o tkb32Parser.o: powerMeter.h powerMeterProtocol.h
 powerMeter.o cln_telemetry.o: ../powermeter_rpcomfit/powermeterWire.h
 acu.o cln_telemetry.o: ../motor_rpcomfit/penguin_motor.h
-if.o: ../signalG/if1Protocol.h
+if.o: ../signalG/if1Protocol.h ../signalG/signalgenStatus.h
+if.o: lo1FrequencySettings.h ifCalcBoth.h
+calcBoth.o: ifCalcBoth.h
+tkb32Func.o: if.h tkb32Func.h
 fe.o: fe.h ../frontend_rpcomfit/frontendWire.h
 cln_telemetry.o: ../frontend_rpcomfit/frontendWire.h
 weath.o weatherClient.o cln_telemetry.o: weatherClient.h weatherSettingsProtocol.h ../weather/data_penweather.h
 weath.o tkb32Func.o tkb32Parser.o: weath.h weatherSettingsProtocol.h
 tkb32Func.o tkb32Parser.o: tkb32ParserTkb32Func.h observationStatusProtocol.h
-tkb32.o: tkb32Protocol.h deviceAccess.h
+tkb32.o: tkb32Protocol.h deviceAccess.h tkb32Func.h
 cln_telemetry.o: deviceAccess.h
 cln_telemetry.o: ../signalG/signalgenStatus.h
 

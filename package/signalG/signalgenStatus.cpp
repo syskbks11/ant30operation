@@ -21,7 +21,31 @@ bool querySignalgenStatus(const sockaddr_in& endpoint, SignalgenStatus& status){
   return received;
 }
 
-bool printSignalgenStatus(const SignalgenStatus& status){
+bool requestSignalgenSettings(const SignalgenSettingsRequest& request, SignalgenSettingsReply& reply){
+  if(!request.valid()){
+    return false;
+  }
+  const int fd = socket(AF_INET, SOCK_STREAM | SOCK_CLOEXEC, 0);
+  if(fd < 0){
+    return false;
+  }
+
+  sockaddr_in endpoint = {};
+  endpoint.sin_family = AF_INET;
+  endpoint.sin_addr.s_addr = htonl(INADDR_LOOPBACK);
+  endpoint.sin_port = htons(signalgenSettingsPort);
+  const timeval timeout = {60, 0};
+  const bool received = setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == 0 &&
+    setsockopt(fd, SOL_SOCKET, SO_SNDTIMEO, &timeout, sizeof(timeout)) == 0 &&
+    connect(fd, reinterpret_cast<const sockaddr*>(&endpoint), sizeof(endpoint)) == 0 &&
+    send(fd, &request, sizeof(request), MSG_NOSIGNAL) == sizeof(request) &&
+    recv(fd, &reply, sizeof(reply), MSG_WAITALL) == sizeof(reply) &&
+    reply.tag == signalgenSettingsTag && reply.status.tag == signalgenStatusTag;
+  close(fd);
+  return received;
+}
+
+bool printSignalgenStatus(const SignalgenStatus& status, bool rfConfirmed){
   if(status.simulated){
     std::puts("Signal generator simulation");
   }
@@ -33,11 +57,13 @@ bool printSignalgenStatus(const SignalgenStatus& status){
   if(hasPower){
     std::printf("Power: %.2f dBm\n", status.powerDbm);
   }
-  if(std::isfinite(status.rfCommand)){
-    std::printf("Last RF command: %s\n", status.rfCommand == 1 ? "ON" : "OFF");
+  const bool hasRf = std::isfinite(status.rfCommand);
+  if(hasRf){
+    std::printf("%s: %s\n", rfConfirmed ? "RF output (confirmed)" : "Last RF command",
+                status.rfCommand == 1 ? "ON" : "OFF");
   }
-  if(!hasFrequency && !hasPower){
+  if(!hasFrequency && !hasPower && !hasRf){
     std::fputs("No frequency or power received yet.\n", stderr);
   }
-  return hasFrequency || hasPower;
+  return hasFrequency || hasPower || hasRf;
 }

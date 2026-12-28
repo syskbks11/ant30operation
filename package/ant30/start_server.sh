@@ -18,7 +18,7 @@ ps aux | grep srvSignalG | grep -v grep
 echo ---------
 
 echo starting srv_penpowermeter...
-"${SCRIPT_DIR}/srv_penpowermeter" 192.168.11.3 5 > ./out_penpowermeter.txt 2>&1 &
+"${SCRIPT_DIR}/srv_penpowermeter" 192.168.11.3 5 10013 > ./out_penpowermeter.txt 2>&1 &
 power_meter_pid=$!
 sleep 1
 cat ./out_penpowermeter.txt

@@ -3,7 +3,7 @@
 
 #include <netinet/in.h>
 
-constexpr int powerMeterDefaultPort = 10003;
+constexpr int powerMeterDefaultPort = 10013;
 constexpr double powerMeterInvalid = -999.0;
 
 bool powerMeterAddress(const char* host, const char* port, sockaddr_in& address);

@@ -7,7 +7,7 @@
   ¥brief Tracking Program
   *
   * Changed by NAGAI Makoto,
-  * For Tsukuba 32-m telescope & Antarctic 30-cm telescope. 
+  * For Tsukuba 32-m telescope & Antarctic 30-cm telescope.
   */
 
 #include <stdio.h>
@@ -54,7 +54,7 @@ typedef struct sParamTrk{
   //int TrkCom;           //!< RS-232Cポート 081113 moved to tParamACU in acu.cpp
   //! 変数
   tmClass_t* vtm;            //!< 更新時間管理用
-	
+
   //! 観測パラメータ
   double TrkInterval;   //!< 追尾制御を処理する間隔 sec
   //scanTable_t scan;
@@ -62,7 +62,7 @@ typedef struct sParamTrk{
   int AntAzElMargThrsd; //!< この回数、AZELが許容誤差内に連続で収まると追尾と判定する
   //const char* AntInst[7];//!< アンテナ器差補正パラメータ文字列
   //  double TrkTimeOffset; //!< 追尾計算を行うときに何秒後の計算を行うかセットする 単位sec
-  
+
  // ant30.conf 20240814
  double AntPosLo;
  double AntPosLa;
@@ -102,7 +102,7 @@ typedef struct sParamTrk{
   //double doazel2[2];    //!< 計算結果に器差補正を加えた値 [deg]
   //  double doazelC[2];    //!< ACUへ出力用のAZEL [deg]
   double deazel[2];     //!< dazel-doazel2 [deg]
-  //  double dgtdat[8][2];  //!< MapCenter(RADEC)(LB) Obs(RADEC)(LB) [rad] 
+  //  double dgtdat[8][2];  //!< MapCenter(RADEC)(LB) Obs(RADEC)(LB) [rad]
   //  tAcu acuStat;         //!< ACU現在のステータス
   //  int acuStatSBefore[5]; //!< 一つ前に取得したACUのステータスコード
 
@@ -111,6 +111,7 @@ typedef struct sParamTrk{
   int thrdRet;          //!< スレッドの戻り値
   int thrdRun;          //!< スレッド実行状況 1:実行 0:停止
   int thrdStatusRun;
+  bool forceAzZone3To0; //!< タイプ3の適用条件を満たす場合にタイプ0を使う
   int antZoneType;      //!< アンテナのZoneのタイプ1‾5まで定義
   int antZone;          //!< Zone(CW,CCWのどちらの領域で走らせるか) 0:移動距離が短い方 1:CW 2:CCW
   int trackStatCnt;     //!< アンテナ追尾状態のカウント用
@@ -182,7 +183,7 @@ int trkInit(){
   //comAct = 0;
   p.pofCoord = 3; //!< ポインティングオフセット座標系の初期値AZEL
   /* 090611 out, since we use controlBoard.cpp
-  //! 接続パラメータ取得  
+  //! 接続パラメータ取得
   if(confSetKey("TrkUse"))
   p.TrkUse = atoi(confGetVal());
   // if(confSetKey("TrkCom"))//081113 out
@@ -331,7 +332,7 @@ int trkInitParam(){
   */
   memset(p.dazelmin, 0, sizeof(p.dazelmin[0]) * 2);
   memset(p.dazelmax, 0, sizeof(p.dazelmax[0]) * 2);
-  
+
   //  memset(&p.xin, 0, sizeof(p.xin));
   //memset(p.sof, 0, sizeof(p.sof[0]) * 2);
   //  p.sofCoord = 0;
@@ -467,7 +468,7 @@ int trkInitParam(){
   while((p.scan.SetPattern[i] == ' ' || p.scan.SetPattern[i] == '\t') && p.scan.SetPattern[i] != '\0'){
   i++;
   }
-      
+
   if(p.scan.SetPattern[i] == 'R'){
   //! R
   p.seq.mapPattern[k] = 0;
@@ -574,7 +575,7 @@ int trkInitParam(){
   //  }
   //p.dayFlg = 1;//081114 out
 
-  uM("trkInitParam() #1");	
+  uM("trkInitParam() #1");
   //! Get Zone Type
 
   // Initialize時はOn点のoffsetを加味した値を渡す
@@ -725,8 +726,8 @@ void* _trkThrdMain(void* _p){
     // double azel[1] = 0.2;
 
     // double v_az = acuSetAcuVeloc(azel[0]);
-    // double v_el = aciSetAcuVeloc(azel[1]); 
- 
+    // double v_el = aciSetAcuVeloc(azel[1]);
+
     // uM2("2024 penguin_motor_setVelocity; AZ: %f, EL: %f", v_az, v_el);
 
     //! RastStartフラグが立っていたらRaster処理を行う。
@@ -749,7 +750,7 @@ void* _trkThrdMain(void* _p){
         }
       }
     }
-    //uM2("20231102; trk.cpp p.rastStart = %d, rastFlg = %d", p.rastStart, rastFlg); 
+    //uM2("20231102; trk.cpp p.rastStart = %d, rastFlg = %d", p.rastStart, rastFlg);
     if(rastFlg){
       //! ラスター中
       g_rastEndFlag = RUN_RASTENDF;
@@ -806,7 +807,7 @@ void* _trkThrdMain(void* _p){
     //printf("_trkThrdMain(); debug sof(%.15lf,%.15lf)¥" rastStart=%d rastSofNo=%d rastSofSize=%d¥n",
     //p.xin.dscnst[0], p.xin.dscned[1], p.rastStart, p.rastSofNo, p.rastSofSize);
 
-    tmReset(p.vtm);//081117 in; another tmClass_t instance is introduced in calc.cpp, and then, we need reset this instance. 
+    tmReset(p.vtm);//081117 in; another tmClass_t instance is introduced in calc.cpp, and then, we need reset this instance.
     //tmReset(p.vtm);//081117 out never read before the invocation of calcTrkCal()
     //strcpy(p.cstart, tmGetTimeStr(p.vtm, p.TrkTimeOffset));//081114 out
 
@@ -871,10 +872,10 @@ void* _trkThrdMain(void* _p){
     /* 090605 out, since penguin_tracking is now thread-safe.
        uLock();
     */
-    //	struct rusage t; getrusage(RUSAGE_SELF, &t);//090619 in to measure performance. 
+    //	struct rusage t; getrusage(RUSAGE_SELF, &t);//090619 in to measure performance.
     //	double start = t.ru_utime.tv_sec*1000 + t.ru_utime.tv_usec/1000;//[ms]
 
-    //tmClass_t* timeStart = tmInit();//090619 in to measure performance. 
+    //tmClass_t* timeStart = tmInit();//090619 in to measure performance.
     ret = calcTrkCal(p.curr.offFlg, p.curr.offNo);
     /* 090605 out
        uUnLock();
@@ -915,7 +916,7 @@ void* _trkThrdMain(void* _p){
       //uM3("Antenna Az(%lf) <= %lf (zone=%d)",
       //doaz2, p.dazelmin[0], p.antZone);
       err = TRK_LIMIT_AZ_ERR;
-    } 
+    }
     else if(p.antZone == 1 && doaz2 >= p.dazelmax[0]){
       //uM3("Antenna Az(%lf) >= %lf (zone=%d)",
       //doaz2, p.dazelmax[0], p.antZone);
@@ -1170,7 +1171,7 @@ void _trkCalTrackStatus(const int reset){
 
   stat = 0;
   //uM2("p.antZone = %d, acuGetRZONE() = %d", p.antZone, acuGetRZONE());
-  /* 081210 for 30-cm telescope, ignore because I cannot guess why. 
+  /* 081210 for 30-cm telescope, ignore because I cannot guess why.
      if(p.antZone != 0 && p.antZone != acuGetRZONE()){
      //  if(p.antZone != 0 && p.antZone != p.acuStat.zone){
      stat = -4;
@@ -1190,10 +1191,10 @@ void _trkCalTrackStatus(const int reset){
   //uM3("20231124  p.deazel[1] = %f, acuStatDazel[1] = %f, doel2 = %f", p.deazel[1], acuStatDazel[1], doel2);
 
   //! 見かけのErrAzからそのときのElにおけるErrAzへ変換する。
-  //p.deazel[0] = 2.0 * asin(cos( doel2 * PI / 180.0) * sin(p.deazel[0] * PI / 180.0)); 
+  //p.deazel[0] = 2.0 * asin(cos( doel2 * PI / 180.0) * sin(p.deazel[0] * PI / 180.0));
   //p.deazel[0] *= 180.0 / PI;
-  p.deazel[0] = p.deazel[0] * cos(doel2 * PI / 180.0);  
-  // uM1("20231124 mikake Err Az p.deazel[0] = %f ",p.deazel[0]);  
+  p.deazel[0] = p.deazel[0] * cos(doel2 * PI / 180.0);
+  // uM1("20231124 mikake Err Az p.deazel[0] = %f ",p.deazel[0]);
   //  uM2("20231115 (dAz, dEl)=(%.2lf\",%.2lf\")", p.deazel[0]*3600, p.deazel[1]*3600);
 
   dAz = fabs(p.deazel[0]);
@@ -1247,8 +1248,7 @@ void _trkCalTrackStatusReset(){//_trkCalTrackStatus(1)
 */
 void _trkCalZoneType(double az){
   switch(p.antZoneType){
-  case 0:
-    p.antZone = 0; //!< Auto 最短距離
+  case 0: // Type 0 has historically used CCW here.
   case 1:
   case 2:
     p.antZone = 2; //!< CCW
@@ -1297,7 +1297,7 @@ void trkSetPof(const double* pof, int coord){
   p.pof[0] = pof[0] * sec2rad;
   p.pof[1] = pof[1] * sec2rad;
   //p.xin.iapflg = p.pofCoord;
-  
+
   const int scanFlag = scanTableGetScanFlag();
   if(p.thrdStatusRun || ( scanFlag != SCANTABLE_FLAG_5 && scanFlag != SCANTABLE_FLAG_9)){
     /* 090611
@@ -1312,10 +1312,10 @@ void trkSetPof(const double* pof, int coord){
     /* 090604 out
     //p.xin.iapflg = coord;//081115 out
     if(coord == 1 || coord == 2){
-    calcSetXinDpof(coord, p.pof[0], p.pof[1], 0, 0);//081115 in 
+    calcSetXinDpof(coord, p.pof[0], p.pof[1], 0, 0);//081115 in
     }
     else if(coord == 3){
-    calcSetXinDpof(coord, 0, 0, p.pof[0], p.pof[1]);//081115 in 
+    calcSetXinDpof(coord, 0, 0, p.pof[0], p.pof[1]);//081115 in
     }else{//081115 in
     uM1("CAUTION! trkSetPof(); Invalid coord: %d\n", coord);
     }
@@ -1398,7 +1398,7 @@ int trkSetSofNext(int* id){
 	const double onY = scanTableGetOnValue(onNo*2+1);
 	sx =(  onX * a + onY * b) * sec2rad;
 	sy =(- onX * b + onY * a) * sec2rad;
-        // uM4("20231115 trk.cpp a = %f, b = %f, sx = %f, sy = %f", a, b, sx, sy);   
+        // uM4("20231115 trk.cpp a = %f, b = %f, sx = %f, sy = %f", a, b, sx, sy);
         /* 081117 out
            sx =(  p.seq.on[onNo*2] * a + p.seq.on[onNo*2+1] * b) * sec2rad;
            sy =(- p.seq.on[onNo*2] * b + p.seq.on[onNo*2+1] * a) * sec2rad;
@@ -1407,7 +1407,7 @@ int trkSetSofNext(int* id){
 	const double onLPY = scanTableGetLinePath(onNo*2+1);
 	dx =   onLPX * a + onLPY * b;
 	dy = - onLPX * b + onLPY * a;
-	  
+
 	for(int i = 0; i < p.rastSofSize; i++){
 	  p.rastSof[i*2]   = sx + dx * (double)i / (double)(p.rastSofSize-1);
 	  p.rastSof[i*2+1] = sy + dy * (double)i / (double)(p.rastSofSize-1);
@@ -1639,7 +1639,7 @@ int trkGetTrackStatus(){
 /*! ¥fn void _trkCalZoneTypeInit()
   ¥brief アンテナのZoneTypeを設定する。ZoneTypeは0〜5を下記のように定義する
   ¥brief Map Center Decが必要なため必ずtrkCal()を行った後に呼ぶこと。
-  ¥brief [0] アンテナ移動角が最短距離になるようなZoneを使用
+  ¥brief [0] _trkCalZoneType() では CCW を使用
   ¥brief [1] 0<=antAz<=90-(antLatitude) (Zone = CCW)
   ¥brief [2] 90-(antLatitude)<antAz<270+(antLatitude) (Zone = CCW)
   ¥brief [3] 270+(antLatitude)<=antAz<360 (Zone = CCW)
@@ -1648,34 +1648,14 @@ int trkGetTrackStatus(){
   ¥brief [5] 270+(antLatitude)<=antAz<360 (Zone = CW)
 */
 void _trkCalZoneTypeInit(){
-  double dec;
-  double la;
-  //double az;
-
   p.antZoneType=0;
   p.antZone=0;
   const int flg = celestialObjectGetCoordinate();
-  if(flg==1 || flg == 2){
-    //! 天体の座標系にRADEC,LBを使用していた場合のみ適応
-    dec = calcGetMapCenterDec();
-    //dec=p.dgtdat[1][1]; //! MapCenter DEC rad
-    //la=p.antPosLaLo[0];
-    la = calcGetAntennaLat();
-    //la=p.dgtdat[0][1]; //! Antenna Latitude rad
-    if(la<=dec){
-      p.antZoneType=3;
-    }
-    else{
-      p.antZoneType = 0;
-      //if(p.acuStat.zone == 2){ //!< CCW
-      //p.antZoneType=2;
-      //}
-      //else{
-      //p.antZoneType=4;
-      //}
-    }
+  if((flg == 1 || flg == 2) && calcGetAntennaLat() <= calcGetMapCenterDec()){
+    p.antZoneType = p.forceAzZone3To0 ? 0 : 3;
   }
-  uM1("_trkCalZoneTypeInit(); Set antZoneType=%d", p.antZoneType);
+  uM2("_trkCalZoneTypeInit(); Set antZoneType=%d (TrkForceAzZone3to0=%d)",
+      p.antZoneType, p.forceAzZone3To0);
   return;
 }
 
@@ -1695,6 +1675,12 @@ void setParam(){
 
   if(confSetKey("TrkInterval"))
     p.TrkInterval = atof(confGetVal());
+  p.forceAzZone3To0 = false;
+  if(const char* value = confGetStr("TrkForceAzZone3to0")){
+    char* end;
+    const long mode = strtol(value, &end, 10);
+    p.forceAzZone3To0 = mode == 1 && end[strspn(end, " \t")] == '\0';
+  }
   if(confSetKey("AntAzMinimum"))
     p.dazelmin[0] = atof(confGetVal());
   if(confSetKey("AntElMinimum"))
@@ -1707,7 +1693,7 @@ void setParam(){
     p.AntAzElMarg[0] = atof(confGetVal());
   if(confSetKey("AntElMarg"))
     p.AntAzElMarg[1] = atof(confGetVal());
- 
+
  //ant30.conf 20240814
   if(confSetKey("AntPosLo"))
     p.AntPosLo = atof(confGetVal());
@@ -1722,7 +1708,7 @@ void setParam(){
 
   //  if(confSetKey("TrkTimeOffset"))
   //    p.TrkTimeOffset = atof(confGetVal());
-  
+
   //if(confSetKey("RSkyInterval"))
   //  p.RSkyInterval = atoi(confGetVal());
   //if(confSetKey("Interval"))

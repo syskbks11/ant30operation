@@ -13,8 +13,8 @@
 extern "C"{
 #endif
 
-  void loadEnvironmentDefaults(const char* fileName);
-  int init();
+  double loadStartupDefaults(const char* fileName);
+  int init(double initialLo1PowerDbm);
   int end();
 //  int setReqData(unsigned char* req, int reqSize);
 //  int getAnsData(unsigned char** ans, int *ansSize);

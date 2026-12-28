@@ -23,6 +23,7 @@
 #include <unistd.h>
 #include <pthread.h>
 #include <chrono>
+#include <limits>
 
 #include "configuration.h"
 #include "compileDate.h"
@@ -110,18 +111,19 @@ static bool readDefaultNumber(void* config, const char* key, double& value){
   char* end;
   value = strtod(text, &end);
   if(end == text || *end != '\0' || !isfinite(value)){
-    uM1("Invalid environment default: %s", key);
+    uM1("Invalid startup default: %s", key);
     return false;
   }
   return true;
 }
 
-void loadEnvironmentDefaults(const char* fileName){
+double loadStartupDefaults(const char* fileName){
+  const double missing = std::numeric_limits<double>::quiet_NaN();
   void* config = conf2Init();
   if(conf2AddFile(config, fileName) != 0){
-    uM1("Could not read environment defaults from %s", fileName);
+    uM1("Could not read startup defaults from %s", fileName);
     conf2End(config);
-    return;
+    return missing;
   }
 
   static const char* const weatherKeys[WEATHER_FIELD_COUNT] = {
@@ -155,16 +157,19 @@ void loadEnvironmentDefaults(const char* fileName){
     }
   }
   loadTemperatureSetDefaults(temperatures);
+  double lo1PowerDbm;
+  const bool hasLo1Power = readDefaultNumber(config, "Lo1Amp", lo1PowerDbm);
   conf2End(config);
+  return hasLo1Power ? lo1PowerDbm : missing;
 }
 
-/*! ¥fn int init();
+/*! ¥fn int init(double initialLo1PowerDbm)
   ¥brief 初期化
   ¥brief プログラム起動時に呼び出す。
   ¥brief 各制御プログラムへ接続する。
   * thread 1, phase A0
   */
-int init(){
+int init(double initialLo1PowerDbm){
   double weath[6] = {0};
   //  char tmp[1024] = {'\0'};
   //int err = 0;
@@ -232,7 +237,7 @@ int init(){
     return 2;
   }
   uM("init(); initializing IF");
-  ret = ifInit();
+  ret = ifInit(initialLo1PowerDbm);
   if(ret){
     uM1("init(); ifInit(); ret = %d", ret);
     return 2;
@@ -452,6 +457,9 @@ int obsInit(){
 
   const int scanFlag = scanTableGetScanFlag();//090610 in
   if(scanFlag >= SCANTABLE_FLAG_ONOFF && scanFlag <= SCANTABLE_FLAG_CROSS){//090611 in
+    if(ifConfigureLo1Frequency()){
+      return PARAM_ERR;
+    }
     /* 090611 out
        if(scanFlag >= 1 && scanFlag <= 6){
     */

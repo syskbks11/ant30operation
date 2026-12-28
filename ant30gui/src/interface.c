@@ -181,7 +181,6 @@ create_winTkb32clGUI (void* _p)
   GtkWidget *btn1stIFGHz;
   GtkWidget *btn1stIFdBm;
   GtkWidget *btn1stIFdB;
-  GtkWidget *ent1stIFGHz;
   GtkWidget *ent1stIFdBm;
   GtkWidget *ent1stIFdB;
   GtkWidget *hseparator14;
@@ -1148,9 +1147,9 @@ create_winTkb32clGUI (void* _p)
 		    (GtkAttachOptions) (GTK_FILL),
 		    (GtkAttachOptions) (GTK_FILL), 0, 0);
 
-  btn1stIFGHz = gtk_button_new_with_mnemonic (_("SetLo1 [GHz]"));
+  btn1stIFGHz = gtk_button_new_with_label (_("SG Settings..."));
   gtk_widget_show (btn1stIFGHz);
-  gtk_table_attach (GTK_TABLE (table1stIF), btn1stIFGHz, 1, 2, 0, 1,
+  gtk_table_attach (GTK_TABLE (table1stIF), btn1stIFGHz, 0, 2, 0, 1,
 		    (GtkAttachOptions) (GTK_FILL),
 		    (GtkAttachOptions) (0), 0, 0);
   gtk_container_set_border_width (GTK_CONTAINER (btn1stIFGHz), 1);
@@ -1168,13 +1167,6 @@ create_winTkb32clGUI (void* _p)
 		    (GtkAttachOptions) (GTK_FILL),
 		    (GtkAttachOptions) (0), 0, 0);
   gtk_container_set_border_width (GTK_CONTAINER (btn1stIFdB), 1);
-
-  ent1stIFGHz = gtk_entry_new ();
-  gtk_widget_show (ent1stIFGHz);
-  gtk_table_attach (GTK_TABLE (table1stIF), ent1stIFGHz, 0, 1, 0, 1,
-		    (GtkAttachOptions) (GTK_EXPAND | GTK_FILL),
-		    (GtkAttachOptions) (0), 0, 0);
-  gtk_widget_set_size_request (ent1stIFGHz, 80, -1);
 
   ent1stIFdBm = gtk_entry_new ();
   gtk_widget_show (ent1stIFdBm);
@@ -1413,7 +1405,6 @@ create_winTkb32clGUI (void* _p)
   GLADE_HOOKUP_OBJECT (winTkb32clGUI, btn1stIFGHz, "btn1stIFGHz");
   GLADE_HOOKUP_OBJECT (winTkb32clGUI, btn1stIFdBm, "btn1stIFdBm");
   GLADE_HOOKUP_OBJECT (winTkb32clGUI, btn1stIFdB, "btn1stIFdB");
-  GLADE_HOOKUP_OBJECT (winTkb32clGUI, ent1stIFGHz, "ent1stIFGHz");
   GLADE_HOOKUP_OBJECT (winTkb32clGUI, ent1stIFdBm, "ent1stIFdBm");
   GLADE_HOOKUP_OBJECT (winTkb32clGUI, ent1stIFdB, "ent1stIFdB");
   GLADE_HOOKUP_OBJECT (winTkb32clGUI, hseparator14, "hseparator14");
@@ -1443,7 +1434,6 @@ create_winTkb32clGUI (void* _p)
   p->entObsYDeg = entObsYDeg;
   p->entObsYMin = entObsYMin;
   p->entObsYSec = entObsYSec;
-  p->ent1stIFGHz = ent1stIFGHz;
   p->ent1stIFdBm = ent1stIFdBm;
   p->ent1stIFdB = ent1stIFdB;
   p->ent2ndIFGHz = ent2ndIFGHz;

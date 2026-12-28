@@ -24,6 +24,7 @@
 #include <atomic>
 #include <cmath>
 #include <filesystem>
+#include <functional>
 #include <mutex>
 #include <poll.h>
 #include <sys/file.h>
@@ -82,7 +83,10 @@ static bool sendReply(int client, const void* data, size_t size){
 
 class StatusServer {
 public:
-	StatusServer(const SignalgenStatus& initial, unsigned short controlPort) : status(initial){
+	using ApplySettings = std::function<SignalgenSettingsReply(const SignalgenSettingsRequest&)>;
+
+	StatusServer(const SignalgenStatus& initial, unsigned short controlPort, ApplySettings applySettings)
+		: status(initial){
 		listener = listenTcp(signalgenStatusPort, initial.simulated ? INADDR_LOOPBACK : INADDR_ANY, SOCK_NONBLOCK);
 		if(listener < 0){
 			fprintf(stderr, "Signal generator TCP status port %u is unavailable.\n",
@@ -102,20 +106,37 @@ public:
 				datagram = -1;
 			}
 		}
-		if(listener < 0 && datagram < 0){
+		try{
+			if(listener >= 0 || datagram >= 0){
+				worker = std::thread(&StatusServer::serve, this);
+			}
+		}catch(const std::system_error& error){
+			fprintf(stderr, "Could not start signal generator status server: %s\n", error.what());
+		}
+
+		settingsListener = listenTcp(signalgenSettingsPort, INADDR_LOOPBACK, SOCK_NONBLOCK);
+		if(settingsListener < 0){
+			fprintf(stderr, "Signal generator settings port 127.0.0.1:%u is unavailable.\n",
+			        static_cast<unsigned>(signalgenSettingsPort));
 			return;
 		}
 		try{
-			worker = std::thread(&StatusServer::serve, this);
+			settingsWorker = std::thread(&StatusServer::serveSettings, this, applySettings);
 		}catch(const std::system_error& error){
-			fprintf(stderr, "Could not start signal generator status server: %s\n", error.what());
+			fprintf(stderr, "Could not start signal generator settings server: %s\n", error.what());
 		}
 	}
 
 	~StatusServer(){
+		stopping = true;
+		if(settingsWorker.joinable()){
+			settingsWorker.join();
+		}
 		if(worker.joinable()){
-			stopping = true;
 			worker.join();
+		}
+		if(settingsListener >= 0){
+			close(settingsListener);
 		}
 		if(listener >= 0){
 			close(listener);
@@ -126,7 +147,11 @@ public:
 	}
 
 	bool ready() const {
-		return listener >= 0 && datagram >= 0 && worker.joinable();
+		return listener >= 0 && datagram >= 0 && worker.joinable() && settingsWorker.joinable();
+	}
+
+	std::unique_lock<std::mutex> lockControl(){
+		return std::unique_lock<std::mutex>(control);
 	}
 
 	void publish(const SignalgenStatus& latest){
@@ -135,6 +160,34 @@ public:
 	}
 
 private:
+	void serveSettings(const ApplySettings& applySettings){
+		pollfd port = {settingsListener, POLLIN, 0};
+		while(!stopping){
+			const int ready = poll(&port, 1, 250);
+			if(ready < 0 && errno != EINTR){
+				perror("Signal generator settings poll");
+				return;
+			}
+			if(ready <= 0 || !(port.revents & POLLIN)){
+				continue;
+			}
+			const int client = accept4(settingsListener, nullptr, nullptr, SOCK_CLOEXEC);
+			if(client < 0){
+				continue;
+			}
+			const timeval timeout = {1, 0};
+			SignalgenSettingsRequest request;
+			if(setsockopt(client, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout)) == 0 &&
+			   recv(client, &request, sizeof(request), MSG_WAITALL) == sizeof(request) && request.valid()){
+				const auto lock = lockControl();
+				const auto reply = applySettings(request);
+				publish(reply.status);
+				sendReply(client, &reply, sizeof(reply));
+			}
+			close(client);
+		}
+	}
+
 	SignalgenStatus snapshot(){
 		const std::lock_guard<std::mutex> lock(mutex);
 		return status;
@@ -184,9 +237,12 @@ private:
 	SignalgenStatus status;
 	int listener;
 	int datagram;
+	int settingsListener;
 	std::atomic<bool> stopping{false};
 	std::mutex mutex;
+	std::mutex control;
 	std::thread worker;
+	std::thread settingsWorker;
 };
 
 static std::filesystem::path logRootDirectory(){
@@ -262,6 +318,68 @@ static void updateParameter(double& previous, double current, const char* parame
 	}
 }
 
+static bool setAndConfirmRf(bool enabled, SignalgenStatus& status, const std::filesystem::path& logDirectory){
+	if(penguin_signalG_setOutput(enabled) != 0){
+		return false;
+	}
+	updateParameter(status.rfCommand, enabled, "rf_command", logDirectory);
+	double actual;
+	return penguin_signalG_queryNumber("OUTP:STAT?", actual) && actual == enabled;
+}
+
+static uint32_t setParameters(const SignalgenSettingsRequest& request, SignalgenStatus& status,
+                              const std::filesystem::path& logDirectory, bool allowRfOn){
+	if(status.simulated){
+		if(request.fields & signalgenSetFrequency){
+			status.frequencyGHz = request.frequencyGHz;
+		}
+		if(request.fields & signalgenSetPower){
+			status.powerDbm = request.powerDbm;
+		}
+		if(request.fields & signalgenRfMask){
+			status.rfCommand = (request.fields & signalgenRfOn) != 0;
+		}
+		return request.fields;
+	}
+
+	uint32_t confirmed = 0;
+	if(request.fields & signalgenRfOff){
+		if(!setAndConfirmRf(false, status, logDirectory)){
+			return 0;
+		}
+		confirmed |= signalgenRfOff;
+	}
+	if(request.fields & signalgenSetFrequency){
+		const bool sent = penguin_signalG_setFrequency(request.frequencyGHz) == 0;
+		double frequencyHz;
+		if(penguin_signalG_queryNumber("FREQ:CW?", frequencyHz)){
+			updateParameter(status.frequencyGHz, frequencyHz / 1.0e9, "frequency_GHz", logDirectory);
+			if(sent && std::abs(frequencyHz - request.frequencyGHz * 1.0e9) <= 1.0){
+				confirmed |= signalgenSetFrequency;
+			}
+		}else{
+			status.frequencyGHz = std::numeric_limits<double>::quiet_NaN();
+		}
+	}
+	if(request.fields & signalgenSetPower){
+		const bool sent = penguin_signalG_setPower(request.powerDbm) == 0;
+		double powerDbm;
+		if(penguin_signalG_queryNumber("POW:AMPL?", powerDbm)){
+			updateParameter(status.powerDbm, powerDbm, "power_dBm", logDirectory);
+			if(sent && std::abs(powerDbm - request.powerDbm) <= 0.01){
+				confirmed |= signalgenSetPower;
+			}
+		}else{
+			status.powerDbm = std::numeric_limits<double>::quiet_NaN();
+		}
+	}
+	if(allowRfOn && (request.fields & signalgenRfOn) && (request.fields & ~signalgenRfOn) == confirmed &&
+	   setAndConfirmRf(true, status, logDirectory)){
+		confirmed |= signalgenRfOn;
+	}
+	return confirmed;
+}
+
 static int serveTest(unsigned short port){
 	const int listener = listenTcp(port, INADDR_LOOPBACK);
 	if(listener < 0){
@@ -269,7 +387,10 @@ static int serveTest(unsigned short port){
 	}
 	SignalgenStatus status;
 	status.simulated = 1;
-	StatusServer monitor(status, port);
+	StatusServer monitor(status, port, [&](const SignalgenSettingsRequest& request){
+		const uint32_t confirmed = setParameters(request, status, {}, true);
+		return SignalgenSettingsReply{signalgenSettingsTag, confirmed, status};
+	});
 	if(!monitor.ready()){
 		close(listener);
 		return 1;
@@ -290,9 +411,12 @@ static int serveTest(unsigned short port){
 		tReqIf1 request;
 		while(recv(client, &request, sizeof(request), MSG_WAITALL) == static_cast<ssize_t>(sizeof(request))){
 			const tAnsIf1 answer = {request.lo1freq, request.lo1amp};
-			status.frequencyGHz = request.lo1freq;
-			status.powerDbm = request.lo1amp;
-			monitor.publish(status);
+			{
+				const auto lock = monitor.lockControl();
+				status.frequencyGHz = request.lo1freq;
+				status.powerDbm = request.lo1amp;
+				monitor.publish(status);
+			}
 			if(!sendReply(client, &answer, sizeof(answer))){
 				break;
 			}
@@ -440,10 +564,19 @@ int main(int argc, char* argv[]){
 		uEnd();
 	}
 
-	StatusServer monitor(status, signalgenControlPort);
 	double reqLoFreq = 0;
 	double reqLoAmp = 0;
 	double reqAtt = 0;
+	StatusServer monitor(status, signalgenControlPort, [&](const SignalgenSettingsRequest& request){
+		const uint32_t confirmed = setParameters(request, status, logDirectory, outputMode != 0);
+		if(confirmed & signalgenSetFrequency){
+			reqLoFreq = status.frequencyGHz;
+		}
+		if(confirmed & signalgenSetPower){
+			reqLoAmp = status.powerDbm;
+		}
+		return SignalgenSettingsReply{signalgenSettingsTag, confirmed, status};
+	});
 	while(true){
 		if(netsvWaiting(net) < 0){
 			continue;
@@ -451,13 +584,13 @@ int main(int argc, char* argv[]){
 		if(!logPrefix.empty()){
 			uInit(logPrefix.c_str());
 		}
-		if(penguin_signalG_setOutput(outputMode) == 0){
-			updateParameter(status.rfCommand, outputMode, "rf_command", logDirectory);
+		{
+			const auto lock = monitor.lockControl();
+			if(penguin_signalG_setOutput(outputMode) == 0){
+				updateParameter(status.rfCommand, outputMode, "rf_command", logDirectory);
+			}
+			monitor.publish(status);
 		}
-		if(penguin_signalG_setPower(2.0) == 0){
-			updateParameter(status.powerDbm, 2.0, "power_dBm", logDirectory);
-		}
-		monitor.publish(status);
 
 		while(true){
 			double req[3] = {};  // Frequency [GHz], amplitude [dBm], attenuation [dB]
@@ -468,29 +601,33 @@ int main(int argc, char* argv[]){
 			}
 			uM3("main(); req FREQ=%.10lf GHz POW=%5.1lf dBm Att=%5.1lf dB", req[0], req[1], req[2]);
 
-			if(req[0] > 0){
-				reqLoFreq = req[0];
-			}
-			if(req[1] > 0){
-				reqLoAmp = req[1];
-			}
-			if(req[2] <= 0){
-				reqAtt = req[2];
-			}
-			penguin_signalG_setFrequency(reqLoFreq);
-			penguin_signalG_setPower(reqLoAmp);
-			_setStepAttenuator(reqAtt);
+			double ans[3] = {};
+			{
+				const auto lock = monitor.lockControl();
+				if(req[0] > 0){
+					reqLoFreq = req[0];
+				}
+				if(req[1] > 0){
+					reqLoAmp = req[1];
+				}
+				if(req[2] <= 0){
+					reqAtt = req[2];
+				}
+				penguin_signalG_setFrequency(reqLoFreq);
+				penguin_signalG_setPower(reqLoAmp);
+				_setStepAttenuator(reqAtt);
 
-			double ans[3] = {0.0, 0.0, reqAtt};
-			double frequencyHz;
-			if(penguin_signalG_queryNumber("FREQ:CW?", frequencyHz)){
-				ans[0] = frequencyHz / 1.0e9;
-				updateParameter(status.frequencyGHz, ans[0], "frequency_GHz", logDirectory);
+				ans[2] = reqAtt;
+				double frequencyHz;
+				if(penguin_signalG_queryNumber("FREQ:CW?", frequencyHz)){
+					ans[0] = frequencyHz / 1.0e9;
+					updateParameter(status.frequencyGHz, ans[0], "frequency_GHz", logDirectory);
+				}
+				if(penguin_signalG_queryNumber("POW:AMPL?", ans[1])){
+					updateParameter(status.powerDbm, ans[1], "power_dBm", logDirectory);
+				}
+				monitor.publish(status);
 			}
-			if(penguin_signalG_queryNumber("POW:AMPL?", ans[1])){
-				updateParameter(status.powerDbm, ans[1], "power_dBm", logDirectory);
-			}
-			monitor.publish(status);
 
 			uM3("main(); ans FREQ=%.10lf GHz POW=%5.1lf dBm Att=%5.1lf dB", ans[0], ans[1], ans[2]);
 			ret = netsvWrite(net, reinterpret_cast<const unsigned char*>(ans), sizeof(ans));

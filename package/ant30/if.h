@@ -16,9 +16,10 @@
 extern "C"{
 #endif
 
-  int ifInit();
+  int ifInit(double initialLo1PowerDbm);
   int ifEnd();
   int ifStart();
+  int ifConfigureLo1Frequency();
   int ifRepeat();
   int ifRepeat2();
   int ifUpdate();

@@ -105,27 +105,16 @@ int penguin_signalG_end(){
 	return 0;
 }
 
-void penguin_signalG_setFrequency(double value){
+int penguin_signalG_setFrequency(double value){
 	char tmp[256];
-	//printf("penguin_signalG_setFrequency(%f) implemented?\n", value);
 	sprintf(tmp, "FREQ %.10e GHz", value);
-	printf("penguin_signalG_setFrequency() command: %s\n", tmp);
-    if (p.clink == NULL) {
-        printf("[ERROR] penguin_signalG_setFrequency: clink is NULL\n");
-        return;
-    }
-        penguin_signalG_send_command(tmp);
-
-//	printf("penguin_signalG_setFrequency(%f) not implemented yet.\n", value);
+	return penguin_signalG_send_command(tmp);
 }
 
 int penguin_signalG_setPower(double value){
 	char tmp[256];
-//	printf("penguin_signalG_setPower(%f) implemented?\n", value);
-	sprintf(tmp, "POW:AMPL %.2e dBm", value);
+	sprintf(tmp, "POW:AMPL %.10e dBm", value);
 	return penguin_signalG_send_command(tmp);
-
-//	printf("penguin_signalG_setPower(%f) not implemented yet.\n", value);
 }
 
 bool penguin_signalG_queryNumber(const char* cmd, double& value){

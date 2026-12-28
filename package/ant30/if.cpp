@@ -17,6 +17,7 @@
 #include <string.h>
 #include <math.h>
 #include <unistd.h>
+#include <arpa/inet.h>
 #include <trk.h>
 #include "configuration.h"
 #include "celestialObject.h"
@@ -24,9 +25,11 @@
 #include "errno.h"
 #include "if.h"
 #include "ifCalcBoth.h"
+#include "lo1FrequencySettings.h"
 #include "controlBoard.h"
 #include "../signalG/penguin_signalG.h" //20250121
 #include "../signalG/if1Protocol.h"
+#include "../signalG/signalgenStatus.h"
 
 /* Constants used in ifRepeat() */
 static const double _LO1_FREQ_THRESH = 1.0e-6; //!< 許容誤差[GHz]
@@ -112,6 +115,8 @@ typedef struct sParamIf{
 
 static int start=0;
 static tParamIf p;
+static Lo1FrequencyMode lo1FrequencyMode = LO1_DEVICE;
+static double lo1FrequencyGHz;
 
 /* moved to calc2.cpp
 static int _ifCal();
@@ -121,12 +126,12 @@ static int _ifNet();
 static void setParam();
 static int checkParam();
 
-/*! ¥fn int ifInit()
+/*! ¥fn int ifInit(double initialLo1PowerDbm)
 ¥retval 0 成功
 ¥retval 0以外 エラーコード
 * thread 1, phase A0
 */
-int ifInit(){
+int ifInit(double initialLo1PowerDbm){
   //char cerr[256];
 	char if1ip[256];      //!< 1stIF IP
 	char if2ip[256];      //!< 2ndIF IP
@@ -184,6 +189,25 @@ int ifInit(){
 	}
   
 	if(controlBoardGet1stIF() == CONTROL_BOARD_USE_FULL){//090611 in
+    if(strcmp(if1ip, "localhost") == 0 || (ntohl(inet_addr(if1ip)) >> 24) == 127){
+      if(!isfinite(initialLo1PowerDbm)){
+        uM("ifInit(); ant30_phaseC0.conf requires a finite Lo1Amp in dBm for local IF1 startup.");
+        return IF_PARAM_ERR;
+      }
+      SignalgenSettingsRequest request;
+      request.fields = signalgenSetPower;
+      request.powerDbm = initialLo1PowerDbm;
+      SignalgenSettingsReply reply;
+      if(!requestSignalgenSettings(request, reply) || reply.confirmed != signalgenSetPower){
+        uM1("ifInit(); could not confirm Lo1Amp %.12g dBm with srv_signalgen on TCP 10016.", initialLo1PowerDbm);
+        return IF_NET_ERR;
+      }
+      p.req1.lo1amp = initialLo1PowerDbm;
+      p.aIf1.ansLo1Amp = reply.status.powerDbm;
+      uM1("ifInit(); confirmed SG startup power %.12g dBm.", reply.status.powerDbm);
+    }else{
+      uM1("ifInit(); IF1 host %s is external. Startup Lo1Amp uses the local settings port.", if1ip);
+    }
     uM2("ifInit(); connecting to IF1 at %s:%d", if1ip, if1port);
     p.net1 = netclInitWithTimeOut(if1ip, if1port, 3.0);
     if(p.net1 == NULL){
@@ -462,7 +486,29 @@ int ifRepeat2() {
 }
 
 
-/*! ¥fn int ifUpdate(const int OnOffR)
+int ifConfigureLo1Frequency(){
+  const char* configuredMode = confGetStr(LO1_FREQUENCY_MODE_KEY);
+  const Lo1FrequencyMode mode = !configuredMode && confGetStr(MANUAL_LO1_FREQUENCY_KEY) ?
+    LO1_MANUAL_DOPPLER : parseLo1FrequencyMode(configuredMode);
+  if(mode == LO1_INVALID){
+    uM("Invalid Lo1FrequencyMode. Expected device, manual-doppler or fixed.");
+    return IF_PARAM_ERR;
+  }
+  const char* key = mode == LO1_DEVICE ? "Lo1" : MANUAL_LO1_FREQUENCY_KEY;
+  const char* value = confGetStr(key);
+  char* end = nullptr;
+  const double ghz = value ? strtod(value, &end) : 0;
+  if(!value || end == value || *end || !validLo1Frequency(mode, ghz)){
+    uM2("%s mode requires a positive %s in GHz.", lo1FrequencyModeName(mode), key);
+    return IF_PARAM_ERR;
+  }
+  lo1FrequencyMode = mode;
+  lo1FrequencyGHz = ghz;
+  uM3("SG frequency mode: %s, %s %.12g GHz", lo1FrequencyModeName(mode), key, ghz);
+  return 0;
+}
+
+/*! ¥fn int ifUpdate()
 ¥breif 周波数追尾の値を更新する
 ¥return _ifCal()の戻り値
 */
@@ -475,34 +521,29 @@ int ifUpdate(){
 //    return 0;
 //  }
 
-	ret = calc2IfCal();
-	//30-cm telescope
-//	p.req1.lo1freq      = (calc2GetXoutDflkfq() / 1.0e9 - p.FifL)/108.0; //!< [GHz]  //20240810 コメントアウト
-        double Lo1 = 0.0;  
-        if(confSetKey("Lo1"))
-               Lo1 = atof(confGetVal()); //!< 1st Localの周波数 [GHz]
-        p.req1.lo1freq      = (calc2GetXoutDflkfq() / 1.0e9) / 108.0;  //20250204 [GHz]
-        
-        //SG初期化コマンド送信
-        penguin_signalG_init();
-        //SGに値を指令する
-        setLo1PFreqToSG(); //20250121
-        setLo1PAmpToSG();  //20250121
-//	p.req2.lo2freq      = p.FifL - p.fcenter; //!< [GHz]  //20240810 2nd Localは固定になったのでコメントアウト
-        
-        //SGから値を取得
-        getLo1RFreqfromSG(); //20250128
-        getLo1RAmpfromSG();  //20250128
-
-
+  constexpr double hzPerGHz = 1.0e9;
+  const bool fixed = lo1FrequencyMode == LO1_FIXED;
+  // Keep calculating radial velocity for observation metadata in fixed mode.
+  const double restFrequencyHz = lo1FrequencyGHz * (fixed ? LO1_MULTIPLIER * hzPerGHz : hzPerGHz);
+  ret = calc2IfCal(restFrequencyHz);
   if(ret){
-    uM1("ifUpdate(); _ifCal(); return [%d] error!!", ret);
+    uM1("ifUpdate(); calc2IfCal(); return [%d] error!!", ret);
     return ret;
   }
-/*
-  uM3("ifUpdate(); Fobs %+10.9e Hz,  Fdop %+10.9e Hz,  Vrad %+10.9lf m/s", p.xin.dobsfq, p.xout.dflkfq, p.dvrad);
-*/
-	calc2PrintResults();
+  const double frequencyGHz = fixed ? lo1FrequencyGHz : calc2GetXoutDflkfq() / (hzPerGHz * LO1_MULTIPLIER);
+  if(!validLo1Frequency(LO1_FIXED, frequencyGHz)){
+    uM1("ifUpdate(); Invalid SG frequency %.12g GHz", frequencyGHz);
+    return IF_PARAM_ERR;
+  }
+  p.req1.lo1freq = frequencyGHz;
+
+  penguin_signalG_init();
+  setLo1PFreqToSG();
+  setLo1PAmpToSG();
+  getLo1RFreqfromSG();
+  getLo1RAmpfromSG();
+
+  calc2PrintResults();
   //! 送信
   ret = ifRepeat2();
 /*

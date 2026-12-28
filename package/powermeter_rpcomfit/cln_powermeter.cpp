@@ -3,14 +3,18 @@
 #include <cstdio>
 #include <cstring>
 
+static void printUsage(FILE* stream){
+  fprintf(stream, "Usage: cln_powermeter [SERVER_IPV4] (TCP %d)\n", powerMeterDefaultPort);
+}
+
 int main(int argc, char** argv){
   if(argc == 2 && std::strcmp(argv[1], "--help") == 0){
-    puts("Usage: cln_powermeter [SERVER_IPV4] (TCP 10003)");
+    printUsage(stdout);
     return 0;
   }
   sockaddr_in address;
   if(argc > 2 || !powerMeterAddress(argc == 2 ? argv[1] : "127.0.0.1", nullptr, address)){
-    fputs("Usage: cln_powermeter [SERVER_IPV4] (TCP 10003)\n", stderr);
+    printUsage(stderr);
     return 2;
   }
   bool use64 = false;
