@@ -160,10 +160,17 @@ void instrumentRadioModel(double X, double Y, double* dX, double* dY){//090918 i
 */
 
 //121020 60cm_model (B++)
-
+/*
 	*dX = ( p.rP[0]*sin(X+Y) + p.rP[1]*cos(X+Y) + p.rP[2] + p.rP[4]*cos(Y) + p.rP[5]*sin(Y) ) / cos(Y);
 
 	*dY = p.rP[0]*cos(X+Y) - p.rP[1]*sin(X+Y) + p.rP[3] - p.rP[4]*sin(Y) + p.rP[5]*cos(Y);
+*/
+
+//261230 60cm_model (B++)
+
+	*dX =  p.rP[1]*cos(X-Y) - p.rP[0]*sin(X-Y) + p.rP[2] + p.rP[4]*cos(Y) - p.rP[5]*sin(Y) + p.rP[6]*cos(X) - p.rP[7]*sin(X) + p.rP[8]*cos(X+Y) - p.rP[9]*sin(X+Y);
+
+	*dY = p.rP[1]*sin(X-Y) + p.rP[0]*cos(X-Y) + p.rP[3] - p.rP[4]*sin(Y) + p.rP[5]*cos(Y) + p.rP[6]*sin(X) + p.rP[7]*cos(X) + p.rP[8]*sin(X+Y) + p.rP[9]*cos(X+Y);
 
 
 	if(p.rSparceLogCounter % SPARCE_LOG_FREQ == 0){//090604 iin
