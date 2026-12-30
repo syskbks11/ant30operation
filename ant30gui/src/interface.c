@@ -883,7 +883,7 @@ create_winTkb32clGUI (void* _p)
   txtChopper = gtk_text_view_new ();
   gtk_widget_show (txtChopper);
   gtk_container_add (GTK_CONTAINER (scrolledwindow10), txtChopper);
-  gtk_widget_set_size_request (txtChopper, 70, -1);
+  gtk_widget_set_size_request (txtChopper, 105, -1);
   GTK_WIDGET_UNSET_FLAGS (txtChopper, GTK_CAN_FOCUS);
   gtk_text_view_set_editable (GTK_TEXT_VIEW (txtChopper), FALSE);
   //gtk_text_view_set_accepts_tab (GTK_TEXT_VIEW (txtChopper), FALSE);
@@ -900,7 +900,7 @@ create_winTkb32clGUI (void* _p)
   gtk_misc_set_alignment (GTK_MISC (labFrontendStatus), 0, 0);
 
   labChoperStatus =
-    gtk_label_new (_("Status\nLoad Status\nMoter Status\nTemp Box [deg C] ([K])\nTemp Load [deg C] ([K])"));
+    gtk_label_new (_("Status\nLoad Status\nMoter Status\nTemp Box [deg C] ([K])\nTemp Load [deg C] ([K])\nPosition [pulse]"));
   gtk_widget_show (labChoperStatus);
   gtk_table_attach (GTK_TABLE (tableDevice), labChoperStatus, 3, 4, 6, 7,
 		    (GtkAttachOptions) (GTK_FILL),

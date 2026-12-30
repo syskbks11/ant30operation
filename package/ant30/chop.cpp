@@ -12,6 +12,7 @@
   */
 #include <stdlib.h>
 #include <memory.h>
+#include <mutex>
 
 #include "configuration.h"
 #include "errno.h"
@@ -42,7 +43,6 @@ typedef struct sParamChop{
     char ChopIp[256];  //!< 制御プログラムのIP
     int ChopPort;      //!< 制御プログラムのPort
   */
-  tReqChop reqChop;
   /*
     int reqSet;        //!< 制御プログラムへのリクエストコード
   */
@@ -53,6 +53,11 @@ typedef struct sParamChop{
 static int init = 0;
 static netClass_t* netChop = NULL;
 static tParamChop p;
+static thread_local tReqChop reqChop;
+static std::mutex chopNetMutex;
+static std::mutex chopPulseMutex;
+static int chopPulse;
+static bool chopPulseValid;
 
 static int _chopNet();
 static int _chopNetInit();
@@ -71,6 +76,7 @@ int chopInit(){
     chopEnd();
   }
   init = 0;
+  reqChop.reqSet = 0;
   memset(&p, 0, sizeof(p));
   setParam();
   if(checkParam()){
@@ -97,6 +103,11 @@ int chopInit(){
   * thread 1, phase A2
   */
 int chopEnd(){
+  std::lock_guard<std::mutex> netLock(chopNetMutex);
+  {
+    std::lock_guard<std::mutex> lock(chopPulseMutex);
+    chopPulseValid = false;
+  }
   loadTemperatureUpdateMeasured(LoadTemperatureValues{});
   if(netChop){
     netclEnd(netChop);
@@ -117,8 +128,13 @@ int chopRepeat(){
     return CHOP_NOT_USE;
   }
   if(controlBoardGetChopper() == CONTROL_BOARD_USE_FULL){//090611 in
+    std::lock_guard<std::mutex> netLock(chopNetMutex);
     ret = _chopNet();
     if(ret){
+      {
+        std::lock_guard<std::mutex> lock(chopPulseMutex);
+        chopPulseValid = false;
+      }
       loadTemperatureUpdateMeasured(LoadTemperatureValues{});
       return ret;
     }
@@ -139,6 +155,12 @@ int chopGetState(){
 */
 int chopGetMoter(){
   return p.aChop.ansMotor;
+}
+
+int chopGetPulse(int* pulse){
+  std::lock_guard<std::mutex> lock(chopPulseMutex);
+  *pulse = chopPulseValid ? chopPulse : 0;
+  return chopPulseValid;
 }
 
 /*! ¥fn double chopGetTemp1()
@@ -180,7 +202,7 @@ int chopSetReq(int reqSet){
     return CHOP_SET_ERR;
   }
   //uM1("debug chopSetReq(); reqSet = %d", reqSet);
-  p.reqChop.reqSet = reqSet;
+  reqChop.reqSet = reqSet;
   return 0;
 }
 
@@ -194,13 +216,16 @@ int _chopNet(){
   tAnsChop aChop;
   int ret;
 
-  netuCnvInt((unsigned char*)&p.reqChop.reqSet);
-  ret = netclWrite(netChop, (const unsigned char*)&p.reqChop, sizeof(p.reqChop));
+  // Use the status request with pulse information at the existing polling interval.
+  const bool pulseStatus = reqChop.reqSet == 1;
+  tReqChop request = {pulseStatus ? 6 : reqChop.reqSet};
+  netuCnvInt((unsigned char*)&request.reqSet);
+  ret = netclWrite(netChop, (const unsigned char*)&request, sizeof(request));
   if(ret < 0){
     uM1("_chopNet(); Chopper network error = %d", ret);
     return CHOP_NET_ERR;
   }
-  else if(ret != sizeof(p.reqChop)){
+  else if(ret != sizeof(request)){
     uM1("_chopNet(); Chopper send size error = %d", ret);
     return CHOP_NET_DAT_ERR;
   }
@@ -223,8 +248,17 @@ int _chopNet(){
   p.aChop.ansMotor = aChop.ansMotor;
   p.aChop.ansTemp1 = aChop.ansTemp1 + ABS_ZERO;
   p.aChop.ansTemp2 = aChop.ansTemp2 + ABS_ZERO;
-  p.aChop.ansInterlock = aChop.ansInterlock;
-  p.aChop.ansError = aChop.ansError;
+  {
+    std::lock_guard<std::mutex> lock(chopPulseMutex);
+    chopPulseValid = pulseStatus && aChop.ansInterlock == 1;
+    if(chopPulseValid){
+      chopPulse = aChop.ansError;
+    }
+  }
+  if(!pulseStatus){
+    p.aChop.ansInterlock = aChop.ansInterlock;
+    p.aChop.ansError = aChop.ansError;
+  }
   LoadTemperatureValues measured = {};
   measured.kelvin[LOAD_TEMPERATURE_LOAD] = p.aChop.ansTemp2;
   measured.kelvin[LOAD_TEMPERATURE_BOX] = p.aChop.ansTemp1;

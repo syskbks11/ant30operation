@@ -56,7 +56,7 @@ typedef struct sAnsState{
   unsigned int LST;     //!< trk20()で得られるLST値
   //! weath
   int weathState;       //!< 0:none other:error code
-  int dummy1;
+  int chopPulseValid;   //!< パルス位置の取得可否 0:取得不可, 1:取得済み
   double weathData[6];  //!< 気温 [K] 気圧 [hPa] 湿度 [hPa] 風向(North=0) [deg] 風速 [m/s] 最大瞬間風速[m/s]
   //! trk
   int trkState;         //!< 0:none other:error code
@@ -81,7 +81,7 @@ typedef struct sAnsState{
   int chopState;        //!< 0:none other:error code
   int chopStat;         //!< chopの状態
   int chopMoter;        //!< chopのモーターの状態
-  int dummy2;
+  int chopPulse;        //!< チョッパーの現在位置 [pulse]
   double chopTemp1;     //!< 温度計ch1
   double chopTemp2;     //!< 温度計ch2 強度較正体の温度 K
   //! fe

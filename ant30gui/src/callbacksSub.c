@@ -219,9 +219,16 @@ int idle_func_winTkb32clGUI(void* _p){
   else{
     g_strlcpy(boxTemperature, _("Unavailable"), sizeof(boxTemperature));
   }
-  g_snprintf(tmp, sizeof(tmp), "%s\n%s\n%s\n%s\n%s",
+  gchar position[32];
+  if(s->chopPulseValid == 1){
+    g_snprintf(position, sizeof(position), "%d", s->chopPulse);
+  }
+  else{
+    g_strlcpy(position, _("Unavailable"), sizeof(position));
+  }
+  g_snprintf(tmp, sizeof(tmp), "%s\n%s\n%s\n%s\n%s\n%s",
     errnoStr(s->chopState), errnoChopChopStr(s->chopStat), errnoChopMoterStr(s->chopMoter),
-    boxTemperature, tmp2);
+    boxTemperature, tmp2, position);
   gtk_text_buffer_set_text (gtk_text_view_get_buffer (GTK_TEXT_VIEW (p->txtChop)), _(tmp), -1);
 
   /* Frontend */

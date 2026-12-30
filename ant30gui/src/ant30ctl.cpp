@@ -37,6 +37,7 @@ enum IfSetting {
 struct Options {
   bool observe = false;
   bool verbose = false;
+  bool watch = false;
   bool finite = false;
   bool lo1ModeSpecified = false;
   Lo1FrequencyMode lo1Mode = LO1_DEVICE;
@@ -66,10 +67,11 @@ static const char* const weatherNames[] = {
 
 static void usage(){
   puts(
-    "Usage: ant30-status.sh [connection options]\n"
+    "Usage: ant30-status.sh [--watch] [connection options]\n"
     "       ant30-observe.sh OBSFILE [connection options] [observation options]\n"
     "\nConnection options: --config FILE  --host HOST  --port PORT\n"
     "                    --io-timeout SECONDS (reply timeout, default 60)  --verbose\n"
+    "\nStatus option: --watch (show chopper pulse position about once per second)\n"
     "\nObservation options (unspecified overrides retain their current settings):\n"
     "  --finite (start with request 10; default: request 3)\n"
     "  --group NAME  --project NAME\n"
@@ -132,6 +134,10 @@ static Options parse(int argc, char** argv){
       options.verbose = true;
       continue;
     }
+    if(key == "--watch" && !options.observe){
+      options.watch = true;
+      continue;
+    }
     if(key == "--finite"){
       if(!options.observe){
         throw std::runtime_error("--finite requires observe");
@@ -163,7 +169,7 @@ static Options parse(int argc, char** argv){
       options.ioTimeout = parseNumber(value, key);
     }
     else if(!options.observe){
-      throw std::runtime_error("Status accepts connection options only");
+      throw std::runtime_error("Status accepts --watch and connection options");
     }
     else if(key == "--group"){
       options.group = value;
@@ -360,6 +366,15 @@ static void printValue(const char* name, double effective, double offset, int so
   fputc('\n', output);
 }
 
+static void showChopperPulse(const tAnsState& status){
+  if(status.chopPulseValid == 1){
+    fprintf(output, "Chopper position [pulse] %d\n", status.chopPulse);
+  }
+  else{
+    fprintf(output, "Chopper position [pulse] unavailable\n");
+  }
+}
+
 static void showStatus(){
   const auto& status = *tkb32clFuncGetAnsData();
   const time_t jst = static_cast<time_t>(status.UT) + 9 * 3600, lst = status.LST;
@@ -398,6 +413,7 @@ static void showStatus(){
 
   fprintf(output, "Load (device code %d, position %d, motor %d)\n",
           status.chopState, status.chopStat, status.chopMoter);
+  showChopperPulse(status);
   if(const auto* temperatures = tkb32clFuncGetLoadTemperatures()){
     const char* names[] = {"Load temperature [°C]", "Box temperature [°C]"};
     for(int i = 0; i < LOAD_TEMPERATURE_COUNT; ++i){
@@ -658,6 +674,15 @@ int main(int argc, char** argv){
 
     if(options.observe){
       result = observe(options);
+    }
+    else if(options.watch){
+      while(!receivedSignal){
+        showChopperPulse(*tkb32clFuncGetAnsData());
+        fflush(output);
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+        if(!receivedSignal) refreshStatus();
+      }
+      result = 0;
     }
     else{
       showStatus();

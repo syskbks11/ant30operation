@@ -19,6 +19,7 @@ extern "C"{
   int chopRepeat();
   int chopGetState();
   int chopGetMoter();
+  int chopGetPulse(int* pulse); // 1: available, 0: unavailable
   double chopGetTemp1();
   double chopGetTemp2();
   int chopGetInterlock();

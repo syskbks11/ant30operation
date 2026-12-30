@@ -651,6 +651,7 @@ int getAnsData(unsigned char** ans, int *ansSize){
     pParser.ans->size = size;
     pParser.ans->ansFlg = 0;
     tAnsState status = (*p).stat;
+    status.chopPulseValid = chopGetPulse(&status.chopPulse);
     status.feState = feGetStatus(&status.feK, &status.fePa);
     memcpy(&(pParser.ans->data), &status, sizeof(status));
     if(includeLoadTemperature){
