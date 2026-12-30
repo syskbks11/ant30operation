@@ -41,10 +41,10 @@
 #define EL_MINPULSE -2200000 //-2200000
 
 // for optical pointing
-//#define EL_MAXPULSE -279308  
-//#define EL_MINPULSE -1972158 
+//#define EL_MAXPULSE -279308
+//#define EL_MINPULSE -1972158
 
-#define DUMMY_MOTOR 1
+//#define DUMMY_MOTOR 1
 
 #ifdef DUMMY_MOTOR
 int _azcurrentPulse;
@@ -86,7 +86,7 @@ static int _acuInitRS232c();
 int acuInit(){
   //time_t t; //20240409 HONDA
   //struct tm* tmt;   //20240409 HONDA
-  const char* projectName = "AZEL";  
+  const char* projectName = "AZEL";
 
   // time(&t); //20240409 HONDA
   // tmt = localtime(&t); //20240409 HONDA
@@ -387,10 +387,10 @@ int acuSetACU(int antZone){
 
   //    uM4("pulse moving AZ: %d -> %d, EL: %d -> %d",curaz,azPulse,curel,elPulse);
   //    usleep(100*1000); // wait to finish moving
-  //fprintf(fp, "[%s] AZ_real, EL_real, AZ_cmd, EL_cmd,current_az, current_el, e_load_az,e_load_el, load_az, load_el,  %f, %f, %f, %f, %d,%d, %d, %d, %d, %d\n",uGetDate(), (curaz/AZ_MOTOR_A)+AZ_MOTOR_B, 
-  //(curel/EL_MOTOR_A)+EL_MOTOR_B,(azPulse/AZ_MOTOR_A)+AZ_MOTOR_B, (elPulse/EL_MOTOR_A)+EL_MOTOR_B, current_az, 
+  //fprintf(fp, "[%s] AZ_real, EL_real, AZ_cmd, EL_cmd,current_az, current_el, e_load_az,e_load_el, load_az, load_el,  %f, %f, %f, %f, %d,%d, %d, %d, %d, %d\n",uGetDate(), (curaz/AZ_MOTOR_A)+AZ_MOTOR_B,
+  //(curel/EL_MOTOR_A)+EL_MOTOR_B,(azPulse/AZ_MOTOR_A)+AZ_MOTOR_B, (elPulse/EL_MOTOR_A)+EL_MOTOR_B, current_az,
   //current_el, effective_load_az, effective_load_el, load_az, load_el); // 20240409 HONDA CO
-  //20240126  
+  //20240126
   //  t += 1;
   //    if(t>1000){
   //      uM("acuSetACU(); MOTOR TIMEOUT!!");
